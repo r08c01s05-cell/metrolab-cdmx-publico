@@ -65,6 +65,7 @@ export function openPotencia281(){
   <p data-count></p><div class="potencia281-car" aria-live="polite"><strong data-role></strong><p data-car-info></p></div>
   <p data-note></p>
   <button type="button" data-view>Ver captación, motor y convertidor en 3D</button>
+  <button type="button" data-gallery="motor">Ver motor GLB despiezable</button>
   <div data-sources class="potencia281-sources"></div>
  </section>
  <div class="potencia281-columns">
@@ -76,9 +77,10 @@ export function openPotencia281(){
    <label data-pulses hidden>Puente rectificador <select><option value="6">6 pulsos</option><option value="12">12 pulsos</option></select></label>
    <svg viewBox="0 0 560 128" role="img" aria-label="Forma de onda didáctica" data-plot></svg>
    <output data-measure></output>
+   <p><button type="button" data-converter-model>Ver convertidor en 3D</button></p>
   </section>
   <section><h3>Componentes del circuito</h3>
-   ${devices.map(([name,description])=>`<details><summary>${name}</summary><p>${description}</p></details>`).join('')}
+   ${devices.map(([name,description],i)=>`<details><summary>${name}</summary><p>${description}</p><button type="button" data-gallery="${['diode','scr','gto','igbt','brake','filter'][i]}">Inspeccionar en 3D</button></details>`).join('')}
   </section>
  </div>`;
  document.body.append(dialog);
@@ -144,6 +146,12 @@ export function openPotencia281(){
  input.oninput=bridge.onchange=updateWave;
  q('[data-close]').onclick=()=>dialog.close();
  q('[data-view]').onclick=()=>document.dispatchEvent(new CustomEvent('metro-energy-open',{detail:{model:trainId}}));
+ async function gallery(initial){
+  const {openPowerModels282}=await import('./potencia-visor282.js?v=282');
+  if(dialog.open&&!document.getElementById('potencia282-modelos'))openPowerModels282(trainId,initial);
+ }
+ dialog.querySelectorAll('[data-gallery]').forEach(button=>button.onclick=()=>gallery(button.dataset.gallery));
+ q('[data-converter-model]').onclick=()=>gallery(mode==='vvvf'?'inverter':mode==='rectifier'?'rect'+bridge.querySelector('select').value:'chopper');
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  setupFleet();chooseTech('vvvf');dialog.showModal();
 }

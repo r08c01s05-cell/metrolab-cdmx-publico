@@ -1,4 +1,4 @@
-import{visible172}from'./explosion172.js?v=174';
+import{visible172}from'./explosion172.js?v=282';
 import * as T from 'three';
 
 // Leaders terminate at authored mesh vertices, never at a group's empty centre.

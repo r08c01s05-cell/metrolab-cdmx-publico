@@ -30,3 +30,12 @@
  #potencia281 .potencia281-columns { grid-template-columns:1fr; }
  #potencia281 .potencia281-bench { border-inline-end:0; border-bottom:1px solid #466271; }
 }
+#potencia282-modelos { box-sizing:border-box; width:min(830px,96vw); max-height:92dvh; overflow:auto; background:#10212b; color:#eaf5f5; border:1px solid #547281; border-radius:.8rem; }
+#potencia282-modelos::backdrop { background:#080e16d9; }
+#potencia282-modelos header { display:flex; justify-content:space-between; align-items:center; gap:1rem; }
+#potencia282-modelos h2 { margin:.45rem 0 .65rem; }
+#potencia282-modelos label { display:flex; align-items:center; flex-wrap:wrap; gap:.65rem; margin:.55rem 0; }
+#potencia282-modelos :is(button,select) { color:#eaf5f5; background:#203947; border:1px solid #547281; border-radius:.4rem; padding:.45rem .7rem; }
+#potencia282-modelos input { flex:1; accent-color:#78e5d2; }
+.potencia282-stage { background:radial-gradient(ellipse,#375361,#152632); border-radius:.55rem; }
+.potencia282-stage canvas { display:block; width:100%; height:min(50dvh,490px); touch-action:none; }

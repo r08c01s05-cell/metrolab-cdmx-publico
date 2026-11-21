@@ -3,7 +3,7 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 
 import {lineFacts,trainCues,fleetClassic279,motorCues,tunnelCues,supplyCues,substationCues,runningCues,steelCues,tractionCues,runningSources,tractionSources,supplySources} from './recorrido-fichas276.js?v=280';
 import {FLOORS265,buildPcc1} from './pcc-building265.js?v=279';
-import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=280';
+import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=282';
 
 const trackAsset='models/andenes/L1/L1_02_Zaragoza.glb.gz';
 const substationAsset='models/revision142/subestacion142.glb.gz';
