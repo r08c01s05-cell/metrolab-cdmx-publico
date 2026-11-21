@@ -1,3 +1,5 @@
+import {location283,symbol283,wave283} from './potencia-graficas283.js?v=283';
+
 const traditional=['M','R','N','N','PR','N','N','R','M'];
 const project=['RC','N','N','N','R','N','N','N','RC'];
 const roles={
@@ -16,7 +18,7 @@ export const fleet281={
 };
 const technologies={
  chopper:['Chopper · CC a CC','Conmuta la alimentación para regular la tensión media del motor de CC. El colector y las escobillas conmutan la corriente en el inducido. La gráfica ideal omite pérdidas y transitorios.'],
- vvvf:['VVVF · CC a CA trifásica','Tres ramas de conmutación sintetizan las fases U, V y W. La frecuencia regula la velocidad del campo giratorio. La gráfica muestra las referencias fundamentales de fase separadas 120°, sin los pulsos individuales de PWM.'],
+ vvvf:['VVVF · CC a CA trifásica','Tres ramas de conmutación sintetizan las fases U, V y W. La frecuencia cambia la velocidad del campo giratorio. La gráfica separa las tres referencias fundamentales, desfasadas 120°, de la PWM ilustrativa de una rama.'],
  rectifier:['Rectificación · CA a CC','Un puente trifásico de diodos genera seis pulsos de rizado por ciclo. Dos puentes con desfase de 30° pueden formar una rectificación de doce pulsos. La gráfica normaliza la salida ideal y amplifica el rizado para facilitar la comparación.']
 };
 const devices=[
@@ -33,21 +35,7 @@ export function bench281(mode,input,pulses=6){
  if(mode==='vvvf')return `Frecuencia fundamental solicitada: ${input} Hz · referencias normalizadas`;
  return `Frecuencia de rizado = ${pulses} × 60 Hz = ${pulses*60} Hz`;
 }
-function plot(mode,value,pulses){
- if(mode==='chopper'){
-  const points=['0,104'];
-  for(let i=0;i<4;i++){
-   const x=i*140,edge=x+1.4*value;
-   points.push(`${x},20`,`${edge},20`,`${edge},104`,`${x+140},104`);
-  }
-  return [points.join(' ')];
- }
- return (mode==='vvvf'?[0,1,2]:[0]).map(phase=>Array.from({length:281},(_,i)=>{
-  const a=i/280;
-  const y=mode==='vvvf'?65-43*Math.sin(2*Math.PI*(a*value/30-phase/3)):38+180*(1-Math.cos((a*pulses%1-.5)*Math.PI/3*6/pulses));
-  return `${i*2},${y.toFixed(2)}`;
- }).join(' '));
-}
+const deviceKeys=['diode','scr','gto','igbt','brake','filter'];
 
 export function openPotencia281(){
  const existing=document.getElementById('potencia281');
@@ -63,6 +51,8 @@ export function openPotencia281(){
   <label data-layout hidden>Configuración de referencia <select><option value="rc">Cabinas en remolques</option><option value="mc">Cabinas en motrices</option></select></label>
   <div data-formation class="potencia281-formation" aria-label="Coches del convoy"></div>
   <p data-count></p><div class="potencia281-car" aria-live="polite"><strong data-role></strong><p data-car-info></p></div>
+  <div data-location283 class="potencia283-location"></div>
+  <small>Ubicación relativa de referencia, sin cotas ni posición de montaje confirmada.</small>
   <p data-note></p>
   <button type="button" data-view>Ver captación, motor y convertidor en 3D</button>
   <button type="button" data-gallery="motor">Ver motor GLB despiezable</button>
@@ -75,12 +65,14 @@ export function openPotencia281(){
    <h4 data-tech-name></h4><p data-tech-copy></p>
    <label data-slider><span></span><input type="range"></label>
    <label data-pulses hidden>Puente rectificador <select><option value="6">6 pulsos</option><option value="12">12 pulsos</option></select></label>
-   <svg viewBox="0 0 560 128" role="img" aria-label="Forma de onda didáctica" data-plot></svg>
+   <svg viewBox="0 0 610 184" role="img" aria-label="Forma de onda didáctica" data-plot></svg>
+   <p class="potencia283-legend" data-wave-legend></p>
    <output data-measure></output>
    <p><button type="button" data-converter-model>Ver convertidor en 3D</button></p>
   </section>
   <section><h3>Componentes del circuito</h3>
-   ${devices.map(([name,description],i)=>`<details><summary>${name}</summary><p>${description}</p><button type="button" data-gallery="${['diode','scr','gto','igbt','brake','filter'][i]}">Inspeccionar en 3D</button></details>`).join('')}
+   ${devices.map(([name,description],i)=>`<details><summary>${name}</summary><div class="potencia283-symbol">${symbol283(deviceKeys[i])}</div><p>${description}</p><button type="button" data-gallery="${deviceKeys[i]}">Inspeccionar en 3D</button></details>`).join('')}
+   <p><a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-igw30n60h3-datasheet-en.pdf" target="_blank" rel="noopener noreferrer">IGBT y terminales · Infineon</a></p>
   </section>
  </div>`;
  document.body.append(dialog);
@@ -96,6 +88,8 @@ export function openPotencia281(){
   q('[data-role]').textContent=`Coche ${index+1} · ${role}`;
   const motors=trainId==='NM22'?'': ' Cuatro motores por motriz, dos por bogie, según la formación clásica.';
   q('[data-car-info]').textContent=powered?`${detail} ${train.motor}. ${train.converter}.${motors}`:`${detail} Sin motores de tracción.`;
+  q('[data-location283]').innerHTML=location283(powered,['M','RC','MC'].includes(cars()[index]),trainId==='NM22'?'VVVF':'Chopper');
+  for(const selector of ['[data-view]','[data-gallery="motor"]'])q(selector).hidden=!powered;
   [...rail.children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index)));
  }
  function setupFleet(){
@@ -120,8 +114,11 @@ export function openPotencia281(){
  }
  function updateWave(){
   const value=Number(input.value),pulses=Number(bridge.querySelector('select').value);
-  const colors=['#76e5d2','#f5ad63','#baa7ff'];
-  scope.innerHTML='<path d="M0 20H560M0 65H560M0 104H560" stroke="#35505f" fill="none"/>'+plot(mode,value,pulses).map((points,i)=>`<polyline points="${points}" fill="none" stroke="${colors[i]}" stroke-width="2.5"/>`).join('');
+  const wave=wave283(mode,value,pulses);
+  scope.innerHTML=wave.markup;
+  q('[data-wave-legend]').replaceChildren(...wave.legend.map(label=>{
+   const item=document.createElement('span');item.textContent=label;return item;
+  }));
   q('[data-measure]').textContent=bench281(mode,value,pulses);
  }
  function chooseTech(next){
@@ -136,6 +133,7 @@ export function openPotencia281(){
   input.max=mode==='chopper'?95:90;
   input.value=mode==='chopper'?45:30;
   dialog.querySelectorAll('[data-tech]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.tech===mode)));
+  q('[data-converter-model]').textContent=`Ver ${mode==='chopper'?'chopper':mode==='vvvf'?'VVVF':'rectificador'} en 3D`;
   updateWave();
  }
  dialog.querySelectorAll('[data-tech]').forEach(button=>button.onclick=()=>chooseTech(button.dataset.tech));
@@ -147,8 +145,8 @@ export function openPotencia281(){
  q('[data-close]').onclick=()=>dialog.close();
  q('[data-view]').onclick=()=>document.dispatchEvent(new CustomEvent('metro-energy-open',{detail:{model:trainId}}));
  async function gallery(initial){
-  const {openPowerModels282}=await import('./potencia-visor282.js?v=282');
-  if(dialog.open&&!document.getElementById('potencia282-modelos'))openPowerModels282(trainId,initial);
+  const {openPowerModels282}=await import('./potencia-visor282.js?v=283');
+  if(dialog.open&&!document.getElementById('potencia282-modelos'))openPowerModels282(trainId,initial,Number(input.value));
  }
  dialog.querySelectorAll('[data-gallery]').forEach(button=>button.onclick=()=>gallery(button.dataset.gallery));
  q('[data-converter-model]').onclick=()=>gallery(mode==='vvvf'?'inverter':mode==='rectifier'?'rect'+bridge.querySelector('select').value:'chopper');

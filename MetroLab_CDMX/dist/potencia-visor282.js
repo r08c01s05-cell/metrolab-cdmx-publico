@@ -2,8 +2,9 @@ import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {buildPower282} from './cofre-traccion282.js?v=282';
+import {wave283,symbol283} from './potencia-graficas283.js?v=283';
 
-export function openPowerModels282(train,initial){
+export function openPowerModels282(train,initial,initialValue){
  const catalog=[
   ['motor','Motor del '+train],['chopper','Cofre chopper'],['inverter','Cofre VVVF'],
   ['rect6','Puente de 6 pulsos'],['rect12','Dos puentes · 12 pulsos'],['rectifierGLB','Rectificador de subestación · GLB'],
@@ -18,6 +19,13 @@ export function openPowerModels282(train,initial){
    <label data-explode>Separación de piezas <input type="range" min="0" max="1" step=".01" value="0"></label>
    <div class="potencia282-stage"><canvas aria-label="Vista 3D del equipo"></canvas></div>
    <p role="status"></p><p>Arrastra para girar y usa la rueda para acercarte.</p>
+   <div class="potencia283-symbol" data-symbol hidden></div>
+   <section class="potencia283-converter" data-operation hidden>
+    <h3>Forma de onda del equipo</h3>
+    <label data-wave-control><span></span><input type="range"></label>
+    <svg viewBox="0 0 610 184" role="img" aria-label="Señales de funcionamiento ilustrativas" data-wave></svg>
+    <p class="potencia283-legend" data-wave-legend></p><output data-wave-value></output>
+   </section>
   </section>`;
  document.body.append(dialog);
  dialog.showModal();
@@ -32,6 +40,33 @@ export function openPowerModels282(train,initial){
  scene.add(new T.HemisphereLight('#eaf5ff','#8e7f66',2.3));
  const light=new T.DirectionalLight('#fff1db',3.1);light.position.set(2,4,3);scene.add(light);
  const select=dialog.querySelector('select'),slider=dialog.querySelector('input');
+ const operation=dialog.querySelector('[data-operation]'),waveControl=dialog.querySelector('[data-wave-control]');
+ const waveInput=waveControl.querySelector('input'),symbol=dialog.querySelector('[data-symbol]');
+ const values={chopper:initial==='chopper'?initialValue:45,vvvf:initial==='inverter'?initialValue:30};
+ function renderOperation(reset=false){
+  const key=select.value,mode={chopper:'chopper',inverter:'vvvf',rect6:'rectifier',rect12:'rectifier'}[key];
+  symbol.hidden=!['diode','scr','gto','igbt','filter','brake'].includes(key);
+  symbol.innerHTML=symbol.hidden?'':symbol283(key);
+  operation.hidden=!mode;
+  if(!mode)return;
+  waveControl.hidden=mode==='rectifier';
+  if(reset&&mode!=='rectifier'){
+   waveControl.querySelector('span').textContent=mode==='chopper'?'Ciclo de trabajo (%)':'Frecuencia fundamental (Hz)';
+   waveInput.min=mode==='chopper'?5:1;
+   waveInput.max=mode==='chopper'?95:90;
+   waveInput.value=values[mode]??(mode==='chopper'?45:30);
+  }
+  const value=Number(waveInput.value),pulses=key==='rect12'?12:6;
+  if(mode!=='rectifier')values[mode]=value;
+  const wave=wave283(mode,value,pulses);
+  operation.querySelector('[data-wave]').innerHTML=wave.markup;
+  operation.querySelector('[data-wave-legend]').replaceChildren(...wave.legend.map(label=>{
+   const item=document.createElement('span');item.textContent=label;return item;
+  }));
+  operation.querySelector('[data-wave-value]').textContent=mode==='chopper'
+   ? `Tensión media ideal: ${(7.5*value).toFixed(1)} V`
+   : mode==='vvvf'?`Frecuencia fundamental: ${value} Hz`:`Rizado: ${pulses*60} Hz para una red de 60 Hz`;
+ }
  let model, generation=0;
  const draw=()=>renderer.render(scene,camera);
  function resize(){
@@ -51,6 +86,7 @@ export function openPowerModels282(train,initial){
  };
  async function show(){
   const token=++generation,key=select.value;
+  renderOperation(true);
   status.textContent='Cargando el equipo…';
   let next;
   try{
@@ -93,6 +129,7 @@ export function openPowerModels282(train,initial){
   }catch(error){if(token===generation)status.textContent='No se pudo cargar el equipo seleccionado.';console.error(error);}
  }
  slider.oninput=()=>{model?.explode(Number(slider.value));draw();};
+ waveInput.oninput=()=>renderOperation();
  select.onchange=show;
  if(catalog.some(([id])=>id===initial))select.value=initial;
  dialog.addEventListener('close',()=>{

@@ -39,3 +39,16 @@
 #potencia282-modelos input { flex:1; accent-color:#78e5d2; }
 .potencia282-stage { background:radial-gradient(ellipse,#375361,#152632); border-radius:.55rem; }
 .potencia282-stage canvas { display:block; width:100%; height:min(50dvh,490px); touch-action:none; }
+#potencia281 .potencia283-location svg { max-width:660px; margin:.65rem auto .3rem; }
+#potencia281 .potencia283-location + small { display:block; margin:.35rem 0 .7rem; }
+:is(#potencia281,#potencia282-modelos) svg text { fill:#e3eff4; font:12px system-ui,sans-serif; }
+:is(#potencia281,#potencia282-modelos) .potencia283-symbol svg { width:140px; background:#0b1721; border-radius:.4rem; }
+#potencia282-modelos .potencia283-converter { border-top:1px solid #466271; margin-top:1rem; }
+#potencia282-modelos .potencia283-converter svg { display:block; width:100%; background:#0b1721; border-radius:.4rem; }
+#potencia282-modelos label[hidden],#potencia281 button[hidden] { display:none; }
+.potencia283-legend { font-size:.8rem; }
+.potencia283-legend span { display:inline-block; margin-inline-end:.9rem; }
+.potencia283-legend span::before { display:inline-block; content:""; width:.65rem; height:.17rem; margin-inline-end:.32rem; vertical-align:middle; background:#76e5d2; }
+.potencia283-legend span:nth-child(2)::before { background:#f5ad63; }
+.potencia283-legend span:nth-child(3)::before { background:#baa7ff; }
+.potencia283-legend span:nth-child(4)::before { background:#e1ecf2; }
