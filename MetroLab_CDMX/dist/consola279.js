@@ -3,7 +3,7 @@
 // regulación del intervalo, alarmas con registrador de eventos y Agenda 2030.
 import {MODES279,SIGNALLING279,ASSUMED279,SOURCES279R,blocks279,occupiedBlocks279,clock279} from './regulacion279.js?v=279';
 import {ODS279,FESEN279,STC2030,indicators279} from './agenda2030-279.js?v=279';
-import {brakeInfo279,SOURCES279} from './braking279.js?v=279';
+import {brakeInfo279,SOURCES279} from './braking279.js?v=286';
 
 const TABS=[['trenes','Trenes y regímenes'],['senales','Señalización'],['regulacion','Restricciones y regulación'],['alarmas','Alarmas y registro'],['agenda','Agenda 2030']];
 const fmt=(n,d=0)=>n==null||!isFinite(n)?'—':Number(n).toLocaleString('es-MX',{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -16,7 +16,7 @@ export function mountConsole279(host,{engine,regulator,panels=[],onFleet,onSpeed
  <div class="reg279-run"><label>Trenes por línea <select data-reg-fleet>${[4,6,8,10].map(n=>`<option value="${n}"${n===engine.fleet?' selected':''}>${n}</option>`).join('')}</select></label><label>Velocidad de la simulación <select data-reg-speed>${[[1,'×1 tiempo real'],[5,'×5'],[10,'×10']].map(([v,t])=>`<option value="${v}"${v===speed?' selected':''}>${t}</option>`).join('')}</select></label><output data-reg-clock></output></div></header>
  <div class="reg279-tabs" role="tablist">${TABS.map(([id,t],i)=>`<button type="button" role="tab" data-reg-tab="${id}" aria-selected="${i===0}">${t}</button>`).join('')}</div>
  <div class="reg279-body" data-reg-body></div>
- <p class="reg279-note">${ASSUMED279.note}</p>
+ <p class="reg279-note"><strong class="trace286-assumed">Parámetros didácticos</strong> ${ASSUMED279.note}</p>
  <p class="reg279-note">Fuentes: ${SOURCES279R.map(s=>s.url?`<a href="${s.url}" target="_blank" rel="noopener">${esc(s.title)}</a>`:esc(s.title)).join(' · ')} · <a href="${SOURCES279.alamys.url}" target="_blank" rel="noopener">${esc(SOURCES279.alamys.title)}</a>.</p>`;
  host.append(root);const q=s=>root.querySelector(s),body=q('[data-reg-body]');let tab='trenes',busy=false,lastRender=0,flash='';
  // No volver a dibujar mientras el usuario tiene el botón presionado: así no se pierde el clic.

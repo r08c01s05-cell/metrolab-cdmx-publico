@@ -2,9 +2,9 @@
 // zonas de tracción de la Línea 1, los flujos de energía (tracción y regeneración) y da órdenes
 // con lo que el motor del simulador ya expone: retención en estación (t.wait), energía de línea y
 // freno de emergencia. No modifica engine.js.
-import {electricState245,DOCUMENTED245,ASSUMED245} from './electric-dashboard245.js?v=255';
+import {electricState245,DOCUMENTED245,ASSUMED245} from './electric-dashboard245.js?v=286';
 import {srPositions261,feedersAt261,zonesFed261,ZONE_STATE261,L1_ZONES261} from './sr-real261.js?v=263';
-import {brakeInfo279} from './braking279.js?v=279';
+import {brakeInfo279} from './braking279.js?v=286';
 
 export const ASSUMED263=Object.freeze({coastBand:.06,holdSeconds:30,note:'Supuestos del ejercicio: la energía regenerada se aprovecha solo si otro tren de la misma línea está consumiendo en ese instante; el resto va a las resistencias de frenado. En una zona sin tensión, el P.C.C. retiene en estación a los trenes que estén detenidos ahí.'});
 export const MODES263=Object.freeze({traccion:{label:'Tracción · motor',color:'#ffb238'},deriva:{label:'Marcha por inercia',color:'#93a39d'},regenera:{label:'Frenado · generador',color:'#3fd17f'},detenido:{label:'Detenido',color:'#5b7f8a'}});
@@ -71,7 +71,7 @@ export class Pcc263{
   if(this.host||screen?.gameScreen!=='simulation'||screen.driving==='true'){this.toggle();return;}
   this.button.disabled=true;
   try{
-   const {open}=await import('./pcc-building265.js?v=279');
+   const {open}=await import('./pcc-building265.js?v=286');
    await open({building:this.state()?.currentLine===8?'pcc2':'pcc1'});
   }catch(error){
    console.warn('No se pudo abrir el edificio del P.C.C.',error);

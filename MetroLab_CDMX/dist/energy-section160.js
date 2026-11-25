@@ -1,7 +1,7 @@
-import {EnergyDetail249} from './energy-detail249.js?v=265';
+import {EnergyDetail249} from './energy-detail249.js?v=286';
 import{RenderBudget101}from'./render-budget101.js?v=222';
 import * as T from 'three';
-import {detailedEnergy162} from './energy-assets162.js?v=265';
+import {detailedEnergy162} from './energy-assets162.js?v=286';
 import {OrbitControls} from './vendor/OrbitControls.js';
 const PARTS=[
  ['track','1 · Vía y retorno','Las pistas soportan los neumáticos. Los rieles de seguridad y las conexiones de retorno son elementos distintos de la barra de alimentación. En rodadura férrea, las ruedas de acero apoyan sobre los rieles.',[0,-.65,0]],
@@ -84,7 +84,23 @@ export function mountEnergy160(){
  dialog.innerHTML=`<header class="energy160-head"><div><small>ENERGÍA · CORTE TRANSVERSAL 3D</small><h2>De la vía al motor</h2></div><button data-close>Volver ×</button></header><div class="energy160-layout"><div class="energy160-stage"><canvas aria-label="Modelo tridimensional de captación y alimentación"></canvas><span class="energy160-help">Arrastra para girar · rueda para acercar · selecciona un componente</span></div><aside class="energy160-side"><p data-load162 role="status"></p><label>Coche de referencia<select data-model162><option value="NM22">NM-22 · Línea 1</option><option value="NM79">NM-79 · Línea 8</option><option value="MP82">MP-82 · Línea 8</option></select></label><label>Captación<select data-type><option value="pneumatic">Barra guía · neumático · 750 V CD</option><option value="overhead">Catenaria · férreo · 750 / 1500 V CD</option></select></label><p data-train-classification role="status"></p><label>Arquitectura de tracción · comparación<select data-architecture><option value="inverter">Inversor VVVF · motor de CA</option><option value="chopper">Chopper · motor de CC</option><option value="rheostat">Control reostático · motor de CC</option></select></label><div class="energy160-actions"><button data-section aria-pressed="true">Corte transversal</button><button data-front162>Corte frontal</button><button data-home>Vista general</button><button data-restore-parts hidden>Mostrar conjunto completo</button></div><label>Despiece <output data-amount>0 %</output><input data-explode aria-label="Separación de componentes" type="range" min="0" max="1" step=".01" value="0"></label><label><input type="checkbox" data-flow249 checked> Mostrar flujo de energía</label><p>Ámbar: alimentación y captación. Cian: circuito de retorno. Los equipos consumen; la barra guía conduce. Pulsos didácticos, sin escala de velocidad física.</p><details><summary>Electrónica de potencia · detalle comparativo</summary><p>Selecciona una pieza del equipo mostrado. Los seis módulos Q1–Q6 solo aparecen con el inversor VVVF; el chopper muestra componentes de regulación de corriente continua. La disposición y el tipo concreto de semiconductor dependen de la versión.</p><div data-devices249></div><p data-device249></p><a href="https://www.mitsubishielectric.com/semiconductors/powerdevices/application/railway/index.html" target="_blank" rel="noopener">Referencia del fabricante · inversores de tracción</a></details><nav class="energy160-parts" aria-label="Componentes de alimentación"></nav><h3 data-title></h3><p data-description></p><p data-architecture-note></p><small>Geometrías esquemáticas: cotas, ubicación exacta y revisión particular por verificar. Cambiar la arquitectura permite comparar tecnologías.</small><p><a href="https://www.metro.cdmx.gob.mx/parque-vehicular" target="_blank" rel="noopener">Parque vehicular · STC</a> · <a href="https://tesis.ipn.mx/jspui/bitstream/123456789/13861/1/tesis_%20METRO.pdf" target="_blank" rel="noopener">Tracción MP-82 · IPN</a></p></aside></div>`;
  document.body.append(dialog);
  for(const[id,title]of PARTS){const b=document.createElement('button');b.textContent=title;b.dataset.energyPart=id;b.onclick=()=>viewer?.model&&viewer.select(id);dialog.querySelector('nav').append(b);}
- const open=()=>{const model=globalThis.window?.workshopGame?.selectedModel216,select=dialog.querySelector('[data-model162]'),changed=['NM22','NM79','MP82'].includes(model)&&select.value!==model;if(changed){select.value=model;dialog.querySelector('[data-architecture]').value=TRAIN_TRACTION[model].architecture;}dialog.showModal();if(!viewer)viewer=new EnergyViewer160(dialog);else if(changed)viewer.rebuild();viewer.resize();viewer.draw();};
+ const open=event=>{
+  if(dialog.open)return;
+  const requested=event?.detail?.model;
+  const model=requested??globalThis.window?.workshopGame?.selectedModel216;
+  const select=dialog.querySelector('[data-model162]');
+  const architecture=dialog.querySelector('[data-architecture]');
+  const type=dialog.querySelector('[data-type]');
+  const train=TRAIN_TRACTION[model];
+  const changed=train&&(select.value!==model||requested&&(architecture.value!==train.architecture||type.value!=='pneumatic'));
+  if(requested)type.value='pneumatic';
+  if(changed){select.value=model;architecture.value=train.architecture;}
+  dialog.showModal();
+  if(!viewer)viewer=new EnergyViewer160(dialog);
+  else if(changed)viewer.rebuild();
+  viewer.resize();
+  viewer.draw();
+ };
  document.querySelector('#energy-open160')?.addEventListener('click',open);
  document.addEventListener('metro-energy-open',open);
  dialog.querySelector('[data-close]').onclick=()=>dialog.close();

@@ -1,0 +1,8 @@
+/* Etiquetas legibles en paneles claros y oscuros. */
+.trace286-documented, .trace286-assumed, .trace286-reference {
+ display:inline-block; padding:.15em .5em; margin-inline-end:.3em;
+ border:1px solid currentColor; border-radius:.32em; font-size:.88em;
+}
+.trace286-documented { background:#d7f5e8; color:#14573f; }
+.trace286-assumed { background:#fff0cd; color:#613c0a; }
+.trace286-reference { background:#e1edff; color:#22457a; }

@@ -4,7 +4,7 @@
 // regenera a la barra guía mientras la red está por debajo de 900 V, si no deriva a resistencias) y
 // ALAMYS, «Aprovechamiento de energía de frenos»: los trenes chopper tenían 20 % de capacidad regenerativa
 // de proyecto que «nunca se alcanzó» en la práctica.
-import {ASSUMED245,DOCUMENTED245} from './electric-dashboard245.js?v=255';
+import {ASSUMED245,DOCUMENTED245} from './electric-dashboard245.js?v=286';
 // Tensión permanente más alta para 750 V CD (EN 50163), la misma que usa train-dynamics257.
 export const VMAX279=900;
 // Misma ecuación que brakeDestination257: al devolver P la tensión sube, V² − V0·V − R·P = 0.

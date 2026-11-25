@@ -4,6 +4,7 @@ export function visible172(object){for(let o=object;o;o=o.parent)if(!o.visible)r
 export const routeOffset172=(route,p)=>{
  if(route==='roof')return new T.Vector3(0,6*ramp(p,.12,.36),0);
  if(route==='gear')return new T.Vector3(0,-5*ramp(p,.40,.72),0);
+ if(route==='tractionPack')return new T.Vector3(0,-3.3*ramp(p,.48,.75),5.6*ramp(p,.70,1));
  // First lower the floor below the seats; then slide it clear of the bogies'
  // plan projection so the bottom assemblies remain visible from above.
  if(route==='floor')return new T.Vector3(0,-2*ramp(p,.73,1),-3.6*ramp(p,.86,1));
@@ -17,6 +18,7 @@ export const routeOffset172=(route,p)=>{
 // A merged exterior material is not one removable rigid panel. Partition triangles
 // by physical panel, preserving every triangle, UV, normal and original transform.
 function panelRoute(part,name,c){
+ if(part==='powerPack')return'tractionPack';
  if(part==='roof')return'roof';
  if(['mechanics','motors','collectors'].includes(part))return'gear';
  if(part==='cab'||part==='locks')return'cab:'+Math.sign(c.x||-1);
@@ -59,7 +61,7 @@ export function prepareExplosion172(view){
  for(const[part,group]of Object.entries(view.groups)){group.position.set(0,0,0);const next=[];for(const old of view.meshes[part]){old.removeFromParent();for(const{mesh,route}of splitPanels(old,part)){const key=part+'|'+route;let unit=routes.get(key);if(!unit){unit=new T.Group();unit.name='Despiece172 / '+key;unit.userData={route172:route,part172:part};routes.set(key,unit);group.add(unit);units.push(unit);}unit.add(mesh);mesh.userData.route172=route;next.push(mesh);}}view.meshes[part]=next;}
  view.root.updateMatrixWorld(true);allBounds.setFromObject(view.root);const originalBounds=allBounds.clone(),radial=Math.hypot(Math.max(Math.abs(allBounds.min.x),Math.abs(allBounds.max.x)),Math.max(Math.abs(allBounds.min.z),Math.abs(allBounds.max.z)));
  const state={progress:0,target:0,units,originalBounds,radius:Math.max(radial+1.2,Math.max(allBounds.max.x-allBounds.min.x,allBounds.max.z-allBounds.min.z)*.56+1.5),platformY:allBounds.min.y-.12,last:0,moving:false,
-  apply(p){state.progress=T.MathUtils.clamp(p,0,1);for(const unit of units)unit.position.copy(routeOffset172(unit.userData.route172,state.progress));view.root.updateMatrixWorld(true);},
+  apply(p){state.progress=T.MathUtils.clamp(p,0,1);for(const unit of units)unit.position.copy(routeOffset172(unit.userData.route172,state.progress));view.powerPack282?.(ramp(state.progress,.77,1));view.root.updateMatrixWorld(true);},
   reset(){state.target=0;state.moving=false;state.last=0;state.apply(0);},
   request(amount){const target=T.MathUtils.clamp(amount,0,1);if(target===state.target)return;state.target=target;state.moving=true;state.from=state.progress;state.at=performance.now();state.duration=Math.max(350,Math.abs(target-state.progress)*1800);view.exhibition166.spinning=false;if(target>0)view.exhibition166.frame(undefined,true);},
   tick(now){if(!state.moving)return;const f=T.MathUtils.clamp((now-state.at)/state.duration,0,1);state.apply(T.MathUtils.lerp(state.from,state.target,smooth(f)));if(f===1){state.moving=false;view.exhibition166.frame();}},
