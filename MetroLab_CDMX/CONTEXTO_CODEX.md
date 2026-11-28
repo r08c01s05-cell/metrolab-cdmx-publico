@@ -157,3 +157,6 @@ Rama mejora/entorno-pcc268. pcc-building265.js: surroundings268 (grupo Entorno26
 
 ## Control y energía 279
 Rama mejora/control-energia279. balance-reactor279.js (reactor de equilibrio 3D detrás del rectificador, se quita la bobina interna en rectifier-assets127; pestaña 'reactor' en grid-substation256). braking279.js (freno por modelo: NM-79/MP-82 solo reostático) usado por pcc263, train-dynamics257 y track-current250 (partículas regen/reo y bancos de resistencias). regulacion279.js + consola279.js montados en pcc-centro277: regímenes PA/CMC/CML, ATP, hombre muerto, bloque fijo L8 y CBTC L1, restricciones, regulación del intervalo, registrador de eventos, trenes por línea y velocidad. agenda2030-279.js: ODS 7/9/11/13 con FESEN 2024. Sobrescribe speedLimit solo en la instancia del centro. Ver docs/revision279.md.
+
+## Diseño PCC290
+Rama mejora/diseno-pcc290. pcc-design290.js: design290(root,id,geo) se llama al final de buildPcc1/buildPcc2 (piezas G290_* y pisos F290_*; interiores en el grupo Interior290_<piso> de cada piso o área). prepareNight290 tras dress266 registra materiales luminosos; setNight290(view,on) cambia día y noche (botón data-pcc290-night). PccView265 guarda hemi y fill. apply() y build() ocultan G290 en corte y armado como D268. Todo es ambientación genérica (NOTE290). Ver docs/revision290.md.
