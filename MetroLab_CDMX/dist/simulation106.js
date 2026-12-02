@@ -1,4 +1,4 @@
-import './game105.js?v=292';
+import './game105.js?v=294';
 import {installInfraestructura271} from './infraestructura271.js?v=274';
 export class SimulationGame106{
  constructor(doc=document,win=window){this.doc=doc;this.win=win;this.$=id=>doc.getElementById(id);const sim=this.$('simulation');if(!sim||this.$('sim106-shell'))return;

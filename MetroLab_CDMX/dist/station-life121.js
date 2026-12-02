@@ -1,4 +1,4 @@
-import './simulation106.js?v=292';
+import './simulation106.js?v=294';
 export class StationLife121{
  constructor(doc=document,win=window){
   this.doc=doc;this.win=win;this.$=id=>doc.getElementById(id);
