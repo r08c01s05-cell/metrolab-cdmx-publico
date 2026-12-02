@@ -18,7 +18,7 @@ export function buildStationDistrict284(station){
  const style=styles[station.id];
  if(!style)return null;
  const district=new T.Group();
- district.name='Entorno exterior ilustrativo · '+(station.nombre??station.id);
+ district.name='Entorno exterior ilustrativo · '+(station.rotulo??station.id);
  const buildingFootprints=[];
  const outer=station.id==='L8-10'?102:62;
  district.userData={illustrative:true,buildingFootprints,outer};

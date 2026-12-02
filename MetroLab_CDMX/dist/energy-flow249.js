@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {trainTrack208} from './station-layout208.js?v=209';
-import {electricState245,ASSUMED245} from './electric-dashboard245.js?v=286';
+import {electricState245,ASSUMED245} from './electric-dashboard245.js?v=292';
 
 function lengths250(points){const a=[0];for(let i=1;i<points.length;i++)a.push(a.at(-1)+points[i].distanceTo(points[i-1]));return a;}
 export function pointOnPath249(points,u,lengths=lengths250(points)){

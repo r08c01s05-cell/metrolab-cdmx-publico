@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {FlowPath249} from './energy-flow249.js?v=286';
+import {FlowPath249} from './energy-flow249.js?v=292';
 
 // Equipo didáctico: la disposición es conceptual y no reproduce planos de fabricante.
 export class EnergyDetail249 {

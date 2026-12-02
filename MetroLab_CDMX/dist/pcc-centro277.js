@@ -1,6 +1,6 @@
-import {Pcc263} from './pcc263.js?v=291';
-import {Regulator279} from './regulacion279.js?v=279';
-import {mountConsole279} from './consola279.js?v=286';
+import {Pcc263} from './pcc263.js?v=292';
+import {Regulator279} from './regulacion279.js?v=292';
+import {mountConsole279} from './consola279.js?v=292';
 
 export async function mountControl277(host,{signal,onBack,presentation=false}) {
  const doc=host.ownerDocument,win=doc.defaultView;

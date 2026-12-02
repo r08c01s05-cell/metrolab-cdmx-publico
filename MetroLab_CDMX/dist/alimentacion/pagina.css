@@ -25,11 +25,13 @@ h2 { font-size: clamp(1.4rem, 4vw, 1.85rem); line-height: 1.2; }
 .introduccion { padding-block: 40px 29px; display: grid; gap: 12px; }
 .introduccion > :last-child { max-width: 65ch; color: var(--muted); }
 .rotulo { color: var(--orange); font-weight: 650; }
-section { padding-block: 24px; border-top: 1px solid var(--borde); }
+section, #practica { padding-block: 24px; border-top: 1px solid var(--borde); }
 #corte-electrico-metro canvas { background: #fffaf0; border-radius: 8px; }
-#corte-electrico-metro canvas[hidden] { display: none; }
 #corte-electrico-metro .escena-3d { height: clamp(320px, 48vw, 550px); touch-action: none; }
-.visor { position: relative; }
+.visor { position: relative; min-height: clamp(320px, 48vw, 550px); border-radius: 8px; background: #e7edf0; }
+.visor[aria-busy="true"] .escena-3d, .visor[aria-busy="true"] .rotulos-3d { visibility: hidden; }
+.carga-3d:not([hidden]) { position: absolute; inset: 0; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); }
+#practica summary { font-weight: 650; color: var(--blue); }
 .rotulos-3d { position: absolute; inset: 0; pointer-events: none; }
 .rotulos-3d span {
   position: absolute; padding: 3px 7px; border: 1px solid #8a9aa6; border-radius: 4px;
@@ -59,7 +61,7 @@ button, summary { cursor: pointer; }
 .referencia-visual { margin-top: 18px; }
 figure { margin-top: 10px; }
 img { display: block; width: 100%; height: auto; }
-figcaption, #fuentes p { color: var(--muted); font-size: .9rem; margin-top: 8px; }
+figcaption { color: var(--muted); font-size: .9rem; margin-top: 8px; }
 form { margin-top: 12px; }
 fieldset { padding: 0; border: 0; margin: 0 0 12px; min-width: 0; }
 legend { font-weight: 600; padding: 0; }

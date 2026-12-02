@@ -6,7 +6,7 @@ export class TrainAudio {
    this.motorGain=this.context.createGain();this.motorGain.gain.value=0;this.motorGain.connect(this.master);this.rollingGain=this.context.createGain();this.rollingGain.gain.value=0;this.rollingGain.connect(this.master);
 
   }
-  await this.context.resume();if(!this.manifest)this.manifest=await fetch('audio/cabina71/estaciones_manifest.json?v=71').then(r=>{if(!r.ok)throw Error('Referencias de audio no disponibles');return r.json();});
+  await this.context.resume();if(!this.manifest)this.manifest=await fetch('audio/estaciones292/manifest.json?v=292').then(r=>{if(!r.ok)throw Error('Referencias de audio no disponibles');return r.json();});
   if(!this.closingManifest)this.closingManifest=await fetch('audio/cabina71/cierre_manifest.json?v=206').then(r=>{if(!r.ok)throw Error('Avisos de cierre no disponibles');return r.json();});
   this.closingReferences??=new Map();await Promise.all(Object.keys(this.closingManifest.models).map(model=>this.closingReference(model)));await this.prepareMotion().catch(error=>{this.motionError=true;console.error('Sonido de marcha',error);});this.enabled=true;
  }

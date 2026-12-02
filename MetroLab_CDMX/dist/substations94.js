@@ -6,7 +6,7 @@ function originalPlan94(line){
  if(line.stations.length<2)return [];
  if(line.stations[0]?.linea===8)return line.stations.map((s,i)=>{
   const exterior=s.entorno_visual?.tipo==='superficial',segment=Math.min(i,line.stations.length-2),midpoint=(line.distances[segment]+line.distances[segment+1])/2;
-  return{id:s.id+'-LOCAL-99',station:s.nombre||s.id,stationId:s.id,x:exterior?line.distances[i]+(i===line.stations.length-1?-115:115):midpoint+(i===line.stations.length-1?-22:22),side:1,index:1,kind:'Local eléctrico',width:6.6,exterior,approximate:true,countVerified:false,segment,midpoint,placement96:exterior?'exterior lateral de estación de superficie':'zona central de interestación'};
+  return{id:s.id+'-LOCAL-99',station:s.rotulo||s.id,stationId:s.id,x:exterior?line.distances[i]+(i===line.stations.length-1?-115:115):midpoint+(i===line.stations.length-1?-22:22),side:1,index:1,kind:'Local eléctrico',width:6.6,exterior,approximate:true,countVerified:false,segment,midpoint,placement96:exterior?'exterior lateral de estación de superficie':'zona central de interestación'};
  });
  if(line.stations[0]?.linea!==1)return [];
  return line.stations.flatMap((s,i)=>[-1,1].map((direction,k)=>{
@@ -16,7 +16,7 @@ function originalPlan94(line){
   // adjacent interval, farther apart, preserving 40 records without overlap.
   const terminalExtra=i===0&&direction<0||i===line.stations.length-1&&direction>0;
   const offset=terminalExtra?direction*spacing*2.5:-direction*spacing;
-  return {id:s.id+'-SAF-'+(k+1),station:s.nombre||s.name||s.id,stationId:s.id,x:midpoint+offset,side:direction,index:k+1,kind:'SAF',width:6.6,approximate:true,segment,midpoint,placement96:'zona central de interestación'};
+  return {id:s.id+'-SAF-'+(k+1),station:s.rotulo||s.id,stationId:s.id,x:midpoint+offset,side:direction,index:k+1,kind:'SAF',width:6.6,approximate:true,segment,midpoint,placement96:'zona central de interestación'};
  }));
 }
 // Equal intervals include the gaps from each station to its nearest local.

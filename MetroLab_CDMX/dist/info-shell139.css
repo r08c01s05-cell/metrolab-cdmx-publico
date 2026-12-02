@@ -16,3 +16,17 @@
 .idle201-guide{position:absolute;z-index:14;left:18px;bottom:100px;width:min(360px,calc(100% - 36px));padding:14px 16px;background:#10252bf2;color:#eef4ef;border:1px solid #b7c9af;border-radius:10px;box-shadow:0 8px 24px #0005;pointer-events:auto;font:14px/1.5 Arial,sans-serif}.idle201-guide[hidden]{display:none!important}.idle201-guide>strong{color:#f3ca8b}.idle201-guide p{margin:6px 0 10px!important;color:#edf4ef!important}.idle201-guide>div{display:flex;gap:6px;flex-wrap:wrap}.idle201-guide button{font-size:12px;padding:7px 10px}.idle201-guide button:focus-visible{outline:3px solid #f3ca8b}@media(max-width:620px){.idle201-guide{left:10px;bottom:90px;width:calc(100% - 20px);font-size:12px;padding:10px}}
 
 #maintenance-hands-panel>.idle201-guide{left:auto;right:18px;bottom:160px;background:#10252bf5!important;color:#eef4ef!important}#sr126-dialog .idle201-guide{background:#10252bf5!important;color:#eef4ef!important}.idle201-guide{background:#10252bf5!important;color:#eef4ef!important}@media(max-width:620px){#maintenance-hands-panel>.idle201-guide{right:10px;bottom:150px}}
+
+#info-uso139[hidden]{display:none}
+.guia296-portada{margin-bottom:16px;padding:clamp(16px,3.5vw,30px);border:1px solid #41616a;border-radius:12px;background:linear-gradient(120deg,#19343d,#182632);color:#eef9f6}
+.guia296-portada h2{margin:.12em 0 .25em;font:700 clamp(1.35rem,3.6vw,2.2rem)/1.15 system-ui,sans-serif}
+.guia296-portada p{margin:0;color:#c2d6d8;line-height:1.55}
+.guia296-portada .guia296-subtitulo{font-size:.8rem;color:#9ee5cf}
+.guia296-recorridos{display:grid;gap:10px}
+.guia296-recorridos details{border:1px solid #3d5666;border-radius:10px;background:#172733;color:#edf6f6}
+.guia296-recorridos summary{padding:12px 16px;cursor:pointer;font-weight:650}
+.guia296-recorridos details[open]>summary{border-bottom:1px solid #3d5666;color:#a9ecd7}
+.guia296-contenido{display:flex;flex-wrap:wrap;gap:18px;align-items:center;padding:16px}
+.guia296-contenido img{flex:1 1 280px;width:min(100%,480px);min-width:0;max-width:480px;height:auto;border-radius:8px;display:block}
+.guia296-contenido ol{flex:1 1 280px;margin:0;padding-left:24px;line-height:1.55;color:#d8e6e8}
+.guia296-contenido li+li{margin-top:8px}

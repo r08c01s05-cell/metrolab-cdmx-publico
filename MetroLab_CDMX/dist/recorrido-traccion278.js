@@ -1,5 +1,5 @@
 import * as Three from 'three';
-import {cropGeometry162} from './energy-assets162.js?v=286';
+import {cropGeometry162} from './energy-assets162.js?v=293';
 
 const smooth=(value,min,max)=>Three.MathUtils.smoothstep(value,min,max);
 
@@ -59,7 +59,7 @@ export function mountTrack279(root,station,halfLength,steel=false) {
   if(isRail&&z>1.8)anchors.rail=at(0,steel?.15:.08,.77);
   if(object.name.startsWith('Pista')&&z>1.8)anchors.pista=at(1.1,.04,1.045);
  });
- if(!anchors.rail||!steel&&(!anchors.bar||!anchors.pista))throw new Error('El GLB de Zaragoza no contiene las piezas de vía esperadas.');
+ if(!anchors.rail||!steel&&(!anchors.bar||!anchors.pista))throw new Error('El GLB de la estación 02 no contiene las piezas de vía esperadas.');
  return anchors;
 }
 

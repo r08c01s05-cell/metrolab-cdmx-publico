@@ -2,9 +2,9 @@ import * as THREE from 'three';
 import {trainTrack208} from './station-layout208.js?v=209';
 import {renderPosition203} from './presentation203.js?v=204';
 import {bogieHalf212} from './car-support212.js?v=212';
-import {FORMATION245} from './electric-dashboard245.js?v=286';
-import {srPositions261,feedersAt261} from './sr-real261.js?v=263';
-import {brakeSplit279,nearbyTraction279,brakeInfo279} from './braking279.js?v=286';
+import {FORMATION245} from './electric-dashboard245.js?v=292';
+import {srLabel292,srPositions261,feedersAt261} from './sr-real261.js?v=292';
+import {brakeSplit279,nearbyTraction279,brakeInfo279} from './braking279.js?v=292';
 
 // Flujo de corriente 250 en el seguimiento del tren. Con un botón se encienden partículas que
 // muestran el camino de la corriente de tracción: llega por las barras guía (+750 V CD), entra al
@@ -89,9 +89,9 @@ export class TrackCurrent250{
  // Subestaciones de rectificación 261: letreros en la vía y, en la leyenda, las dos que alimentan al tren.
  positions261(e,lineId){if(!this.srCache.has(lineId))this.srCache.set(lineId,srPositions261(e.lines?.[lineId]));return this.srCache.get(lineId);}
  feeders261(view,e,t){const list=this.positions261(e,t.line);
-  if(this.srOut){if(!list.length)this.srOut.textContent='El material aportado solo ubica las subestaciones de rectificación de la Línea 1.';else{const f=feedersAt261(list,t.position),d=p=>Math.round(Math.abs(p.x-t.position)).toLocaleString('es-MX')+' m';this.srOut.textContent=`Zona ${f.zone} · S.R. más cercanas: `+[f.left&&`${f.left.name} (${d(f.left)} hacia Pantitlán)`,f.right&&`${f.right.name} (${d(f.right)} hacia Observatorio)`].filter(Boolean).join(' y ');}}
+  if(this.srOut){if(!list.length)this.srOut.textContent='El material aportado solo ubica las subestaciones de rectificación de la Línea 1.';else{const f=feedersAt261(list,t.position),d=p=>Math.round(Math.abs(p.x-t.position)).toLocaleString('es-MX')+' m';this.srOut.textContent=`Zona ${f.zone} · S.R. más cercanas: `+[f.left&&`${srLabel292(f.left.name)} (${d(f.left)} hacia estación 01)`,f.right&&`${srLabel292(f.right.name)} (${d(f.right)} hacia estación 20)`].filter(Boolean).join(' y ');}}
   if(this.markersLine261!==t.line||this.markers261?.parent!==view.scene){this.markers261?.removeFromParent();this.markers261=null;this.markersLine261=t.line;if(list.length&&view.scene&&this.doc.createElement){const g=new THREE.Group();g.name='Subestaciones_rectificacion261';const route=view.alignment97;
-    for(const p of list){const c=this.doc.createElement('canvas');c.width=512;c.height=128;const x=c.getContext?.('2d');if(!x)continue;x.fillStyle='#ff7a2f';x.fillRect(0,0,512,128);x.fillStyle='#1d1006';x.font='bold 46px system-ui,sans-serif';x.textAlign='center';x.fillText('S.R. '+p.name.toUpperCase().slice(0,18),256,56);x.font='34px system-ui,sans-serif';x.fillText('Zona '+p.zone+(p.cs?' · C.S. '+p.cs:'')+(p.approximate?' · aprox.':''),256,104);
+    for(const p of list){const c=this.doc.createElement('canvas');c.width=512;c.height=128;const x=c.getContext?.('2d');if(!x)continue;x.fillStyle='#ff7a2f';x.fillRect(0,0,512,128);x.fillStyle='#1d1006';x.font='bold 46px system-ui,sans-serif';x.textAlign='center';x.fillText(srLabel292(p.name),256,56);x.font='34px system-ui,sans-serif';x.fillText('Zona '+p.zone+(p.cs?' · C.S. '+p.cs:'')+(p.approximate?' · aprox.':''),256,104);
      const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,toneMapped:false,depthWrite:false}));const w=route?route.pose(p.x,0):{x:p.x,z:0};sprite.position.set(w.x,4.25,w.z);sprite.scale.set(3.2,.8,1);sprite.name='Letrero_SR261_'+p.name;sprite.raycast=()=>{};g.add(sprite);}
     view.scene.add(g);this.markers261=g;}}
   if(this.markers261)this.markers261.visible=true;}

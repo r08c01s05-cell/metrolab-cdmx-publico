@@ -3,11 +3,14 @@ import { RenderBudget101 } from '../render-budget101.js?v=222';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { construirMaqueta } from './escena-3d.js?v=284';
 import { predioTransmision, torresCampo, tramosDeAlimentacion } from './circuito-3d.js?v=284';
-import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=280';
+import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=293';
 
 const raiz = document.getElementById('corte-electrico-metro');
 const panel = raiz.querySelector('[data-visor]');
-const respaldo = raiz.querySelector('[data-scene]');
+const cargaUI = raiz.querySelector('[data-carga-3d]');
+const sistemaUI = raiz.querySelector('[data-system]');
+let listo = false;
+let cargaTren;
 const controlesUI = raiz.querySelector('[data-controles-3d]');
 const flujoUI = raiz.querySelector('[data-flujo]');
 const guiasUI = raiz.querySelector('[data-guias]');
@@ -278,7 +281,7 @@ function dibujar() {
 }
 function solicitarDibujo() {
   pendiente=true;
-  if(!cuadro) cuadro=requestAnimationFrame(tick);
+  if(listo && !cuadro) cuadro=requestAnimationFrame(tick);
 }
 function tick(ahora) {
   cuadro=0;
@@ -346,14 +349,14 @@ function seleccionar(evento) {
   const cambioDeLinea=nueva.sistema!==seleccion?.sistema;
   seleccion=nueva;
   if(cambioDeLinea) {
-    incorporarTren(nueva);
+    cargaTren = incorporarTren(nueva);
     configurarRed(nueva);
     botonCampo.hidden=nueva.mediumOnly;
     if(vistaActual==='general'||vistaActual==='campo'&&nueva.mediumOnly) general();
   }
   const {high,medium,dc,secondary,overhead,mediumOnly}=seleccion;
   const textos={
-    cfe:'CFE · '+high, seat:mediumOnly?'Cabecera · '+medium:high+' → '+medium,
+    cfe:'Red de transmisión · '+high, seat:mediumOnly?'Cabecera · '+medium:high+' → '+medium,
     cable:'Alimentador · '+medium, tr:secondary?medium+' → '+secondary+'*':'Transformador de tracción',
     rec:'Rectificador · '+dc, track:(overhead?'Catenaria':'Barra guía')+' · '+dc,
     return:'Retorno por rieles',aux:'Alumbrado y fuerza',
@@ -410,9 +413,13 @@ new ResizeObserver(() => {
 }).observe(panel);
 panel.append(render.domElement);
 panel.append(capaRotulos);
-respaldo.hidden=true;
-controlesUI.hidden=false;
 general();
 raiz.dispatchEvent(new Event('maqueta:consultar'));
-incorporarSubestacion();
+await Promise.all([incorporarSubestacion(),cargaTren]);
+dibujar();
+listo=true;
+cargaUI.hidden=true;
+panel.setAttribute('aria-busy','false');
+controlesUI.hidden=false;
+sistemaUI.disabled=false;
 estadoFlujo();

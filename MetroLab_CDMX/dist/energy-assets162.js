@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {inheritSurfaceDetail205} from './surface-detail205.js?v=205';
-import {trainAsset} from './depot86.js?v=264';
+import {trainAsset} from './depot86.js?v=293';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {loadCompressedGLB} from './compressed-assets89.js?v=204';
+import {loadCompressedGLB} from './compressed-assets89.js?v=292';
 import {partCategory} from './workshop-core.js?v=286';
 let ballast162;function ballastMap99(){if(ballast162)return ballast162;const c=document.createElement('canvas'),ctx=c.getContext('2d');if(!ctx?.createImageData)return null;c.width=c.height=128;const im=ctx.createImageData(128,128);let seed=162;for(let i=0;i<im.data.length;i+=4){seed=(1664525*seed+1013904223)>>>0;const g=62+seed%67;im.data.set([g+7,g+6,g+2,255],i);}ctx.putImageData(im,0,0);ballast162=new T.CanvasTexture(c);ballast162.wrapS=ballast162.wrapT=T.RepeatWrapping;ballast162.colorSpace=T.SRGBColorSpace;return ballast162;}
 
