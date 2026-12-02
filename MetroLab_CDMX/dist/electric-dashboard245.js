@@ -124,8 +124,8 @@ export class ElectricDashboard245{
   if(!this.start&&this.lastV<.05&&t.speed>=.05)this.start={rows:[],massT:st.massT,load};
   if(this.start){const g=this.start;g.rows.push({t:g.rows.length?g.rows[g.rows.length-1].t+dt:0,motorA:st.motorA,v:t.speed*3.6});if(g.rows[g.rows.length-1].t>=40||t.speed<.05&&g.rows.length>5){this.starts.unshift(g);this.starts.length=Math.min(2,this.starts.length);this.start=null;}}
   const line=e.lines?.[t.line],stopped=t.speed<.05&&(op?.phase==='open'||t.wait>0);
-  if(!this.segment&&!stopped&&t.speed>.3)this.segment={from:line?.stations?.[nearest245(line,this.lastPos)]?.nombre||'—',km:0,time:0,tr:0,br:0,peak:0};
-  if(this.segment){const g=this.segment;g.km+=km;g.time+=dt;g.tr+=st.tractionKW*dt/3600;g.br+=st.brakeKW*dt/3600;g.peak=Math.max(g.peak,st.I);if(stopped&&g.km>.05){g.to=line?.stations?.[nearest245(line,t.position)]?.nombre||'—';this.segments.unshift(g);this.segments.length=Math.min(this.segments.length,12);this.segment=null;this.renderRows();}}
+  if(!this.segment&&!stopped&&t.speed>.3)this.segment={from:line?.stations?.[nearest245(line,this.lastPos)]?.rotulo||'—',km:0,time:0,tr:0,br:0,peak:0};
+  if(this.segment){const g=this.segment;g.km+=km;g.time+=dt;g.tr+=st.tractionKW*dt/3600;g.br+=st.brakeKW*dt/3600;g.peak=Math.max(g.peak,st.I);if(stopped&&g.km>.05){g.to=line?.stations?.[nearest245(line,t.position)]?.rotulo||'—';this.segments.unshift(g);this.segments.length=Math.min(this.segments.length,12);this.segment=null;this.renderRows();}}
   this.lastT=time;this.lastV=t.speed;this.lastPos=t.position;this.train=t;this.state=st;
   if(!this.root.hidden&&this.tab==='live')this.draw();
  }

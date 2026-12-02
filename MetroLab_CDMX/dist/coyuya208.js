@@ -6,7 +6,8 @@ import {configurarEnvolvente285} from './envolvente-estacion285.js?v=285';
 // Photo reference: dist/referencias/linea8_57/L8-10.jpg. Hidden areas are approximate.
 export function makeCoyuya208(station={id:'L8-10'}){
  const spec=surfaceSpec209(station)||surfaceSpec209('L8-10'),terminal=spec.kind==='terminal',platforms=platformRegions209(station),outer=spec.track+2.05,stairBases=spec.stairs||[-47,47];
- const root=new T.Group();root.name=spec.name+'_andenes209';root.userData={layout208:'island',regions209:platforms,approximate208:true,stationId:station.id};
+ const number=station.id.split('-').at(-1);
+ const root=new T.Group();root.name='Estación '+number;root.userData={layout208:'island',regions209:platforms,approximate208:true,stationId:station.id};
  const mats=new Map(),geo=new Map(),signs=new Map();
  function material(name,color,metalness=0,roughness=.72){if(!mats.has(name))mats.set(name,new T.MeshStandardMaterial({name,color,metalness,roughness}));return mats.get(name);}
  const concrete=material('Concreto aparente '+spec.name,'#aaa99f'),steel=material('Acero estructural '+spec.name,spec.steel,.65,.42),dark=material('Acero antracita','#344a48',.65,.4),floor=material('Piso terrazo andén '+spec.name,'#a2a69e'),warning=material('Franja podotáctil amarilla','#d7b246'),seat=material('Asiento metálico','#728781',.6,.46);
@@ -44,7 +45,7 @@ export function makeCoyuya208(station={id:'L8-10'}){
  for(const platform of platforms)box('Canalización bajo cubierta',0,5.93,platform.center+sign*2.8,153,.08,.12,dark,'techo');
   for(const platform of platforms)for(let x=-68;x<=68;x+=17){
    const light=box('Luminaria lineal',x,5.72,platform.center+sign*2.75,3.8,.09,.22,material('Difusor de luminaria','#eef4e8',0,.4),'techo');light.material.emissive=new T.Color('#dce9d7');light.material.emissiveIntensity=.65;
-   label('8   '+spec.name.toUpperCase()+'   ·   '+(terminal?(sign*platform.center>0?(sign<0?'Llegada':'Garibaldi / Lagunilla'):'Vía central'):(sign<0?'Constitución de 1917':'Garibaldi / Lagunilla')),x,3.95,platform.center+sign*1.05,6.5,.48,sign<0?Math.PI:0);
+   label(number,x,3.95,platform.center+sign*1.05,6.5,.48,sign<0?Math.PI:0);
   }
  }
  for(let x=-72;x<=72;x+=12){
@@ -58,9 +59,9 @@ export function makeCoyuya208(station={id:'L8-10'}){
   }
  }
  for(const direction of[-1,1]){
-  const x=direction*22,z=-direction*(terminal?6.12:.92),dest=direction>0?'Constitución de 1917':'Garibaldi / Lagunilla';
+  const x=direction*22,z=-direction*(terminal?6.12:.92);
   box('Carcasa pantalla de llegadas',x,3.05,z,1.65,1.05,.12,dark);
-  const m=new T.MeshStandardMaterial({name:'Monitor de llegadas '+spec.name+' '+direction,color:'#e5ede7',roughness:.65});m.userData={monitor_llegadas:true,direccion:direction,destino:dest};
+  const m=new T.MeshStandardMaterial({name:'Monitor de llegadas '+spec.name+' '+direction,color:'#e5ede7',roughness:.65});m.userData={monitor_llegadas:true,direccion:direction};
   const screen=new T.Mesh(new T.PlaneGeometry(1.52,.95),m);screen.position.set(x,3.05,z-direction*.065);screen.rotation.y=direction>0?Math.PI:0;screen.name='Pantalla de llegadas en isla';screen.userData.componente='pantalla';root.add(screen);
  }
  for(const platform of platforms)for(const x of[-28,-8,16,30]){

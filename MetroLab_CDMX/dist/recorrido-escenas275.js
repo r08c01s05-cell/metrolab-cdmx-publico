@@ -1,10 +1,12 @@
+import {improveLabels174} from './label-quality174.js?v=292';
 import * as Three from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
-import {lineFacts,trainCues,fleetClassic279,motorCues,tunnelCues,supplyCues,substationCues,runningCues,steelCues,tractionCues,runningSources,tractionSources,supplySources} from './recorrido-fichas276.js?v=280';
-import {FLOORS265,buildPcc1} from './pcc-building265.js?v=291';
-import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=286';
+import {lineFacts,trainCues,fleetClassic279,motorCues,tunnelCues,supplyCues,substationCues,runningCues,steelCues,tractionCues,runningSources,tractionSources,supplySources} from './recorrido-fichas276.js?v=292';
+import {FLOORS265,buildPcc1} from './pcc-building265.js?v=292';
+import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=292';
 
+import {neutralStationSigns292,stationIdFromModel292} from './senales-estacion292.js?v=292';
 const trackAsset='models/andenes/L1/L1_02_Zaragoza.glb.gz';
 const substationAsset='models/revision142/subestacion142.glb.gz';
 const intermediate='models/NM22_intermedio.glb.gz';
@@ -17,8 +19,8 @@ const pccCues=[
 ];
 
 export const chapters = [
- {title:'De Pantitlán a Observatorio', label:'Línea 1', duration:20, color:'#fd79ac', facts:lineFacts[1], text:'Zaragoza abre el recorrido. La estación permite reconocer la disposición de las vías, los andenes laterales y los accesos.', path:'models/andenes/L1/L1_02_Zaragoza.glb.gz', cut:'station', shot:[.74,.45,.58,.38,.34,.42]},
- {title:'De Garibaldi a Constitución', label:'Línea 8', duration:20, color:'#74dba1', facts:lineFacts[8], text:'En Coyuya, el puente y la cubierta escalonada distinguen la estación desde la avenida. El corte muestra el andén central entre las vías.', source:'coyuya', cut:'surface', shot:[-.72,.47,.67,-.35,.35,.48]},
+ {title:'De la estación 01 a la 20', label:'Línea 1', duration:20, color:'#fd79ac', facts:lineFacts[1], text:'La estación 02 abre el recorrido. La estación permite reconocer la disposición de las vías, los andenes laterales y los accesos.', path:'models/andenes/L1/L1_02_Zaragoza.glb.gz', cut:'station', shot:[.74,.45,.58,.38,.34,.42]},
+ {title:'De la estación 01 a la 19', label:'Línea 8', duration:20, color:'#74dba1', facts:lineFacts[8], text:'En la estación 10, el puente y la cubierta escalonada distinguen la estación desde la avenida. El corte muestra el andén central entre las vías.', source:'coyuya', cut:'surface', shot:[-.72,.47,.67,-.35,.35,.48]},
  {title:'El tren en movimiento', label:'Tren NM-22', duration:25, color:'#ffae74', cues:trainCues, path:'models/NM22_cabina.glb.gz', moving:true, shot:[.73,.3,1.47,.16,.23,1.25]},
  ...['NM79','MP82'].map(id=>{
   const name=id.replace(/([A-Z]+)(\d+)/,'$1-$2');
@@ -46,7 +48,10 @@ async function loadModel(path, signal) {
   ? await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
   : await response.arrayBuffer();
  signal.throwIfAborted();
- return (await new GLTFLoader().parseAsync(bytes,new URL('.',url).href)).scene;
+ const {scene}=await new GLTFLoader().parseAsync(bytes,new URL('.',url).href);
+ neutralStationSigns292(scene,stationIdFromModel292(url.pathname));
+ improveLabels174(scene);
+ return scene;
 }
 
 function visibleBounds(root) {
@@ -122,15 +127,15 @@ export async function buildChapter(chapter,signal) {
  } else if(chapter.source==='coyuya') {
   // El GLB archivado conserva los andenes laterales anteriores a la corrección.
   const [{makeCoyuya208},{buildStationDistrict284}] = await Promise.all([
-   import('./coyuya208.js?v=285'),import('./entorno-estacion284.js?v=285')
+   import('./coyuya208.js?v=292'),import('./entorno-estacion284.js?v=292')
   ]);
   signal.throwIfAborted();
   model=makeCoyuya208();
-  model.add(buildStationDistrict284({id:'L8-10',nombre:'Coyuya'}));
+  model.add(buildStationDistrict284({id:'L8-10',rotulo:'Estación 10'}));
  } else if(chapter.source==='supply') {
   const [{construirMaqueta},{tramosDeAlimentacion,observacionTransmision},{prepararSubestacionGLB,prepararTrenGLB},substation,train] = await Promise.all([
    import('./alimentacion/escena-3d.js?v=284'),import('./alimentacion/circuito-3d.js?v=284'),
-   import('./alimentacion/modelos-glb.js?v=280'),loadModel(substationAsset,signal),loadModel('models/NM22_cabina.glb.gz',signal)
+   import('./alimentacion/modelos-glb.js?v=292'),loadModel(substationAsset,signal),loadModel('models/NM22_cabina.glb.gz',signal)
   ]);
   signal.throwIfAborted();
   model=new Three.Group();

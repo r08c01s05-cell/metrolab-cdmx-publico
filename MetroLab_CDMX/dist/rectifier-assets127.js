@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
 import {detailSubstation251} from './substation-detail251.js?v=251';
-import {recordSf6Anchors256} from './grid-substation256.js?v=279';
+import {recordSf6Anchors256} from './grid-substation256.js?v=292';
 import {SR_PARTS126} from './rectifier-model126.js?v=264';
 import {removeCabinetReactor279,placeBalanceReactor279} from './balance-reactor279.js?v=279';
 let bytes;

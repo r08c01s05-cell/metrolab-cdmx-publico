@@ -9,8 +9,8 @@ export function prepareTrainDisplays(group){
 export function trainDisplayInfo(train,line,engine,prediction){
  const here=train.wait>0,direction=here&&(train.target===0||train.target===line.stations.length-1)?(train.target===0?1:-1):train.direction;
  const rows=[];for(let k=0;k<3;k++){const index=train.target+k*direction;if(index<0||index>=line.stations.length)break;const r=(prediction.arrivals.get(`${train.line}:${index}:${k===0?train.direction:direction}`)||[]).find(r=>r.id===train.id&&r.seconds>=engine.time-prediction.generatedAt);
- let timing=k===0&&here?'EN ESTACIÓN':engine.emergency||!engine.power[train.line]?'SERVICIO DETENIDO':r?`${Math.floor(Math.ceil(Math.max(0,r.seconds-(engine.time-prediction.generatedAt)))/60)}:${String(Math.ceil(Math.max(0,r.seconds-(engine.time-prediction.generatedAt)))%60).padStart(2,'0')} min`:'—';rows.push({name:line.stations[index].nombre,timing});}
- return {rows,destination:direction===1?line.stations.at(-1).nombre:line.stations[0].nombre,here,clock:engine.clockSeconds()};
+ let timing=k===0&&here?'EN ESTACIÓN':engine.emergency||!engine.power[train.line]?'SERVICIO DETENIDO':r?`${Math.floor(Math.ceil(Math.max(0,r.seconds-(engine.time-prediction.generatedAt)))/60)}:${String(Math.ceil(Math.max(0,r.seconds-(engine.time-prediction.generatedAt)))%60).padStart(2,'0')} min`:'—';rows.push({name:line.stations[index].rotulo,timing});}
+ return {rows,destination:direction===1?line.stations.at(-1).rotulo:line.stations[0].rotulo,here,clock:engine.clockSeconds()};
 }
 export function updateTrainDisplay(display,train,line,engine,prediction){
  if(!display)return;const info=trainDisplayInfo(train,line,engine,prediction),key=JSON.stringify({...info,clock:Math.floor(info.clock)});if(key===display.last)return;display.last=key;const c=display.ctx;

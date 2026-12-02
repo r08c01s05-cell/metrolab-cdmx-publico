@@ -1,0 +1,200 @@
+{
+  "descripcion": "Avisos de próxima estación por número, sintetizados en español para el simulador.",
+  "stations": {
+    "L1-01": {
+      "url": "audio/estaciones292/01.wav",
+      "start": 0,
+      "end": 2.705
+    },
+    "L1-02": {
+      "url": "audio/estaciones292/02.wav",
+      "start": 0,
+      "end": 2.74
+    },
+    "L1-03": {
+      "url": "audio/estaciones292/03.wav",
+      "start": 0,
+      "end": 2.79
+    },
+    "L1-04": {
+      "url": "audio/estaciones292/04.wav",
+      "start": 0,
+      "end": 2.875
+    },
+    "L1-05": {
+      "url": "audio/estaciones292/05.wav",
+      "start": 0,
+      "end": 2.85
+    },
+    "L1-06": {
+      "url": "audio/estaciones292/06.wav",
+      "start": 0,
+      "end": 2.815
+    },
+    "L1-07": {
+      "url": "audio/estaciones292/07.wav",
+      "start": 0,
+      "end": 2.825
+    },
+    "L1-08": {
+      "url": "audio/estaciones292/08.wav",
+      "start": 0,
+      "end": 2.74
+    },
+    "L1-09": {
+      "url": "audio/estaciones292/09.wav",
+      "start": 0,
+      "end": 2.775
+    },
+    "L1-10": {
+      "url": "audio/estaciones292/10.wav",
+      "start": 0,
+      "end": 2.79
+    },
+    "L1-11": {
+      "url": "audio/estaciones292/11.wav",
+      "start": 0,
+      "end": 2.78
+    },
+    "L1-12": {
+      "url": "audio/estaciones292/12.wav",
+      "start": 0,
+      "end": 2.78
+    },
+    "L1-13": {
+      "url": "audio/estaciones292/13.wav",
+      "start": 0,
+      "end": 2.84
+    },
+    "L1-14": {
+      "url": "audio/estaciones292/14.wav",
+      "start": 0,
+      "end": 2.99
+    },
+    "L1-15": {
+      "url": "audio/estaciones292/15.wav",
+      "start": 0,
+      "end": 2.87
+    },
+    "L1-16": {
+      "url": "audio/estaciones292/16.wav",
+      "start": 0,
+      "end": 3.125
+    },
+    "L1-17": {
+      "url": "audio/estaciones292/17.wav",
+      "start": 0,
+      "end": 3.15
+    },
+    "L1-18": {
+      "url": "audio/estaciones292/18.wav",
+      "start": 0,
+      "end": 3.115
+    },
+    "L1-19": {
+      "url": "audio/estaciones292/19.wav",
+      "start": 0,
+      "end": 3.09
+    },
+    "L1-20": {
+      "url": "audio/estaciones292/20.wav",
+      "start": 0,
+      "end": 2.875
+    },
+    "L8-01": {
+      "url": "audio/estaciones292/01.wav",
+      "start": 0,
+      "end": 2.705
+    },
+    "L8-02": {
+      "url": "audio/estaciones292/02.wav",
+      "start": 0,
+      "end": 2.74
+    },
+    "L8-03": {
+      "url": "audio/estaciones292/03.wav",
+      "start": 0,
+      "end": 2.79
+    },
+    "L8-04": {
+      "url": "audio/estaciones292/04.wav",
+      "start": 0,
+      "end": 2.875
+    },
+    "L8-05": {
+      "url": "audio/estaciones292/05.wav",
+      "start": 0,
+      "end": 2.85
+    },
+    "L8-06": {
+      "url": "audio/estaciones292/06.wav",
+      "start": 0,
+      "end": 2.815
+    },
+    "L8-07": {
+      "url": "audio/estaciones292/07.wav",
+      "start": 0,
+      "end": 2.825
+    },
+    "L8-08": {
+      "url": "audio/estaciones292/08.wav",
+      "start": 0,
+      "end": 2.74
+    },
+    "L8-09": {
+      "url": "audio/estaciones292/09.wav",
+      "start": 0,
+      "end": 2.775
+    },
+    "L8-10": {
+      "url": "audio/estaciones292/10.wav",
+      "start": 0,
+      "end": 2.79
+    },
+    "L8-11": {
+      "url": "audio/estaciones292/11.wav",
+      "start": 0,
+      "end": 2.78
+    },
+    "L8-12": {
+      "url": "audio/estaciones292/12.wav",
+      "start": 0,
+      "end": 2.78
+    },
+    "L8-13": {
+      "url": "audio/estaciones292/13.wav",
+      "start": 0,
+      "end": 2.84
+    },
+    "L8-14": {
+      "url": "audio/estaciones292/14.wav",
+      "start": 0,
+      "end": 2.99
+    },
+    "L8-15": {
+      "url": "audio/estaciones292/15.wav",
+      "start": 0,
+      "end": 2.87
+    },
+    "L8-16": {
+      "url": "audio/estaciones292/16.wav",
+      "start": 0,
+      "end": 3.125
+    },
+    "L8-17": {
+      "url": "audio/estaciones292/17.wav",
+      "start": 0,
+      "end": 3.15
+    },
+    "L8-18": {
+      "url": "audio/estaciones292/18.wav",
+      "start": 0,
+      "end": 3.115
+    },
+    "L8-19": {
+      "url": "audio/estaciones292/19.wav",
+      "start": 0,
+      "end": 3.09
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {trainAsset} from './depot86.js?v=264';
+import {trainAsset} from './depot86.js?v=292';
 import {partCategory} from './workshop-core.js?v=286';
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

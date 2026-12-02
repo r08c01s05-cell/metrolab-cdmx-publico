@@ -7,11 +7,11 @@
   let etapa = 'cfe';
   const detail = root.querySelector('[data-detail]');
   const data = {
-    l1: { high:'230 kV CA', medium:'15 kV CA', dc:'750 V CC', seat:'Metro-Energía', secondary:'571 V CA', example:'Grupo de 12 pulsos documentado por el IPN.' },
-    l8: { high:'230 kV CA', medium:'23 kV CA', dc:'750 V CC', seat:'SEAT Estrella', secondary:'540 V CA', example:'Grupo documentado por la UNAM.' },
+    l1: { high:'230 kV CA', medium:'15 kV CA', dc:'750 V CC', seat:'Subestación receptora', secondary:'571 V CA', example:'Grupo de 12 pulsos documentado por el IPN.' },
+    l8: { high:'230 kV CA', medium:'23 kV CA', dc:'750 V CC', seat:'Subestación receptora', secondary:'540 V CA', example:'Grupo documentado por la UNAM.' },
     lb: { high:'230 kV CA', medium:'23 kV CA', dc:'750 V CC', seat:'SEAT Oceanía' },
     la: { high:'23 kV CA', medium:'23 kV CA', dc:'750 V CC', seat:'Cabecera de línea', overhead:true, mediumOnly:true },
-    l12: { high:'230 kV CA', medium:'23 kV CA', dc:'1 500 V CC', seat:'SEAT Estrella', overhead:true, secondary:'1 182 V CA', example:'Caso de Mixcoac según el anexo aportado.' },
+    l12: { high:'230 kV CA', medium:'23 kV CA', dc:'1 500 V CC', seat:'Subestación receptora', overhead:true, secondary:'1 182 V CA', example:'Caso de tracción aérea según el anexo aportado.' },
     hist: { high:'85 kV CA', medium:'15 kV CA', dc:'750 V CC', seat:'Buen Tono histórico', secondary:'571 V CA', example:'Grupo de referencia del anexo aportado.' }
   };
   const inkProbe = document.createElement('span');
@@ -264,7 +264,7 @@
     ctx.fillStyle=paint.paper; ctx.fill(); ctx.strokeStyle=paint.ink; ctx.lineWidth=1.7; ctx.stroke();
     if(width>=700) {
       const labels = [
-        [spots.cfe,'CFE · '+s.high,2.7,7.26],
+        [spots.cfe,'Red de transmisión · '+s.high,2.7,7.26],
         [spots.seat,s.seat+' · '+s.medium,10.05,6.25],
         [[19.4,2.9,1.9],'Cuarto de rectificación',19.4,5.45],
         [spots.track,(s.overhead?'Catenaria':'Barra guía')+' · '+s.dc,33.1,5.1]
@@ -283,7 +283,7 @@
   function update() {
     const s = data[system.value];
     const descriptions = {
-      cfe:'Acometida de CFE · '+s.high+'. '+(system.value==='l1'?'Las torres y el pórtico ilustran la red externa. El enlace a Metro-Energía es subterráneo.':'La llegada de CFE se muestra de forma esquemática.')+
+      cfe:'Acometida de alta tensión · '+s.high+'. '+(system.value==='l1'?'Las torres y el pórtico ilustran la red externa. El enlace a la subestación receptora es subterráneo.':'La acometida se muestra de forma esquemática.')+
         (s.mediumOnly?'':' En la vista 3D, las torres tienen una altura ilustrativa de unos 24 m.'),
       seat:s.seat+' · '+(s.mediumOnly?'recepción y distribución en '+s.medium:s.high+' → '+s.medium)+'.',
       cable:'Alimentador enterrado · '+s.medium+' hasta el grupo de tracción.',

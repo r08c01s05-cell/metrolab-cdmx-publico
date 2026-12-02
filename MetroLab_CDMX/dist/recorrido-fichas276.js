@@ -1,6 +1,6 @@
 export const lineFacts = {
- 1:{stations:20,total:'18.828 km',service:'16.654 km',ends:'Pantitlán ↔ Observatorio',source:'https://www.metro.cdmx.gob.mx/la-red/linea-1'},
- 8:{stations:19,total:'20.078 km',service:'17.679 km',ends:'Garibaldi ↔ Constitución de 1917',source:'https://metro.cdmx.gob.mx/la-red/linea-8'}
+ 1:{stations:20,total:'18.828 km',service:'16.654 km',ends:'Estación 01 ↔ Estación 20',source:'https://www.metro.cdmx.gob.mx/la-red/linea-1'},
+ 8:{stations:19,total:'20.078 km',service:'17.679 km',ends:'Estación 01 ↔ Estación 19',source:'https://metro.cdmx.gob.mx/la-red/linea-8'}
 };
 
 // Cada señal empieza en un segundo del capítulo y sigue el conjunto marcado.
@@ -77,7 +77,7 @@ export const tunnelCues = [
  [14,'Solera y drenaje','La solera soporta la base de vía. El drenaje recoge el agua en la parte baja del túnel.', 'slab']
 ];
 export const supplyCues = [
- [0,'CFE · 230 kV CA','En el ejemplo Metro-Energía, las tres fases llegan desde la red de alta tensión. La maqueta sigue los conductores desde las torres al patio.', 'cfe'],
+ [0,'Red de transmisión · 230 kV CA','En este ejemplo, las tres fases llegan desde la red de alta tensión. La maqueta sigue los conductores desde las torres al patio.', 'cfe'],
  [9,'Buen Tono · 230 → 15 kV CA','La subestación de alta tensión reduce el voltaje para distribuir energía por alimentadores de media tensión.', 'seat'],
  [18,'Alimentador · 15 kV CA','El cable de media tensión lleva energía del patio a las subestaciones rectificadoras. El amarillo identifica la etapa de corriente alterna.', 'cable'],
  [28,'Transformador de tracción · 15 kV → 570 V CA','En el caso documentado de Línea 1, el secundario alimenta el rectificador con 570 V CA.', 'tr'],

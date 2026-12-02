@@ -49,6 +49,9 @@ export const L1_ZONES261=Object.freeze([
 export const L1_SR261=Object.freeze(L1_ZONES261.flatMap(z=>z.sr.map(s=>Object.freeze({...s,zone:z.zone}))));
 export const L1_CS261=Object.freeze(L1_SR261.filter(s=>s.cs).map(s=>Object.freeze({between:s.cs,at:s.name})));
 
+const srNumbers292=new Map(L1_SR261.map((sr,i)=>[sr.name,String(i+1).padStart(2,'0')]));
+export const srLabel292=name=>'S.R. '+(srNumbers292.get(name)??'—');
+
 const plain=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\bblvd\.?|\bboulevard\b/g,'boulevard').replace(/[^a-z0-9]+/g,' ').trim();
 // Position (m along the line) of every Line 1 S.R. for a line object {stations:[{nombre}],distances:[]}.
 export function srPositions261(line){

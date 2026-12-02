@@ -3,7 +3,7 @@ import { RenderBudget101 } from '../render-budget101.js?v=222';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { construirMaqueta } from './escena-3d.js?v=284';
 import { predioTransmision, torresCampo, tramosDeAlimentacion } from './circuito-3d.js?v=284';
-import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=280';
+import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=292';
 
 const raiz = document.getElementById('corte-electrico-metro');
 const panel = raiz.querySelector('[data-visor]');
@@ -353,7 +353,7 @@ function seleccionar(evento) {
   }
   const {high,medium,dc,secondary,overhead,mediumOnly}=seleccion;
   const textos={
-    cfe:'CFE · '+high, seat:mediumOnly?'Cabecera · '+medium:high+' → '+medium,
+    cfe:'Red de transmisión · '+high, seat:mediumOnly?'Cabecera · '+medium:high+' → '+medium,
     cable:'Alimentador · '+medium, tr:secondary?medium+' → '+secondary+'*':'Transformador de tracción',
     rec:'Rectificador · '+dc, track:(overhead?'Catenaria':'Barra guía')+' · '+dc,
     return:'Retorno por rieles',aux:'Alumbrado y fuerza',

@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { improveLabels174 } from '../label-quality174.js?v=292';
 
 const base = new URL('../models/',import.meta.url);
 const archivos = {
@@ -61,6 +62,7 @@ export async function trenGLB(clave) {
 }
 
 export function prepararTrenGLB(modelo,clave) {
+  improveLabels174(modelo);
   if(clave==='mp82') modelo.rotation.y=Math.PI;
   const caja=new T.Box3().setFromObject(modelo);
   const centro=caja.getCenter(new T.Vector3());

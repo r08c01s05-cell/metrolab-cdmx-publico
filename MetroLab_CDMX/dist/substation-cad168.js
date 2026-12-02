@@ -1,6 +1,6 @@
 import './local-doc174.js?v=174';
-import{references171,deviceFunctions196}from'./electrical171.js?v=196';
-import{drawing173,svg173,mountInstallation173}from'./installation173.js?v=219';
+import{references171,deviceFunctions196}from'./electrical171.js?v=292';
+import{drawing173,svg173,mountInstallation173}from'./installation173.js?v=292';
 export const CAD_LAYERS168={MARCO:7,CA:7,CD_POS:7,RETORNO:7,PE:7,CONTROL:7,SIMBOLOS:7,TEXTOS:7};
 export const drawing168=drawing173,svg168=svg173;
 export function dxf168(state){const p=[],add=(...v)=>p.push(...v.map(String)),ascii=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/−|–|→|·|°|²|³/g,c=>({'−':'-','–':'-','→':'->','·':' ','°':'deg','²':'2','³':'3'}[c])).replace(/[^\x20-\x7e]/g,' ');
@@ -25,6 +25,6 @@ export function installCad168(view){
  paper.addEventListener('pointerdown',e=>{if(e.button!==0)return;down={x:e.clientX,y:e.clientY,box:[...box],target:e.target};paper.setPointerCapture(e.pointerId);});paper.addEventListener('pointermove',e=>{if(!down)return;const r=paper.querySelector('svg').getBoundingClientRect(),scale=Math.min(r.width/down.box[2],r.height/down.box[3]);box=[down.box[0]-(e.clientX-down.x)/scale,down.box[1]-(e.clientY-down.y)/scale,...down.box.slice(2)];apply();});paper.addEventListener('pointerup',e=>{if(!down)return;const start=down;down=null;if(paper.hasPointerCapture(e.pointerId))paper.releasePointerCapture(e.pointerId);if(Math.hypot(e.clientX-start.x,e.clientY-start.y)<5){const g=start.target.closest('[data-cad-part]');if(g)select(g.dataset.cadPart);}});paper.addEventListener('pointercancel',()=>down=null);
  overlay.querySelector('[data-cad-info]').onclick=e=>{const aside=overlay.querySelector('.cad168-info');aside.hidden=!aside.hidden;e.currentTarget.setAttribute('aria-expanded',String(!aside.hidden));};
  function download(data,type,name){const u=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
- overlay.querySelector('[data-cad-dxf]').onclick=()=>download(dxf168(installation.state),'application/dxf','MetroLab_SR-UN-001_R173.dxf');overlay.querySelector('[data-cad-svg]').onclick=()=>download(svg168(installation.state),'image/svg+xml','MetroLab_SR-UN-001_R173.svg');
+ overlay.querySelector('[data-cad-dxf]').onclick=()=>download(dxf168(installation.state),'application/dxf','Simulador_Metro_SR-UN-001_R173.dxf');overlay.querySelector('[data-cad-svg]').onclick=()=>download(svg168(installation.state),'image/svg+xml','Simulador_Metro_SR-UN-001_R173.svg');
  d.addEventListener('close',()=>{overlay.hidden=true;d.dataset.cad168='false';view.controls.enabled=true;down=null;});view.cad174={close,overlay,button,installation};return view.cad174;
 }

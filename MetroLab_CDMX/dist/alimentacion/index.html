@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Alimentación eléctrica del Metro · MetroLab</title>
+  <title>Alimentación eléctrica del Metro · Simulador de Metro</title>
   <link rel="stylesheet" href="./pagina.css">
   <link rel="stylesheet" href="./maqueta.css">
-  <script src="./maqueta.js" defer></script>
-  <script src="./activar-3d.js?v=284" defer></script>
+  <script src="./maqueta.js?v=292" defer></script>
+  <script src="./activar-3d.js?v=292" defer></script>
   <script type="importmap">
     {"imports":{"three":"../vendor/three.module.js"}}
   </script>
@@ -16,7 +16,7 @@
 <body>
   <header class="cabecera">
     <div class="ancho barra">
-      <strong>MetroLab</strong>
+      <strong>Simulador de Metro</strong>
       <nav aria-label="Secciones de la página">
         <a href="#explorar">Maqueta</a>
         <a href="#practica">Práctica</a>
@@ -27,7 +27,7 @@
   <main class="ancho">
     <header class="introduccion">
       <p class="rotulo">Alimentación eléctrica del Metro</p>
-      <h1>De CFE a la vía del Metro</h1>
+      <h1>De la red eléctrica a la vía</h1>
       <p>Sigue la energía desde la acometida hasta el tren y el retorno por los rieles. Cambia de línea para comparar cómo se alimentan la barra guía y la catenaria.</p>
     </header>
     <section id="explorar" aria-labelledby="titulo-maqueta">
@@ -36,7 +36,7 @@
           <h2 id="titulo-maqueta">Maqueta en corte</h2>
           <label>Línea o configuración
             <select data-system>
-              <option value="l1">Línea 1 · Metro-Energía</option>
+              <option value="l1">Línea 1 · Alimentación de tracción</option>
               <option value="l8">Línea 8 · Estrella</option>
               <option value="lb">Línea B · Oceanía</option>
               <option value="la">Línea A · Guelatao</option>
@@ -46,7 +46,7 @@
           </label>
         </div>
         <div class="visor" data-visor>
-          <canvas data-scene role="img" aria-label="Corte del terreno con equipos de CFE, subestación, rectificador, vía y tren. Los botones de etapa identifican cada tramo."></canvas>
+          <canvas data-scene role="img" aria-label="Corte del terreno con equipos de alta tensión, subestación, rectificador, vía y tren. Los botones de etapa identifican cada tramo."></canvas>
         </div>
         <div class="controles-3d" data-controles-3d hidden>
           <button type="button" data-general>Vista general</button>
@@ -64,7 +64,7 @@
           <span class="cem-key cem-ret">Retorno por rieles</span>
         </div>
         <div class="etapas" role="group" aria-label="Etapas del recorrido eléctrico">
-          <button type="button" data-etapa="cfe" aria-pressed="true">Acometida CFE <span data-valor></span></button>
+          <button type="button" data-etapa="cfe" aria-pressed="true">Acometida de alta tensión <span data-valor></span></button>
           <button type="button" data-etapa="seat" aria-pressed="false">Subestación receptora <span data-valor></span></button>
           <button type="button" data-etapa="cable" aria-pressed="false">Alimentador <span data-valor></span></button>
           <button type="button" data-etapa="tr" aria-pressed="false">Transformador seco <span data-valor></span></button>

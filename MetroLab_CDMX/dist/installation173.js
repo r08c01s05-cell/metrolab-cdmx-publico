@@ -1,5 +1,5 @@
-import {circuits171,drawing171} from './electrical171.js?v=196';
-import {initial173,all173,fmt173,scope173,sources173,insulations173} from './cable173.js?v=219';
+import {circuits171,drawing171} from './electrical171.js?v=292';
+import {initial173,all173,fmt173,scope173,sources173,insulations173} from './cable173.js?v=292';
 import {PDF173} from './pdf173.js?v=174';
 export const escape173=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function drawing173(state=initial173()){
@@ -54,9 +54,9 @@ export function mountInstallation173(overlay,onPart,onState){
  const activate=e=>{const g=e.target.closest('[data-circuit171]');if(g){e.preventDefault();select(g.dataset.circuit171);}};overlay.addEventListener('click',activate);overlay.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key))activate(e);});
  pane.querySelector('[data-schedule-model]').onclick=()=>onPart(circuits171.find(c=>c.id===selected).part);
  pane.querySelector('[data-install-reset]').onclick=()=>{state[selected]=initial173()[selected];select(selected);};
- pane.querySelector('[data-install-json]').onclick=()=>save173(JSON.stringify({version:173,state},null,2),'application/json','MetroLab_Escenario_R173.json');
+ pane.querySelector('[data-install-json]').onclick=()=>save173(JSON.stringify({version:173,state},null,2),'application/json','Simulador_Metro_Escenario_R173.json');
  pane.querySelector('[data-install-import]').onchange=async e=>{try{const data=JSON.parse(await e.target.files[0].text());if(data.version!==173||!Object.keys(fresh).every(k=>data.state?.[k]&&Object.keys(fresh[k]).every(f=>Object.hasOwn(data.state[k],f))))throw Error('Formato incompatible');const test=all173(data.state);if(test.some(r=>r.status==='Entrada inválida'||r.status==='Entrada manual inválida'))throw Error('Entradas inválidas');state=data.state;select(selected);}catch(err){pane.querySelector('[data-install-status]').textContent='No se pudo importar: '+err.message;}};
- pane.querySelector('[data-schedule-csv]').onclick=async()=>{const {csv173}=await import('./cable173.js?v=219');save173(csv173(all173(state)),'text/csv;charset=utf-8','MetroLab_Cedulas_R173.csv');};
- pdf.onclick=()=>{try{save173(pdf173(state),'application/pdf','MetroLab_Unifilar_Cedulas_R173.pdf');}catch(err){pane.querySelector('[data-install-status]').textContent='No se pudo exportar PDF: '+err.message;pane.hidden=false;}};
+ pane.querySelector('[data-schedule-csv]').onclick=async()=>{const {csv173}=await import('./cable173.js?v=292');save173(csv173(all173(state)),'text/csv;charset=utf-8','Simulador_Metro_Cedulas_R173.csv');};
+ pdf.onclick=()=>{try{save173(pdf173(state),'application/pdf','Simulador_Metro_Unifilar_Cedulas_R173.pdf');}catch(err){pane.querySelector('[data-install-status]').textContent='No se pudo exportar PDF: '+err.message;pane.hidden=false;}};
  onState(state);return {get state(){return state;},select};
 }

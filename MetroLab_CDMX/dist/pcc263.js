@@ -2,9 +2,9 @@
 // zonas de tracción de la Línea 1, los flujos de energía (tracción y regeneración) y da órdenes
 // con lo que el motor del simulador ya expone: retención en estación (t.wait), energía de línea y
 // freno de emergencia. No modifica engine.js.
-import {electricState245,DOCUMENTED245,ASSUMED245} from './electric-dashboard245.js?v=286';
-import {srPositions261,feedersAt261,zonesFed261,ZONE_STATE261,L1_ZONES261} from './sr-real261.js?v=263';
-import {brakeInfo279} from './braking279.js?v=286';
+import {electricState245,DOCUMENTED245,ASSUMED245} from './electric-dashboard245.js?v=292';
+import {srLabel292,srPositions261,feedersAt261,zonesFed261,ZONE_STATE261,L1_ZONES261} from './sr-real261.js?v=292';
+import {brakeInfo279} from './braking279.js?v=292';
 
 export const ASSUMED263=Object.freeze({coastBand:.06,holdSeconds:30,note:'Supuestos del ejercicio: la energía regenerada se aprovecha solo si otro tren de la misma línea está consumiendo en ese instante; el resto va a las resistencias de frenado. En una zona sin tensión, el P.C.C. retiene en estación a los trenes que estén detenidos ahí.'});
 export const MODES263=Object.freeze({traccion:{label:'Tracción · motor',color:'#ffb238'},deriva:{label:'Marcha por inercia',color:'#93a39d'},regenera:{label:'Frenado · generador',color:'#3fd17f'},detenido:{label:'Detenido',color:'#5b7f8a'}});
@@ -71,7 +71,7 @@ export class Pcc263{
   if(this.host||screen?.gameScreen!=='simulation'||screen.driving==='true'){this.toggle();return;}
   this.button.disabled=true;
   try{
-   const {open}=await import('./pcc-building265.js?v=291');
+   const {open}=await import('./pcc-building265.js?v=292');
    await open({building:this.state()?.currentLine===8?'pcc2':'pcc1'});
   }catch(error){
    console.warn('No se pudo abrir el edificio del P.C.C.',error);
@@ -90,11 +90,11 @@ export class Pcc263{
   // Zonas de tracción (solo Línea 1, que es la que trae el material).
   if(snap.positions.length){let from=0;L1_ZONES261.forEach((z,i)=>{const ps=snap.positions.filter(p=>p.zone===z.zone),next=snap.positions.filter(p=>p.zone===L1_ZONES261[i+1]?.zone),to=next.length?(Math.max(...ps.map(p=>p.x))+Math.min(...next.map(p=>p.x)))/2:line.total,live=snap.fed.has(z.zone);
     h+=`<rect x="${X(from)}" y="${busY-5}" width="${X(to)-X(from)-2}" height="10" rx="4" style="fill:${live&&snap.powered?ZC[z.zone]:'#2a3337'};stroke:${live?ZC[z.zone]:'#d64541'};stroke-width:1.5"/><text x="${(X(from)+X(to))/2}" y="${busY-34}" text-anchor="middle" style="fill:${live?'#dfe8e3':'#ff7b6b'};font-size:11px">Zona ${z.zone}${live?'':' sin tensión'}</text>`;from=to;});
-   for(const p of snap.positions){const off=this.zones.out.has(p.name),x=X(p.x);h+=`<g data-pcc-sr="${p.name}" style="cursor:pointer"><title>S.R. ${p.name}${p.approximate?' (ubicación aproximada)':''}: toca para ${off?'reponerla':'sacarla de servicio'}</title><rect x="${x-6}" y="${busY-26}" width="12" height="12" rx="3" style="fill:${off?'#3b2224':'#1a5e54'};stroke:${off?'#d64541':'#79dbc1'};stroke-width:1.5"/><line x1="${x}" y1="${busY-14}" x2="${x}" y2="${busY-5}" style="stroke:${off?'#5b6b70':'#79dbc1'};stroke-width:1.5${!off&&snap.powered&&snap.totals.srKW>1?`;stroke-dasharray:3 3;stroke-dashoffset:${-this.phase/2}`:''}"/></g>`;}}
+   for(const p of snap.positions){const off=this.zones.out.has(p.name),x=X(p.x);h+=`<g data-pcc-sr="${p.name}" style="cursor:pointer"><title>${srLabel292(p.name)}${p.approximate?' (ubicación aproximada)':''}: toca para ${off?'reponerla':'sacarla de servicio'}</title><rect x="${x-6}" y="${busY-26}" width="12" height="12" rx="3" style="fill:${off?'#3b2224':'#1a5e54'};stroke:${off?'#d64541':'#79dbc1'};stroke-width:1.5"/><line x1="${x}" y1="${busY-14}" x2="${x}" y2="${busY-5}" style="stroke:${off?'#5b6b70':'#79dbc1'};stroke-width:1.5${!off&&snap.powered&&snap.totals.srKW>1?`;stroke-dasharray:3 3;stroke-dashoffset:${-this.phase/2}`:''}"/></g>`;}}
   else h+=`<rect x="50" y="${busY-5}" width="900" height="10" rx="4" style="fill:${snap.powered?'#79dbc1':'#2a3337'};stroke:#79dbc1;stroke-width:1.5"/><text x="500" y="${busY-16}" text-anchor="middle" style="fill:#93a39d;font-size:11px">Barra guía · el material no ubica las S.R. de esta línea</text>`;
   // Vía y estaciones.
   h+=`<line x1="50" y1="${trackY}" x2="950" y2="${trackY}" style="stroke:${line.color};stroke-width:4"/>`;
-  line.stations.forEach((s,i)=>{const x=X(line.distances[i]);h+=`<circle cx="${x}" cy="${trackY}" r="4" style="fill:#0d1a20;stroke:#f2f6f4;stroke-width:1.5"/><text x="${x}" y="${trackY+16}" text-anchor="end" transform="rotate(-50 ${x} ${trackY+16})" style="fill:#c9d8d4;font-size:9px">${s.nombre}</text>`;});
+  line.stations.forEach((s,i)=>{const x=X(line.distances[i]);h+=`<circle cx="${x}" cy="${trackY}" r="4" style="fill:#0d1a20;stroke:#f2f6f4;stroke-width:1.5"/><text x="${x}" y="${trackY+16}" text-anchor="end" transform="rotate(-50 ${x} ${trackY+16})" style="fill:#c9d8d4;font-size:9px">${s.id?.split('-').at(-1)??i+1}</text>`;});
   // Trenes y flujos.
   const takers=snap.rows.filter(r=>r.drawKW>ASSUMED245.auxKW+1&&r.zoneLive);
   for(const r of snap.rows){const x=X(r.x),held=this.holds.held(r.id),c=held?'#5b7f8a':MODES263[r.mode].color,y=trackY-(r.direction>0?13:-1)-6,dash=`stroke-dasharray:5 4;stroke-dashoffset:`;

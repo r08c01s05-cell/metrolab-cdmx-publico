@@ -1,4 +1,4 @@
-import './simulation106.js?v=274';
+import './simulation106.js?v=292';
 export class StationLife121{
  constructor(doc=document,win=window){
   this.doc=doc;this.win=win;this.$=id=>doc.getElementById(id);
@@ -20,7 +20,7 @@ export class StationLife121{
   if(this.$('life121-clock'))this.$('life121-clock').textContent=hh+':'+mm;
   if(this.$('life121-crowd'))this.$('life121-crowd').textContent=queue.toLocaleString('es-MX')+' en espera · sim.'+(queue>900?' · 900 figuras':'');
   if(this.$('life121-weather')){this.$('life121-weather').textContent=e.weather==='rain'?'Lluvia · marcha lenta':'Seco';this.$('life121-weather').dataset.rain=e.weather==='rain'?'true':'false';}
-  if(this.$('life121-source'))this.$('life121-source').textContent=s.nombre+' · '+Math.round(info.hourly).toLocaleString('es-MX')+' entradas/h · '+info.label;
+  if(this.$('life121-source'))this.$('life121-source').textContent=s.rotulo+' · '+Math.round(info.hourly).toLocaleString('es-MX')+' entradas/h · '+info.label;
  }
 }
 if(typeof document!=='undefined'&&document.getElementById('simulation'))new StationLife121();

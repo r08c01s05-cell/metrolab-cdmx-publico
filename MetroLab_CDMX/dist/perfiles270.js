@@ -8,7 +8,7 @@ export const CONSIDERACIONES270 = Object.freeze([
  'Los tres modelos representan rodadura neumática y captación lateral a 750 V de corriente continua. No trasladar esta tensión a todas las líneas.',
  'La regeneración no identifica por sí sola un motor asíncrono: un sistema de corriente continua también puede regenerar si su arquitectura lo permite.',
  'La receptividad de la red, las protecciones y el frenado de fricción condicionan la respuesta. No se garantizan distancias reales de parada.',
- 'Línea 8 incluye superficie: Coyuya, Iztacalco, Apatlaco, Aculco y Constitución de 1917. La lluvia física depende del tramo, no solo del número de línea.',
+ 'Línea 8 incluye superficie: estaciones 10, 11, 12, 13 y 19. La lluvia física depende del tramo, no solo del número de línea.',
  'Una restricción de marcha por lluvia puede abarcar toda una línea sin significar que su túnel esté mojado. La interfaz conserva ese escenario como hipótesis operativa.',
  'CBTC, ATP, ATO, vigilancia y enclavamientos son representaciones educativas; su disponibilidad real exige confirmar tren, línea y fecha.',
  'El límite de velocidad de escenario es 80 km/h en L1 y 60 km/h en L8. Las aceleraciones de 1.4/1.0 m/s² y frenos de 1.8/1.2 m/s² son parámetros del software, no prestaciones certificadas.',
