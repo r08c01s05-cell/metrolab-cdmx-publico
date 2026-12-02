@@ -1,16 +1,44 @@
 import {renderTrainInfo136} from './train-info136.js?v=293';
+import {montarGuia296} from './guia-biblioteca296.js?v=296';
+
 export function mountInfoShell139(host,onGuideReady=()=>{}){
- const legacy=document.createElement('div');legacy.id='info-documents-host144';legacy.append(...host.childNodes);
- host.innerHTML=`<nav class="info-tabs139" role="tablist" aria-label="Información del simulador"><button id="info-tab-portal139" role="tab" aria-selected="true" aria-controls="info-portal139" tabindex="0">Portal técnico</button><button id="info-tab-guide139" role="tab" aria-selected="false" aria-controls="info-guide139" tabindex="-1">Partes, cálculos y prácticas</button><button id="info-tab-documents144" role="tab" aria-selected="false" aria-controls="info-documents144" tabindex="-1">Documentos y fuentes</button><button id="info-tab-original200" role="tab" aria-selected="false" aria-controls="info-original200" tabindex="-1">HTML aportado · identidad adaptada</button></nav><section id="info-portal139" role="tabpanel" aria-labelledby="info-tab-portal139"><iframe class="info-frame139" title="Portal técnico de material rodante, energía y frenado" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads" referrerpolicy="no-referrer"></iframe></section><section id="info-guide139" role="tabpanel" aria-labelledby="info-tab-guide139" hidden><div id="info-guide-host139"></div></section><section id="info-documents144" role="tabpanel" aria-labelledby="info-tab-documents144" hidden></section><section id="info-original200" role="tabpanel" aria-labelledby="info-tab-original200" hidden><p>Documento aportado: se aplicó una identidad visual genérica. Sus estilos y gráficas requieren internet; el asistente del documento no está conectado a una API.</p><p><a href="./technical-portal/documento-aportado.html" target="_blank" rel="noopener">Abrir HTML en otra pestaña ↗</a> · <a href="./technical-portal/documento-aportado.html" download>Descargar HTML aportado</a></p><iframe class="info-frame139" title="HTML técnico aportado" loading="lazy" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads" referrerpolicy="no-referrer"></iframe></section>`;
- host.querySelector('#info-documents144').append(legacy); const tabs=[...host.querySelectorAll('[role=tab]')],portal=host.querySelector('#info-portal139'),panel=host.querySelector('#info-guide139'),frame=host.querySelector('iframe');let guide;
- function show(which){
-  const showPortal=which==='portal';portal.hidden=!showPortal;panel.hidden=which!=='guide';host.querySelector('#info-documents144').hidden=which!=='documents';host.querySelector('#info-original200').hidden=which!=='original';
-  if(which==='original'){const original=host.querySelector('#info-original200 iframe');if(!original.getAttribute('src'))original.src='./technical-portal/documento-aportado.html';}
-  for(const [i,tab]of tabs.entries()){const active=i===['portal','guide','documents','original'].indexOf(which);tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;}
-  if(showPortal){if(!frame.getAttribute('src'))frame.src='./technical-portal/index.html?v=199';}
-  else if(which==='guide'&&!guide){guide=renderTrainInfo136(host.querySelector('#info-guide-host139'));onGuideReady();}
+ const sections=[['uso','Guía de uso'],['portal','Portal técnico'],['guide','Partes, cálculos y prácticas']];
+ host.innerHTML=`
+  <nav class="info-tabs139" role="tablist" aria-label="Información del simulador">
+   ${sections.map(([id,title])=>`<button type="button" id="info-tab-${id}139" role="tab" aria-controls="info-${id}139">${title}</button>`).join('')}
+  </nav>
+  <section id="info-uso139" role="tabpanel" aria-labelledby="info-tab-uso139"></section>
+  <section id="info-portal139" role="tabpanel" aria-labelledby="info-tab-portal139" hidden>
+   <iframe class="info-frame139" title="Portal técnico de material rodante, energía y frenado" sandbox="allow-scripts" referrerpolicy="no-referrer"></iframe>
+  </section>
+  <section id="info-guide139" role="tabpanel" aria-labelledby="info-tab-guide139" hidden></section>`;
+
+ const tabs=[...host.querySelectorAll('[role=tab]')];
+ const panels=[...host.querySelectorAll('[role=tabpanel]')];
+ const frame=host.querySelector('iframe');
+ let guide;
+ montarGuia296(panels[0]);
+
+ function show(index){
+  tabs.forEach((tab,i)=>{
+   tab.setAttribute('aria-selected',String(i===index));
+   tab.tabIndex=i===index?0:-1;
+   panels[i].hidden=i!==index;
+  });
+  if(index===1&&!frame.hasAttribute('src'))frame.src='./technical-portal/index.html?v=296';
+  if(index===2&&!guide){guide=renderTrainInfo136(panels[2]);onGuideReady();}
+  host.scrollTop=0;
  }
- tabs[0].onclick=()=>show('portal');tabs[1].onclick=()=>show('guide');tabs[2].onclick=()=>show('documents');tabs[3].onclick=()=>show('original');
- for(const tab of tabs)tab.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const index=event.key==='Home'?0:event.key==='End'?tabs.length-1:(tabs.indexOf(tab)+(event.key==='ArrowLeft'?tabs.length-1:1))%tabs.length;show(['portal','guide','documents','original'][index]);tabs[index].focus();});
- return {showPortal(){show('portal');},open(part){show('guide');if(part)requestAnimationFrame(()=>guide.open(part));}};
+ tabs.forEach((tab,i)=>{
+  tab.onclick=()=>show(i);
+  tab.onkeydown=event=>{
+   if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;
+   event.preventDefault();
+   const next=event.key==='Home'?0:event.key==='End'?tabs.length-1:(i+(event.key==='ArrowRight'?1:-1)+tabs.length)%tabs.length;
+   show(next);
+   tabs[next].focus();
+  };
+ });
+ show(0);
+ return {open(part){show(2);if(part)requestAnimationFrame(()=>guide.open(part));}};
 }
