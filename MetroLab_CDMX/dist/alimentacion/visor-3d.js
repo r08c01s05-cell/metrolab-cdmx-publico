@@ -7,7 +7,10 @@ import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=29
 
 const raiz = document.getElementById('corte-electrico-metro');
 const panel = raiz.querySelector('[data-visor]');
-const respaldo = raiz.querySelector('[data-scene]');
+const cargaUI = raiz.querySelector('[data-carga-3d]');
+const sistemaUI = raiz.querySelector('[data-system]');
+let listo = false;
+let cargaTren;
 const controlesUI = raiz.querySelector('[data-controles-3d]');
 const flujoUI = raiz.querySelector('[data-flujo]');
 const guiasUI = raiz.querySelector('[data-guias]');
@@ -278,7 +281,7 @@ function dibujar() {
 }
 function solicitarDibujo() {
   pendiente=true;
-  if(!cuadro) cuadro=requestAnimationFrame(tick);
+  if(listo && !cuadro) cuadro=requestAnimationFrame(tick);
 }
 function tick(ahora) {
   cuadro=0;
@@ -346,7 +349,7 @@ function seleccionar(evento) {
   const cambioDeLinea=nueva.sistema!==seleccion?.sistema;
   seleccion=nueva;
   if(cambioDeLinea) {
-    incorporarTren(nueva);
+    cargaTren = incorporarTren(nueva);
     configurarRed(nueva);
     botonCampo.hidden=nueva.mediumOnly;
     if(vistaActual==='general'||vistaActual==='campo'&&nueva.mediumOnly) general();
@@ -410,9 +413,13 @@ new ResizeObserver(() => {
 }).observe(panel);
 panel.append(render.domElement);
 panel.append(capaRotulos);
-respaldo.hidden=true;
-controlesUI.hidden=false;
 general();
 raiz.dispatchEvent(new Event('maqueta:consultar'));
-incorporarSubestacion();
+await Promise.all([incorporarSubestacion(),cargaTren]);
+dibujar();
+listo=true;
+cargaUI.hidden=true;
+panel.setAttribute('aria-busy','false');
+controlesUI.hidden=false;
+sistemaUI.disabled=false;
 estadoFlujo();

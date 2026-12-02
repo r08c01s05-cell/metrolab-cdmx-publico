@@ -10,7 +10,12 @@
       ['Por el alimentador de media tensión','Por el cable de alumbrado y fuerza','Por los rieles de retorno'],2,
       'El circuito de tracción se cierra a través de los rieles de retorno hacia el polo negativo del rectificador.'],
   ];
-  const form = document.querySelector('#practica form');
+  const practica = document.getElementById('practica');
+  document.querySelector('[data-abrir-practica]').addEventListener('click', () => {
+    practica.open = true;
+    practica.querySelector('summary').focus({preventScroll:true});
+  });
+  const form = practica.querySelector('form');
   const pregunta = form.querySelector('[data-pregunta]');
   const opciones = form.querySelector('[data-opciones]');
   const resultado = form.querySelector('[data-resultado]');
