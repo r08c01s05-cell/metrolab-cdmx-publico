@@ -1,7 +1,7 @@
 import * as Three from 'three';
 import {RenderBudget101} from './render-budget101.js?v=222';
-import {chapters,buildChapter,disposeChapter} from './recorrido-escenas275.js?v=292';
-import {tractionFrame278} from './recorrido-traccion278.js?v=292';
+import {chapters,buildChapter,disposeChapter} from './recorrido-escenas275.js?v=293';
+import {tractionFrame278} from './recorrido-traccion278.js?v=293';
 
 const totalSeconds = chapters.reduce((total,chapter)=>total+chapter.duration,0);
 const formatTime = seconds => `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`;

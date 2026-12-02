@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { improveLabels174 } from '../label-quality174.js?v=292';
+import { closeSidePanel293 } from '../cierre-lateral293.js?v=293';
 
 const base = new URL('../models/',import.meta.url);
 const archivos = {
@@ -62,6 +63,7 @@ export async function trenGLB(clave) {
 }
 
 export function prepararTrenGLB(modelo,clave) {
+  closeSidePanel293(modelo,clave.toUpperCase()+'_cabina');
   improveLabels174(modelo);
   if(clave==='mp82') modelo.rotation.y=Math.PI;
   const caja=new T.Box3().setFromObject(modelo);

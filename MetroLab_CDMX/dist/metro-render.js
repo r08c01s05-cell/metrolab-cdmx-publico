@@ -1,6 +1,7 @@
 import {splitBogieGeometry212} from './bogie-batching212.js?v=212';
 import{repairClearance174}from'./interior-clearance174.js?v=174';
 import{improveLabels174}from'./label-quality174.js?v=292';
+import {closeSidePanel293} from './cierre-lateral293.js?v=293';
 import {refineMaterials110} from './material-realism110.js?v=205';
 import {preserveFinishUV124} from './surface-finish124.js?v=194';
 import {reflectionScene122} from './render-environment122.js?v=130';
@@ -41,7 +42,7 @@ export function enhanceMetroMaterials(model,modelId=''){
    cache.set(original,material);
   }
   mesh.material=cache.get(original);if(mesh.material.transparent)mesh.renderOrder=2;
- });repairClearance174(model,modelId);improveLabels174(model);return model;
+ });closeSidePanel293(model,modelId);repairClearance174(model,modelId);improveLabels174(model);return model;
 }
 
 // Lightweight exterior for the other NM-79 trains. Individual doors/windows,

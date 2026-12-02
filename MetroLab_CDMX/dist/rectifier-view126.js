@@ -11,7 +11,7 @@ import {photographicRenderer130,inspectionShadows130,updateInspectionShadows130,
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {SR_PARTS126} from './rectifier-model126.js?v=264';
-import {createMetroEnvironment} from './metro-render.js?v=292';
+import {createMetroEnvironment} from './metro-render.js?v=293';
 import {loadRectifier127} from './rectifier-assets127.js?v=292';
 import {PowerFlow250} from './power-flow250.js?v=261';
 import {GridPanel256} from './grid-substation256.js?v=292';

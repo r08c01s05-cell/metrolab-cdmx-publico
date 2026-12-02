@@ -38,7 +38,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {batchStationModel,disposeStationModel,prepareStationMaterials,TRACK_OFFSET,PLATFORM_EDGE,trackCenter,platformSide} from './station-assets.js?v=285';
-import {createMetroEnvironment,enhanceMetroMaterials,makeNM79Overview,batchTrainStatics} from './metro-render.js?v=292';
+import {createMetroEnvironment,enhanceMetroMaterials,makeNM79Overview,batchTrainStatics} from './metro-render.js?v=293';
 import {doorOpenness,planPassengerStop} from './passenger-flow.js?v=260';
 import {buildNaturalPassengerFrame} from './passenger-journeys.js?v=260';
 import {preparePocketDoors,updatePocketDoor} from './train-doors.js?v=29';

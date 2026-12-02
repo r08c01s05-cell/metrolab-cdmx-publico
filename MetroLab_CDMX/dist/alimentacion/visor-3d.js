@@ -3,7 +3,7 @@ import { RenderBudget101 } from '../render-budget101.js?v=222';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { construirMaqueta } from './escena-3d.js?v=284';
 import { predioTransmision, torresCampo, tramosDeAlimentacion } from './circuito-3d.js?v=284';
-import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=292';
+import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=293';
 
 const raiz = document.getElementById('corte-electrico-metro');
 const panel = raiz.querySelector('[data-visor]');

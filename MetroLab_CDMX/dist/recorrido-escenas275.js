@@ -1,10 +1,11 @@
 import {improveLabels174} from './label-quality174.js?v=292';
+import {closeSidePanel293} from './cierre-lateral293.js?v=293';
 import * as Three from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 
 import {lineFacts,trainCues,fleetClassic279,motorCues,tunnelCues,supplyCues,substationCues,runningCues,steelCues,tractionCues,runningSources,tractionSources,supplySources} from './recorrido-fichas276.js?v=292';
 import {FLOORS265,buildPcc1} from './pcc-building265.js?v=292';
-import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=292';
+import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=293';
 
 import {neutralStationSigns292,stationIdFromModel292} from './senales-estacion292.js?v=292';
 const trackAsset='models/andenes/L1/L1_02_Zaragoza.glb.gz';
@@ -50,6 +51,7 @@ async function loadModel(path, signal) {
  signal.throwIfAborted();
  const {scene}=await new GLTFLoader().parseAsync(bytes,new URL('.',url).href);
  neutralStationSigns292(scene,stationIdFromModel292(url.pathname));
+ closeSidePanel293(scene,url.pathname.split('/').at(-1).replace(/\.glb(?:\.gz)?$/,''));
  improveLabels174(scene);
  return scene;
 }
@@ -135,7 +137,7 @@ export async function buildChapter(chapter,signal) {
  } else if(chapter.source==='supply') {
   const [{construirMaqueta},{tramosDeAlimentacion,observacionTransmision},{prepararSubestacionGLB,prepararTrenGLB},substation,train] = await Promise.all([
    import('./alimentacion/escena-3d.js?v=284'),import('./alimentacion/circuito-3d.js?v=284'),
-   import('./alimentacion/modelos-glb.js?v=292'),loadModel(substationAsset,signal),loadModel('models/NM22_cabina.glb.gz',signal)
+   import('./alimentacion/modelos-glb.js?v=293'),loadModel(substationAsset,signal),loadModel('models/NM22_cabina.glb.gz',signal)
   ]);
   signal.throwIfAborted();
   model=new Three.Group();

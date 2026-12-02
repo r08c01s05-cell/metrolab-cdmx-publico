@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {trainAsset} from './depot86.js?v=292';
+import {trainAsset} from './depot86.js?v=293';
 import {partCategory} from './workshop-core.js?v=286';
 import {loadRectifier127} from './rectifier-assets127.js?v=292';
 import {inheritSurfaceDetail205} from './surface-detail205.js?v=205';
