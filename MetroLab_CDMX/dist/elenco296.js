@@ -54,39 +54,40 @@ export function twoBone296(a,b,c,target,hint){
 const DETAIL297={};
 function detailMap297(kind){
  if(DETAIL297[kind])return DETAIL297[kind];
- const N=128,h=new Float32Array(N*N);let seed=kind==='piel'?7:13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const N=256,h=new Float32Array(N*N);let seed=kind==='piel'?7:13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
  const noise=new Float32Array(N*N);for(let i=0;i<noise.length;i++)noise[i]=rnd();
  const at=(x,y)=>noise[((y+N)%N)*N+((x+N)%N)];
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   // Suavizado de 3×3 para que el ruido sea fino pero no granulado.
   let v=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)v+=at(x+i,y+j)*(i===0&&j===0?2:1);v/=10;
-  h[y*N+x]=kind==='piel'?v:(.5+.5*Math.sin(x*Math.PI/2))*(.5+.5*Math.sin(y*Math.PI/2))*.7+v*.3;}
- const d=new Uint8Array(N*N*4),k=kind==='piel'?2.2:3;
+  const g=(cx,cy,f)=>{const X=x/f,Y=y/f,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0,sm=t=>t*t*(3-2*t),a=at(x0*f%N|0,y0*f%N|0),b=at((x0+1)*f%N|0,y0*f%N|0),c=at(x0*f%N|0,(y0+1)*f%N|0),d=at((x0+1)*f%N|0,(y0+1)*f%N|0);return a+(b-a)*sm(fx)+(c-a)*sm(fy)+(a-b-c+d)*sm(fx)*sm(fy);};
+  h[y*N+x]=kind==='piel'?v*.7+g(0,0,16)*.3:(.5+.5*Math.sin(x*Math.PI/2))*(.5+.5*Math.sin(y*Math.PI/2))*.35+v*.15+g(0,0,32)*.9+g(0,0,12)*.4;}
+ const d=new Uint8Array(N*N*4),k=kind==='piel'?3.2:4.5;
  for(let y=0;y<N;y++)for(let x=0;x<N;x++){
   const dx=h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N],dy=h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x],l=Math.hypot(dx*k,dy*k,1),o=(y*N+x)*4;
   d[o]=Math.round((-dx*k/l*.5+.5)*255);d[o+1]=Math.round((-dy*k/l*.5+.5)*255);d[o+2]=Math.round((1/l*.5+.5)*255);d[o+3]=255;}
  const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
- t.repeat.set(kind==='piel'?14:22,kind==='piel'?14:22);t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return DETAIL297[kind]=t;
+ t.repeat.set(kind==='piel'?10:8,kind==='piel'?10:8);t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return DETAIL297[kind]=t;
 }
 function physical297(m){const p=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(p,m);p.name=m.name;return p;}
 export function finishMaterial297(m){
  if(m.userData?.acabado297)return m;
  let out=m;
  if(/^piel/.test(m.name)){
-  out=physical297(m);out.roughness=.58;out.metalness=0;out.envMapIntensity=.35;
-  out.normalMap=detailMap297('piel');out.normalScale=new THREE.Vector2(.16,.16);
+  out=physical297(m);out.roughness=.78;out.metalness=0;out.envMapIntensity=.18;
+  out.normalMap=detailMap297('piel');out.normalScale=new THREE.Vector2(.3,.3);
   // Dispersión bajo la piel, simulada: las sombras no quedan negras sino con el tono de la piel.
   if(m.map){out.emissive=new THREE.Color(0xffffff);out.emissiveMap=m.map;out.emissiveIntensity=.085;}
-  out.sheen=.35;out.sheenRoughness=.6;out.sheenColor=new THREE.Color(0xffd9c4); // vello fino
-  out.specularIntensity=.55;
+  out.sheen=.5;out.sheenRoughness=.8;out.sheenColor=new THREE.Color(0xffcdb0); // vello fino
+  out.specularIntensity=.3;
  }else if(/^ojos/.test(m.name)){
   out=physical297(m);out.roughness=.22;out.clearcoat=1;out.clearcoatRoughness=.04;out.envMapIntensity=.9;
  }else if(/^ropa/.test(m.name)){
-  out=physical297(m);out.roughness=.9;out.metalness=0;out.envMapIntensity=.3;
-  out.normalMap=detailMap297('tejido');out.normalScale=new THREE.Vector2(.14,.14);
-  out.sheen=.7;out.sheenRoughness=.65;out.sheenColor=new THREE.Color(0xdde3ee);
+  out=physical297(m);out.roughness=1;out.metalness=0;out.envMapIntensity=.12;out.specularIntensity=.25;
+  out.normalMap=detailMap297('tejido');out.normalScale=new THREE.Vector2(.42,.42);
+  out.sheen=1;out.sheenRoughness=.55;out.sheenColor=new THREE.Color(0xdde3ee);
  }else if(/^(pelo|mechones)/.test(m.name)){
-  m.roughness=.5;m.metalness=0;m.envMapIntensity=.45;
+  m.roughness=.7;m.metalness=0;m.envMapIntensity=.25;
  }
  out.userData={...(out.userData||{}),acabado297:true};if(out!==m)out.needsUpdate=true;return out;
 }

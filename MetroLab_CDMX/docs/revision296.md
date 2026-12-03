@@ -31,6 +31,7 @@ Rama `mejora/elenco-nuevo296`. Sustituye a los pasajeros por el elenco hecho par
   - Pelo: menos brillo plástico.
 - La multitud lejana agrupaba vértices con una cuadrícula de UV de 2×2, pensada para texturas sin atlas. Con los atlas de estos modelos mezclaba islas distintas y producía manchas oscuras y caras partidas. Ahora usa una cuadrícula de 40×40 para los modelos propios (`instanced-passengers121.js`).
 - Los modelos se piden con `?v=297` para no recibir copias antiguas de la caché.
+- Segunda pasada: piel y pelo más mates, tela sin brillo con arrugas y trama, y simplificación más fina de la multitud intermedia (la ropa ya no deja ver la piel). Quedan motas pequeñas en algunas caras a 2–3 m.
 - Límite: se comprobó con render por software, no en GPU real; el brillo de tela añade algo de costo por pixel.
 
 ## Espacio personal (análisis de la interacción entre personas)

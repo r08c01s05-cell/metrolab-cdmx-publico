@@ -74,9 +74,9 @@ export class InstancedPassengers121{
   if(this.buckets.has(key))return this.buckets.get(key);
   if(tier){
    // Coarser tiers re-cluster the already simplified parts and share their materials.
-   const source=this.prototype(template,actor,phase,variant,0),step=(template.imported137?.055:.035)*LOD_FACTORS221[tier],meshes=[];
+   const source=this.prototype(template,actor,phase,variant,0),step=(template.native296?.024:template.imported137?.055:.035)*LOD_FACTORS221[tier],meshes=[];
    for(const original of source.meshes){
-    const geometry=simplify121(original.geometry,step,template.native296?40:template.imported137?2:3,actor.pose==='seated'?.95:1.35,.030*LOD_FACTORS221[tier]);
+    const geometry=simplify121(original.geometry,step,template.native296?40:template.imported137?2:3,actor.pose==='seated'?.95:1.35,(template.native296?.016:.030)*LOD_FACTORS221[tier]);
     // Fragments of a few triangles are sub-pixel at these distances but still cost a draw call each.
     if((geometry.index?.count||0)<24){geometry.dispose();continue;}
     meshes.push(this.instancedMesh221(geometry,original.material,original.userData.role121));
@@ -97,7 +97,7 @@ export class InstancedPassengers121{
    const g=o.geometry.clone(),m=new THREE.Matrix4().multiplyMatrices(inverse,o.matrixWorld),p=g.getAttribute('position');
    for(let i=0;i<p.count;i++){o.getVertexPosition(i,v);v.applyMatrix4(m);p.setXYZ(i,v.x,v.y,v.z);}
    g.morphAttributes={};for(const a of Object.keys(g.attributes))if(!['position','normal','uv','uv3','color'].includes(a))g.deleteAttribute(a);
-   const low=simplify121(g,template.imported137?.055:.035,template.native296?40:template.imported137?2:3,actor.pose==='seated'?.95:1.35);g.dispose();const role=o.userData.wardrobeRole||o.material.userData?.wardrobeRole||(/Std_Eye_[LR]/.test(o.material.name)?'eyes':null),partKey=role||o.material.uuid;
+   const low=simplify121(g,template.native296?.024:template.imported137?.055:.035,template.native296?40:template.imported137?2:3,actor.pose==='seated'?.95:1.35,template.native296?.016:.030);g.dispose();const role=o.userData.wardrobeRole||o.material.userData?.wardrobeRole||(/Std_Eye_[LR]/.test(o.material.name)?'eyes':null),partKey=role||o.material.uuid;
    if(!parts.has(partKey))parts.set(partKey,{role,material:o.material,geometries:[]});parts.get(partKey).geometries.push(low);
   });
   const meshes=[];
