@@ -17,6 +17,11 @@ const bank=new CabinCharacters(new T.Scene(),new T.PerspectiveCamera());await ba
 assert(bank.ready&&!bank.warning145&&bank.templates.length===20,'Los 20 modelos cargan');
 for(const t of bank.templates){assert(t.native296&&t.clips296.Walk&&t.clips296.Idle&&(t.clips296.sentado||t.clips296.sentado_celular)&&t.clips296.tubo,t.name+' con sus movimientos');
  assert(t.walkSpeed296>.5&&t.walkSpeed296<2.2,t.name+' paso natural '+t.walkSpeed296);assert(t.seatTop296>.25&&t.seatTop296<.5);}
+// Acabado 297: piel con detalle fino, ojos húmedos, tela con brillo suave y texturas de 1024 px en piel y ropa.
+for(const t of bank.templates){const ms=new Map();t.scene.traverse(o=>{if(o.isMesh)ms.set(o.material.name,o.material);});
+ const piel=[...ms.values()].find(m=>/^piel/.test(m.name)),ropa=[...ms.values()].find(m=>/^ropa/.test(m.name)),ojos=[...ms.values()].find(m=>/^ojos/.test(m.name));
+ assert(piel?.normalMap&&piel.emissiveMap&&piel.sheen>0,t.name+' piel con poros y luz que la atraviesa');assert(ropa?.normalMap&&ropa.sheen>0,t.name+' tela con trama y brillo suave');assert(ojos?.clearcoat>0,t.name+' ojos húmedos');
+}
 const kinds=new Set(bank.templates.map(t=>t.kind137));for(const k of['man','woman','child','parent','student-man','student-woman'])assert(kinds.has(k),'Clase '+k);
 
 // 2. Pose. Sentado en un asiento de coche (50.7 cm): cadera sobre el asiento y pies en el piso.

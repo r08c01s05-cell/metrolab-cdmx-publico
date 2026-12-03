@@ -47,11 +47,56 @@ export function twoBone296(a,b,c,target,hint){
  const B3=world(b),C3=world(c);aim(b,C3.clone().sub(B3),T2.clone().sub(B3));
 }
 
+
+// Realismo 297: acabado de materiales. Los modelos traen una textura por pieza; aquí se añade lo que una textura
+// sola no da: poros en la piel y algo de luz que la atraviesa, ojos húmedos, tela con trama y brillo suave en los
+// bordes, y pelo con brillo menos plástico. Todo es procedural y compartido; no cambia la geometría ni la animación.
+const DETAIL297={};
+function detailMap297(kind){
+ if(DETAIL297[kind])return DETAIL297[kind];
+ const N=128,h=new Float32Array(N*N);let seed=kind==='piel'?7:13;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const noise=new Float32Array(N*N);for(let i=0;i<noise.length;i++)noise[i]=rnd();
+ const at=(x,y)=>noise[((y+N)%N)*N+((x+N)%N)];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  // Suavizado de 3×3 para que el ruido sea fino pero no granulado.
+  let v=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)v+=at(x+i,y+j)*(i===0&&j===0?2:1);v/=10;
+  h[y*N+x]=kind==='piel'?v:(.5+.5*Math.sin(x*Math.PI/2))*(.5+.5*Math.sin(y*Math.PI/2))*.7+v*.3;}
+ const d=new Uint8Array(N*N*4),k=kind==='piel'?2.2:3;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const dx=h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N],dy=h[((y+1)%N)*N+x]-h[((y+N-1)%N)*N+x],l=Math.hypot(dx*k,dy*k,1),o=(y*N+x)*4;
+  d[o]=Math.round((-dx*k/l*.5+.5)*255);d[o+1]=Math.round((-dy*k/l*.5+.5)*255);d[o+2]=Math.round((1/l*.5+.5)*255);d[o+3]=255;}
+ const t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;
+ t.repeat.set(kind==='piel'?14:22,kind==='piel'?14:22);t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return DETAIL297[kind]=t;
+}
+function physical297(m){const p=new THREE.MeshPhysicalMaterial();THREE.MeshStandardMaterial.prototype.copy.call(p,m);p.name=m.name;return p;}
+export function finishMaterial297(m){
+ if(m.userData?.acabado297)return m;
+ let out=m;
+ if(/^piel/.test(m.name)){
+  out=physical297(m);out.roughness=.58;out.metalness=0;out.envMapIntensity=.35;
+  out.normalMap=detailMap297('piel');out.normalScale=new THREE.Vector2(.16,.16);
+  // Dispersión bajo la piel, simulada: las sombras no quedan negras sino con el tono de la piel.
+  if(m.map){out.emissive=new THREE.Color(0xffffff);out.emissiveMap=m.map;out.emissiveIntensity=.085;}
+  out.sheen=.35;out.sheenRoughness=.6;out.sheenColor=new THREE.Color(0xffd9c4); // vello fino
+  out.specularIntensity=.55;
+ }else if(/^ojos/.test(m.name)){
+  out=physical297(m);out.roughness=.22;out.clearcoat=1;out.clearcoatRoughness=.04;out.envMapIntensity=.9;
+ }else if(/^ropa/.test(m.name)){
+  out=physical297(m);out.roughness=.9;out.metalness=0;out.envMapIntensity=.3;
+  out.normalMap=detailMap297('tejido');out.normalScale=new THREE.Vector2(.14,.14);
+  out.sheen=.7;out.sheenRoughness=.65;out.sheenColor=new THREE.Color(0xdde3ee);
+ }else if(/^(pelo|mechones)/.test(m.name)){
+  m.roughness=.5;m.metalness=0;m.envMapIntensity=.45;
+ }
+ out.userData={...(out.userData||{}),acabado297:true};if(out!==m)out.needsUpdate=true;return out;
+}
+
 // Mide una vez lo que el modelo necesita para posarse: mano del tubo, altura del asiento del movimiento
 // y velocidad natural del paso.
 export function prepareNative296(gltf,record){
  const t=gltf;t.native296=true;t.imported137=true;t.kind137=record.kind137;t.student137=/student/.test(record.kind137||'');
  t.carryingInfant138=false;t.name=record.name;
+ const done297=new Map(),fin297=m=>{if(!done297.has(m))done297.set(m,finishMaterial297(m));return done297.get(m);};
  t.scene.traverse(o=>{
   if(!o.isMesh)return;o.castShadow=true;o.frustumCulled=false;
   // Los modelos viajan cuantizados (enteros de 16 bits) para pesar menos; la multitud lejana reescribe
@@ -59,6 +104,7 @@ export function prepareNative296(gltf,record){
   for(const name of ['position','normal','uv']){const at=o.geometry.getAttribute(name);if(!at||at.array instanceof Float32Array)continue;
    const f=new Float32Array(at.count*at.itemSize);for(let i=0;i<at.count;i++)for(let c=0;c<at.itemSize;c++)f[i*at.itemSize+c]=at.getComponent(i,c);
    o.geometry.setAttribute(name,new THREE.BufferAttribute(f,at.itemSize));}
+  o.material=Array.isArray(o.material)?o.material.map(m=>fin297(m)):fin297(o.material);
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
    if(/^(pelo|mechones)/.test(m.name)){m.alphaTest=.5;m.transparent=false;m.depthWrite=true;m.side=THREE.DoubleSide;m.alphaToCoverage=true;m.forceSinglePass=true;}
    if(/^piel/.test(m.name)){m.metalness=0;m.envMapIntensity=.4;}

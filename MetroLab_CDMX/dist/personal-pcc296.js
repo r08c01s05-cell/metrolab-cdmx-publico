@@ -14,7 +14,7 @@ const WALL296=1.55,PANEL296={apretar:.875,revisar:.53};
 const loads=new Map();
 async function template(id){
  if(!loads.has(id))loads.set(id,(async()=>{
-  const r=await fetch(URL296(id)+'?v=296',{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(id+': HTTP '+r.status);
+  const r=await fetch(URL296(id)+'?v=297',{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(id+': HTTP '+r.status);
   const bytes=new Uint8Array(await r.arrayBuffer());
   const buf=bytes[0]===0x1f&&bytes[1]===0x8b?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes.buffer;
   const g=await new GLTFLoader().parseAsync(buf,'');return prepareNative296(g,{name:id+'296',kind137:'staff'});
