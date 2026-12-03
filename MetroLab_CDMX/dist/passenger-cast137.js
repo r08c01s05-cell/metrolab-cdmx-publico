@@ -8,6 +8,10 @@ export function passengerKind137(actor,hash){
 }
 
 export function selectPassenger137(templates,actor,hash){
+ // Elenco 296: estudiantes y adultos del mismo sexo forman un solo grupo, así casi no se repiten caras.
+ if(templates.some(t=>t.native296)){const k=passengerKind137(actor,hash),g=k.replace('student-','');
+  const pool=templates.filter(t=>t.native296&&(g==='child'||g==='parent'?t.kind137===g:t.kind137===g||t.kind137==='student-'+g));
+  if(pool.length)return pool[(hash>>>4)%pool.length];}
  const kind=passengerKind137(actor,hash),choices=templates.filter(t=>t.kind137===kind);
  if(choices.length)return choices[hash%choices.length];
  // A pending student asset can use its adult counterpart without crossing
