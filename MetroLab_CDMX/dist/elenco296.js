@@ -78,7 +78,7 @@ export function finishMaterial297(m){
   out.normalMap=detailMap297('piel');out.normalScale=new THREE.Vector2(.3,.3);
   // Dispersión bajo la piel, simulada: las sombras no quedan negras sino con el tono de la piel.
   if(m.map){out.emissive=new THREE.Color(0xffffff);out.emissiveMap=m.map;out.emissiveIntensity=.085;}
-  out.sheen=.5;out.sheenRoughness=.8;out.sheenColor=new THREE.Color(0xffcdb0); // vello fino
+  out.sheen=.5;out.sheenRoughness=.8;out.sheenColor=new THREE.Color(0xffe4d4); // vello fino
   out.specularIntensity=.3;
  }else if(/^ojos/.test(m.name)){
   out=physical297(m);out.roughness=.22;out.clearcoat=1;out.clearcoatRoughness=.04;out.envMapIntensity=.9;

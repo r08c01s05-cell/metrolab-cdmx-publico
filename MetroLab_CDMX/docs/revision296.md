@@ -42,6 +42,7 @@ Los modelos se volvieron a procesar con Blender sin interfaz (`bpy`) desde los o
 - Tono uniforme por tela: las piezas del atlas de una misma prenda tenían tonos distintos (delante claro, atrás café) y parecían camuflaje; ahora se igualan y se atenúan las bandas anchas. Los estampados conservan su dibujo.
 - Pelo: cada mechón se ondula y se separa del cráneo con raíz fija, para que deje de ser una cartulina plana. Las texturas de pelo pasan a paleta reducida para no pesar.
 - Se quitaron los cubrebocas y sus ligas de la malla de la ropa: se veían como una malla azul pegada a la cara.
+- Tonos de piel: los 27 modelos tenían casi el mismo matiz y saturación (solo cambiaba un poco el brillo). Cada personaje tiene ahora un tono objetivo propio, de piel clara a morena oscura, con matices distintos; se recolorea solo la piel de la textura y se conservan cejas, labios y sombras (`texfix.py`, usado al preparar los modelos).
 - La carga inicial de pasajeros sube de unos 25 MB a unos 30 MB.
 - Límites: algunas caras (niño, señora de falda) conservan manchas pequeñas que vienen de la textura original; las puntas del pelo aún se ven algo escalonadas de cerca; sin tela ni pelo simulados en tiempo real.
 
