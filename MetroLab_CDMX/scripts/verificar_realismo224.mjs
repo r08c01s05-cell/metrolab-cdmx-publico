@@ -49,8 +49,12 @@ assert(lower>upper&&upper>=.009,'El pantalón se separa de la pierna y se abre h
 
 // 3. Catálogo sin el modelo retirado.
 assert(!PASSENGERS145.some(p=>/hitman/.test(p.url)),'El modelo retirado no está en el catálogo base');
-const old=passengerManifest145([{name:'pasajero_hitman138',url:'./models/personajes/hitman_walk138.glb.gz',kind137:'man',imported137:true},{name:'hombre_joe137',url:'./models/personajes/joe_walk137.glb.gz'}]);
-assert.deepEqual(old.map(r=>r.name),['hombre_joe137'],'Un catálogo antiguo no vuelve a cargar el modelo retirado');
+// Elenco 296: los modelos anteriores también quedan retirados. Un catálogo antiguo ya no es válido y el
+// cargador usa el catálogo base (el elenco nuevo); mezclado con el nuevo, solo quedan los nuevos.
+assert.throws(()=>passengerManifest145([{name:'pasajero_hitman138',url:'./models/personajes/hitman_walk138.glb.gz',kind137:'man',imported137:true},{name:'hombre_joe137',url:'./models/personajes/joe_walk137.glb.gz'}]),/sin modelos/,'Un catálogo antiguo no vuelve a cargar modelos retirados');
+const mixed=passengerManifest145([{name:'hombre_joe137',url:'./models/personajes/joe_walk137.glb.gz'},{name:'nino296',url:'./models/personajes/nino296.glb.gz'}]);
+assert.deepEqual(mixed.map(r=>r.name),['nino296'],'Del catálogo mezclado solo queda el elenco nuevo');
+assert(PASSENGERS145.length>=20&&PASSENGERS145.every(p=>p.native296),'El catálogo base es el elenco 296');
 
 // 4. Andén lateral: el carril de paseo está sobre el andén y los flujos rodean muros y pilares.
 assert(WALK_LANE224<=7.40-.30,'El carril de paseo queda delante del muro del fondo');

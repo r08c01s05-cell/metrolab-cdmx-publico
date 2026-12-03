@@ -1,7 +1,7 @@
 import {refinePassengers180} from './passenger-realism180.js?v=226';
-import {PASSENGERS145,passengerManifest145} from './passenger-assets145.js?v=225';
+import {PASSENGERS145,passengerManifest145} from './passenger-assets145.js?v=296';
 import {PassengerContacts122} from './world-contact122.js?v=222';
-import {prepareImported137,selectPassenger137,attachInfant138} from './passenger-cast137.js?v=144';
+import {prepareImported137,selectPassenger137,attachInfant138} from './passenger-cast137.js?v=296';
 import {detailedBudget259} from './passenger-budget259.js?v=259';
 import {InstancedPassengers121,selectDetailed121} from './instanced-passengers121.js?v=260';
 import{avatarDetail119,applyCloth120}from'./passenger-cloth119.js?v=130';
@@ -9,6 +9,7 @@ import {refineSurfaceMaterials100} from './visual-quality100.js?v=264';
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {prepareWardrobe,applyWardrobe} from './passenger-wardrobe.js?v=225';
+import {prepareNative296,createNative296,poseNative296,PersonalSpace296} from './elenco296.js?v=296';
 
 // Clone the hierarchy and rebind every skin to its own bones. Geometry and
 // materials stay shared; skeletons and animation state must never be shared
@@ -32,6 +33,7 @@ export function cloneCharacter(source){
 }
 
 export function createCharacter(template){
+ if(template.native296)return createNative296(template);
  const root=new THREE.Group(),body=cloneCharacter(template.scene);root.add(body);
  const bones={};body.traverse(o=>{if(o.isBone)bones[o.name]=o;});
  const rest=new Map(Object.values(bones).map(b=>[b,{position:b.position.clone(),quaternion:b.quaternion.clone()}]));
@@ -94,6 +96,7 @@ function armSwing224(item,blend){
  }
 }
 export function poseCharacter(item,actor,time){
+ if(item.native296){poseNative296(item,actor,time);return;}
  const {root,body,bones,rest,mixer}=item;
  if(item.walk)clipSpeed224(item);
  // Restart sampling to avoid the mixer's cached values skipping a write after
@@ -175,6 +178,7 @@ export class CabinCharacters{
    const base=await new GLTFLoader().parseAsync(buffer,'');refineSurfaceMaterials100(base.scene);return base;
    })().catch(error=>{this.assetLoads137.delete(record.url);throw error;}));
    const base=await this.assetLoads137.get(record.url),gltf={...base,scene:cloneCharacter(base.scene),animations:[...base.animations]};gltf.name=record.name;gltf.newFemale119=Boolean(record.newFemale119);
+   if(record.native296){prepareNative296(gltf,record);this.templates.push(gltf);this.ready=true;this.failures120.delete(record.name);return;}
    if(record.infant138){const childRecord=records.find(r=>r.kind137==='child');const child=childRecord&&await this.assetLoads137.get(childRecord.url);const infant=cloneCharacter((child||base).scene);refinePassengers180({scene:infant},{kind137:'child'});attachInfant138(gltf,infant);}
    refinePassengers180(gltf,record);prepareImported137(gltf,{...record,kind137:record.kind137||(record.name.includes('madre')?'parent':record.name.includes('adolescente')?'child':record.name.includes('femenino')?'woman':'man')});
    this.templates.push(gltf);this.ready=true;this.failures120.delete(record.name);
@@ -187,6 +191,8 @@ export class CabinCharacters{
  animate203(time,running=true){const dt=Math.min(.05,Math.max(0,time-(this.visualAt203??time)));this.visualAt203=time;for(const item of this.pool){if(!item.root.visible||!item.actor203)continue;const a=item.actor203;let p=item.display203;if(!p||p.id!==a.id||Math.hypot(p.x-a.x,p.z-a.z)>3)p=item.display203={id:a.id,x:a.x,y:a.y,z:a.z,yaw:a.yaw||0};const k=a.location==='cabin'||!running?1:1-Math.exp(-22*dt);for(const axis of['x','y','z'])p[axis]+=(a[axis]-p[axis])*k;p.yaw+=Math.atan2(Math.sin((a.yaw||0)-p.yaw),Math.cos((a.yaw||0)-p.yaw))*k;poseCharacter(item,{...a,...p},time+(item.phase203||0));}}
  update(actors,time,running=true){
   if(!this.templates.length)return 0;
+  // Espacio personal 296: solo cambia dónde se dibuja a cada quien (ver elenco296.js).
+  this.space296??=new PersonalSpace296();actors=this.drawn296=this.space296.apply(actors,time);
   const detailed121=selectDetailed121(actors,this.camera119,detailedBudget259(globalThis.stationScene?.cameraMode)),liveActors121=actors.filter(a=>detailed121.has(a.id)),farEntries121=[];
   const activeIds116=new Set(liveActors121.map(a=>a.id)),byId116=new Map(),free116=new Map();
   for(const item of this.pool){item.root.visible=false;byId116.set(item.actorId,item);if(!activeIds116.has(item.actorId)){if(!free116.has(item.template))free116.set(item.template,[]);free116.get(item.template).push(item);}}
