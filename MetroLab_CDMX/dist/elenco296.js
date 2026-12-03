@@ -84,8 +84,8 @@ export function finishMaterial297(m){
   out=physical297(m);out.roughness=.22;out.clearcoat=1;out.clearcoatRoughness=.04;out.envMapIntensity=.9;
  }else if(/^ropa/.test(m.name)){
   out=physical297(m);out.roughness=1;out.metalness=0;out.envMapIntensity=.12;out.specularIntensity=.25;
-  out.normalMap=detailMap297('tejido');out.normalScale=new THREE.Vector2(.42,.42);
-  out.sheen=1;out.sheenRoughness=.55;out.sheenColor=new THREE.Color(0xdde3ee);
+  out.normalMap=detailMap297('tejido');out.normalScale=new THREE.Vector2(.22,.22);
+  out.sheen=.35;out.sheenRoughness=.8;out.sheenColor=m.color?m.color.clone().lerp(new THREE.Color(0xffffff),.35):new THREE.Color(0xffffff);
  }else if(/^(pelo|mechones)/.test(m.name)){
   m.roughness=.7;m.metalness=0;m.envMapIntensity=.25;
  }
@@ -107,7 +107,7 @@ export function prepareNative296(gltf,record){
    o.geometry.setAttribute(name,new THREE.BufferAttribute(f,at.itemSize));}
   o.material=Array.isArray(o.material)?o.material.map(m=>fin297(m)):fin297(o.material);
   for(const m of Array.isArray(o.material)?o.material:[o.material]){
-   if(/^(pelo|mechones)/.test(m.name)){m.alphaTest=.5;m.transparent=false;m.depthWrite=true;m.side=THREE.DoubleSide;m.alphaToCoverage=true;m.forceSinglePass=true;}
+   if(/^(pelo|mechones)/.test(m.name)){m.alphaTest=/^pelo/.test(m.name)?.3:.4;m.transparent=false;m.depthWrite=true;m.side=THREE.DoubleSide;m.alphaToCoverage=true;m.forceSinglePass=true;}
    if(/^piel/.test(m.name)){m.metalness=0;m.envMapIntensity=.4;}
    if(m.map)m.map.anisotropy=Math.max(4,m.map.anisotropy||1);
   }

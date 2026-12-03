@@ -34,6 +34,17 @@ Rama `mejora/elenco-nuevo296`. Sustituye a los pasajeros por el elenco hecho par
 - Segunda pasada: piel y pelo más mates, tela sin brillo con arrugas y trama, y simplificación más fina de la multitud intermedia (la ropa ya no deja ver la piel). Quedan motas pequeñas en algunas caras a 2–3 m.
 - Límite: se comprobó con render por software, no en GPU real; el brillo de tela añade algo de costo por pixel.
 
+## Rehechura en Blender (298)
+
+Los modelos se volvieron a procesar con Blender sin interfaz (`bpy`) desde los originales de 2048 px:
+- Piel con una subdivisión: cuerpo, cara y manos pasan de ~6 mil a ~22 mil vértices y dejan de verse facetados.
+- Arrugas modeladas en la ropa (codos, rodillas, hombros y cintura), con una onda fina de tela.
+- Tono uniforme por tela: las piezas del atlas de una misma prenda tenían tonos distintos (delante claro, atrás café) y parecían camuflaje; ahora se igualan y se atenúan las bandas anchas. Los estampados conservan su dibujo.
+- Pelo: cada mechón se ondula y se separa del cráneo con raíz fija, para que deje de ser una cartulina plana. Las texturas de pelo pasan a paleta reducida para no pesar.
+- Se quitaron los cubrebocas y sus ligas de la malla de la ropa: se veían como una malla azul pegada a la cara.
+- La carga inicial de pasajeros sube de unos 25 MB a unos 30 MB.
+- Límites: algunas caras (niño, señora de falda) conservan manchas pequeñas que vienen de la textura original; las puntas del pelo aún se ven algo escalonadas de cerca; sin tela ni pelo simulados en tiempo real.
+
 ## Espacio personal (análisis de la interacción entre personas)
 
 Se midió la multitud con la simulación corriendo (Línea 1, Pantitlán, 8:00, carga automática, 150 a 180 s, unas 540 personas por muestra). Antes del cambio se encontró esto:

@@ -166,3 +166,5 @@ Rama mejora/elenco-nuevo296. elenco296.js: 20 pasajeros propios (MakeHuman CC0 +
 
 ## Realismo 297
 Materiales con acabado procedural (`finishMaterial297`), texturas de piel y ropa a 1024 px y cuadrícula de UV de 40 en la multitud lejana para modelos propios. Ver docs/revision296.md.
+
+Modelos rehechos en Blender (subdivisión de piel, arrugas, tono de ropa, pelo ondulado, sin cubrebocas). Modelos con ?v=298. Ver docs/revision296.md.
