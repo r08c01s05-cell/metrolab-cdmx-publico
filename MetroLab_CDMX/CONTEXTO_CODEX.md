@@ -163,3 +163,6 @@ Rama mejora/diseno-pcc290. pcc-design290.js: design290(root,id,geo) se llama al 
 
 ## Elenco 296
 Rama mejora/elenco-nuevo296. elenco296.js: 20 pasajeros propios (MakeHuman CC0 + CMU, modelos *296.glb.gz cuantizados) en models/personajes/manifest.json; prepareNative296/createNative296/poseNative296 posan por clips (Walk, Idle, celular, sentado/sentado_celular con IK de piernas, tubo con IK de brazo al tubo real). cabin-characters.js deriva a esas funciones si template.native296; selectPassenger137 agrupa estudiantes con adultos. PersonalSpace296 separa visualmente a quienes se enciman (no toca lógica ni módulos protegidos). personal-pcc296.js pone reguladores, despachador, jefe, vigilante y técnicos en pcc-building265 (models/personal/). Modelos anteriores retirados del catálogo pero conservados. Caché 296 con scripts/sync-runtime296.py. Prueba verificar_elenco296. Ver docs/revision296.md.
+
+## Realismo 297
+Materiales con acabado procedural (`finishMaterial297`), texturas de piel y ropa a 1024 px y cuadrícula de UV de 40 en la multitud lejana para modelos propios. Ver docs/revision296.md.

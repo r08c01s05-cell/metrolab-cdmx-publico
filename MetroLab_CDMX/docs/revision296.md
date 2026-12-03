@@ -21,6 +21,18 @@ Rama `mejora/elenco-nuevo296`. Sustituye a los pasajeros por el elenco hecho par
 - Entre estados se mezcla con los pesos que da la simulación (`seatBlend`, `gripBlend`, velocidad).
 - En la multitud lejana, la que se dibuja agrupada, se ocultan los mechones finos y queda la capa de pelo. Las posiciones se pasan a flotantes al cargar, porque esa multitud reescribe la malla deformada en metros.
 
+## Acabado de realismo (297)
+
+- Los modelos se rehicieron desde los originales de 2048 px: piel y ropa pasan de 512 a 1024 px, el pelo se queda en 512. La carga inicial de pasajeros sube de unos 23 MB a 25 MB.
+- `finishMaterial297` (en `elenco296.js`) ajusta los materiales al cargar, sin tocar geometría ni animación:
+  - Piel: poros finos con un mapa de normales procedural, un poco de luz que la atraviesa (las sombras toman el tono de la piel) y vello fino.
+  - Ojos: brillo húmedo.
+  - Ropa: trama fina y brillo suave en los bordes de la tela.
+  - Pelo: menos brillo plástico.
+- La multitud lejana agrupaba vértices con una cuadrícula de UV de 2×2, pensada para texturas sin atlas. Con los atlas de estos modelos mezclaba islas distintas y producía manchas oscuras y caras partidas. Ahora usa una cuadrícula de 40×40 para los modelos propios (`instanced-passengers121.js`).
+- Los modelos se piden con `?v=297` para no recibir copias antiguas de la caché.
+- Límite: se comprobó con render por software, no en GPU real; el brillo de tela añade algo de costo por pixel.
+
 ## Espacio personal (análisis de la interacción entre personas)
 
 Se midió la multitud con la simulación corriendo (Línea 1, Pantitlán, 8:00, carga automática, 150 a 180 s, unas 540 personas por muestra). Antes del cambio se encontró esto:
