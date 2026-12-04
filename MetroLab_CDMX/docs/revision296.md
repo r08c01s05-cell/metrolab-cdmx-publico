@@ -46,6 +46,7 @@ Los modelos se volvieron a procesar con Blender sin interfaz (`bpy`) desde los o
 - La carga inicial de pasajeros sube de unos 25 MB a unos 30 MB.
 - Límites: algunas caras (niño, señora de falda) conservan manchas pequeñas que vienen de la textura original; las puntas del pelo aún se ven algo escalonadas de cerca; sin tela ni pelo simulados en tiempo real.
 - Limpieza de manchas (300): se rellenó el fondo oscuro del atlas que se filtraba en los bordes de cada pieza, se igualó el tono de las piezas de piel que quedaban más claras u oscuras que la cara, se soldaron las costuras abiertas que dejaba la subdivisión y se suavizaron los bordes rasgados de la ropa donde estaba el cubrebocas. Se revisaron las 20 caras con luz neutra y ya no se ven manchas. Modelos con ?v=300. Sigue sin verificarse en GPU real, solo con render por software.
+- Multitud lejana menos rígida (301): los pasajeros parados ya no eran clones congelados. Ahora cada uno toma una de cuatro posturas de espera, gira un poco, varía su estatura (±5 %) y su ancho (±4 %) y se balancea apenas sobre los pies. Los sentados no cambian. Es un cambio de la multitud instanciada, no de los modelos.
 
 ## Espacio personal (análisis de la interacción entre personas)
 
