@@ -45,6 +45,7 @@ Los modelos se volvieron a procesar con Blender sin interfaz (`bpy`) desde los o
 - Tonos de piel: los 27 modelos tenían casi el mismo matiz y saturación (solo cambiaba un poco el brillo). Cada personaje tiene ahora un tono objetivo propio, de piel clara a morena oscura, con matices distintos; se recolorea solo la piel de la textura y se conservan cejas, labios y sombras (`texfix.py`, usado al preparar los modelos).
 - La carga inicial de pasajeros sube de unos 25 MB a unos 30 MB.
 - Límites: algunas caras (niño, señora de falda) conservan manchas pequeñas que vienen de la textura original; las puntas del pelo aún se ven algo escalonadas de cerca; sin tela ni pelo simulados en tiempo real.
+- Limpieza de manchas (300): se rellenó el fondo oscuro del atlas que se filtraba en los bordes de cada pieza, se igualó el tono de las piezas de piel que quedaban más claras u oscuras que la cara, se soldaron las costuras abiertas que dejaba la subdivisión y se suavizaron los bordes rasgados de la ropa donde estaba el cubrebocas. Se revisaron las 20 caras con luz neutra y ya no se ven manchas. Modelos con ?v=300. Sigue sin verificarse en GPU real, solo con render por software.
 
 ## Espacio personal (análisis de la interacción entre personas)
 
