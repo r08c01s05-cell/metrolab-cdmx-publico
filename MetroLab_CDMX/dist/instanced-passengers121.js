@@ -61,7 +61,7 @@ export class InstancedPassengers121{
  constructor(scene,factory,capacity=1160){
   this.factory=factory;this.capacity=capacity;this.group=new THREE.Group();this.group.name='Pasajeros_distantes121';scene.add(this.group);
   this.buckets=new Map();this.templateIds=new WeakMap();this.nextId=0;this.colours121=new Map();this.white=new THREE.Color(1,1,1);this.tiers221=new Map();this.camera=null;
-  this.matrix=new THREE.Matrix4();this.position=new THREE.Vector3();this.quaternion=new THREE.Quaternion();this.scale=new THREE.Vector3();this.axis=new THREE.Vector3(0,1,0);this.rgb221=[1,1,1];
+  this.matrix=new THREE.Matrix4();this.position=new THREE.Vector3();this.quaternion=new THREE.Quaternion();this.scale=new THREE.Vector3();this.axis=new THREE.Vector3(0,1,0);this.rgb221=[1,1,1];this.tilt297=new THREE.Quaternion();
  }
  instancedMesh221(geometry,material,role){
   const mesh=new THREE.InstancedMesh(geometry,material,this.capacity);mesh.count=0;mesh.visible=false;mesh.frustumCulled=false;mesh.userData.role121=role;mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -121,8 +121,8 @@ export class InstancedPassengers121{
   for(const b of this.buckets.values())b.count=0;
   const rgb=this.rgb221;
   for(const {actor,template,hash} of entries){
-   const cycle=template.walkDuration137||1,phases=template.imported137?3:4,phase=actor.moving?Math.floor(((time+(hash%1000)/1000)%cycle)/cycle*phases):0,variant=template.newFemale119&&!template.imported137?(hash>>>9)&1:0,tier260=this.tierFor221(actor),b=this.prototype(template,actor,tier260>=3?0:phase,tier260>=3?0:variant,tier260),n=b.count;
-   const pose=passengerCarPose211(actor,route,train);this.position.set(pose?.x??actor.x,actor.y,pose?.z??actor.z);this.quaternion.setFromAxisAngle(this.axis,actor.yaw+(pose?.yaw||0));this.scale.setScalar(actor.modelType==='child'?.72:1);this.matrix.compose(this.position,this.quaternion,this.scale);
+   const cycle=template.walkDuration137||1,phases=template.imported137?3:4,phase=actor.moving?Math.floor(((time+(hash%1000)/1000)%cycle)/cycle*phases):(actor.pose==='seated'?0:(hash>>>3)%4),variant=template.newFemale119&&!template.imported137?(hash>>>9)&1:0,tier260=this.tierFor221(actor),b=this.prototype(template,actor,tier260>=3?0:phase,tier260>=3?0:variant,tier260),n=b.count;
+   const pose=passengerCarPose211(actor,route,train);this.position.set(pose?.x??actor.x,actor.y,pose?.z??actor.z);this.quaternion.setFromAxisAngle(this.axis,actor.yaw+(pose?.yaw||0)+(actor.moving?0:(((hash>>>7)%100)/100-.5)*.35));if(actor.pose!=='seated'&&!actor.moving){const sw=Math.sin(time*.6+(hash%628)/100)*.018;this.tilt297.set(0,0,Math.sin(sw/2),Math.cos(sw/2));this.quaternion.multiply(this.tilt297);}const alt297=.95+((hash>>>5)%100)/1000;this.scale.setScalar((actor.modelType==='child'?.72:1)*alt297);this.scale.x*=1+(((hash>>>11)%100)/100-.5)*.08;this.matrix.compose(this.position,this.quaternion,this.scale);
    let colours=this.colours121.get(actor.id);if(!colours){colours=wardrobeFor(actor.id);this.colours121.set(actor.id,colours);if(this.colours121.size>this.capacity*3)this.colours121.delete(this.colours121.keys().next().value);}
    // Cabin slots are moved again by syncPassengerInstances211 before drawing, so they are always uploaded.
    const cabin=actor.location==='cabin';
