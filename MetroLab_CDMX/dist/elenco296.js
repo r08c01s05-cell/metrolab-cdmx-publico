@@ -147,6 +147,31 @@ export function createNative296(template){
  return {root,body,bones,rest,mixer,actions,idle:clips.Idle,walk:clips.Walk,template,wardrobeMaterials:[],lod119:{near,distant:[],far:null},native296:true};
 }
 
+
+// Vida propia sobre el movimiento capturado (297): respiración, la cabeza que mira alrededor, el peso que pasa de una
+// pierna a la otra y, al caminar, el torso que acompaña el paso. Cada persona lleva su propia fase y su propio ritmo.
+const _e297=new THREE.Euler(),_q297=new THREE.Quaternion();
+function spin297(bone,x,y,z){if(!bone)return;_e297.set(x,y,z);bone.quaternion.multiply(_q297.setFromEuler(_e297));}
+export function life297(item,h,time,stand,seated,walk){
+ const {bones}=item,p1=(h%628)/100,p2=((h>>>5)%628)/100,p3=((h>>>11)%628)/100,r=.85+((h>>>17)%100)/330;
+ const t=time*r;
+ if(stand>1e-3){
+  const sw=Math.sin(t*.37+p1);
+  spin297(bones.pelvis,0,0,.03*sw*stand);spin297(bones.spine_01,0,0,-.018*sw*stand);
+  spin297(bones.spine_03,.014*Math.sin(t*1.5+p2)*stand,0,0);
+  const look=.30*Math.sin(t*.23+p2)+.14*Math.sin(t*.71+p3);
+  spin297(bones.neck_01,.03*Math.sin(t*.41+p3)*stand,look*.4*stand,0);spin297(bones.head,.05*Math.sin(t*.53+p1)*stand,look*.6*stand,.03*Math.sin(t*.29+p2)*stand);
+ }
+ if(seated>1e-3){
+  spin297(bones.spine_03,.012*Math.sin(t*1.4+p2)*seated,0,0);
+  spin297(bones.head,.04*Math.sin(t*.5+p1)*seated,.18*Math.sin(t*.19+p2)*seated,0);
+ }
+ if(walk>1e-3){
+  const c=(item.walkTime296/(item.template.walkDuration137||1))*Math.PI*2;
+  spin297(bones.spine_02,0,.07*Math.sin(c)*walk,.025*Math.cos(c)*walk);spin297(bones.head,0,-.04*Math.sin(c)*walk,0);
+ }
+}
+
 // Pesos de cada movimiento a partir del estado del actor; los tiempos van por separado para que el paso
 // avance con la distancia recorrida y la espera con el reloj.
 export function poseNative296(item,actor,time){
@@ -172,6 +197,7 @@ export function poseNative296(item,actor,time){
  use('tubo',stand*grip,time+offset);
  use(seatClip,seatW,time+offset);
  mixer.update(0);mixer.time=time; // el reloj del mezclador avanza aunque cada movimiento lleve su propio tiempo
+ life297(item,h,time,stand*(1-grip),seatW,walk);
  body.position.set(0,0,0);
  const k=actor.modelType==='child'?CHILD_SCALE296:1;
  root.position.set(actor.x,actor.y,actor.z);root.rotation.set(0,actor.yaw||0,0);root.scale.setScalar(k);

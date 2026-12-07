@@ -71,7 +71,7 @@ export class Pcc263{
   if(this.host||screen?.gameScreen!=='simulation'||screen.driving==='true'){this.toggle();return;}
   this.button.disabled=true;
   try{
-   const {open}=await import('./pcc-building265.js?v=296');
+   const {open}=await import('./pcc-building265.js?v=301');
    await open({building:this.state()?.currentLine===8?'pcc2':'pcc1'});
   }catch(error){
    console.warn('No se pudo abrir el edificio del P.C.C.',error);
