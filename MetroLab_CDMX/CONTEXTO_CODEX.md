@@ -170,3 +170,5 @@ Materiales con acabado procedural (`finishMaterial297`), texturas de piel y ropa
 Modelos rehechos en Blender (subdivisión de piel, arrugas, tono de ropa, pelo ondulado, sin cubrebocas). Modelos con ?v=298. Ver docs/revision296.md.
 
 Limpieza de manchas en piel y ropa: fondo del atlas rellenado, piezas de piel igualadas, costuras soldadas. Modelos con ?v=300. Ver docs/revision296.md.
+
+Ropa sin manchas (fondo oscuro mal detectado), mochilas separadas, vida propia en pasajeros cercanos (life297). Sufijo ?v=301. Ver docs/revision296.md.
