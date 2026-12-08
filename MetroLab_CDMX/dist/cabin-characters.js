@@ -171,7 +171,7 @@ export class CabinCharacters{
   this.assetLoads137??=new Map();
   await Promise.allSettled(pending.map(async record=>{try{
    if(!this.assetLoads137.has(record.url))this.assetLoads137.set(record.url,(async()=>{
-   const response=await fetch(record.url+(record.native296?'?v=302':'?v=145'),{signal:AbortSignal.timeout(45000)});if(!response.ok)throw new Error(record.name+': HTTP '+response.status);
+   const response=await fetch(record.url+(record.native296?'?v=303':'?v=145'),{signal:AbortSignal.timeout(45000)});if(!response.ok)throw new Error(record.name+': HTTP '+response.status);
    const bytes=new Uint8Array(await response.arrayBuffer());
    const buffer=bytes[0]===0x1f&&bytes[1]===0x8b?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
    if(new DataView(buffer).getUint32(0,true)!==0x46546c67)throw new Error(record.name+': respuesta no es GLB');
