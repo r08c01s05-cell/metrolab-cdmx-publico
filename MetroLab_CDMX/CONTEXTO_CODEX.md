@@ -172,3 +172,5 @@ Modelos rehechos en Blender (subdivisión de piel, arrugas, tono de ropa, pelo o
 Limpieza de manchas en piel y ropa: fondo del atlas rellenado, piezas de piel igualadas, costuras soldadas. Modelos con ?v=300. Ver docs/revision296.md.
 
 Ropa sin manchas (fondo oscuro mal detectado), mochilas separadas, vida propia en pasajeros cercanos (life297). Sufijo ?v=301. Ver docs/revision296.md.
+
+- 304: toda la ropa del elenco se rehizo desde cero (`ropa_nueva.py` en el flujo de modelos), con pelo por mechones, cejas y pestañas. Pendiente: pliegues, estampados y uniformes con detalle, hombros aún algo cuadrados.

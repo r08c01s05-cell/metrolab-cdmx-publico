@@ -104,3 +104,10 @@ Resultado con la misma medición:
 - La mamá no lleva bebé en brazos.
 - El espacio personal es visual. Quien camina todavía no rodea a los demás en la lógica del flujo; eso requiere autorización para modificar los módulos protegidos de flujo y colisión.
 - No se mide el rendimiento en GPU. La carga inicial de modelos de pasajeros pasa de unos 11 MB a 23 MB.
+
+## Revisión 304: ropa, pelo, cejas y pestañas hechos desde cero
+
+- Camisa, pantalón o falda, mangas y mochila se modelan en Blender (`ropa_nueva.py`) con silueta propia sacada del esqueleto, ya sin reutilizar la ropa vieja. Solo se lee de ella el color y el tipo de prenda.
+- El pelo se construye con mechones sueltos desde el cuero cabelludo; las cejas y las pestañas son piezas aparte unidas al hueso de la cabeza.
+- Límites conocidos: sin pliegues ni costuras, sin estampados (cuadros, chalecos de uniforme) y el celular en mano se perdió. Todo se vio con render por software, sin GPU real.
+- Modelos regenerados con sufijo `?v=304`.
