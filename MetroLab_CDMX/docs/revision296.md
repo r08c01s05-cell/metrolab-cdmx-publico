@@ -119,3 +119,8 @@ Resultado con la misma medición:
 - Pelo por mechones que siguen la superficie del cráneo; cejas más finas; pestañas más cortas.
 - Pasajeros lejanos con pasos de simplificación más finos en los modelos nativos (`LOD_NATIVE304`).
 - Límite conocido: en la multitud lejana siguen viéndose manchas naranjas en algunos brazos. Todo se comprobó con render por software.
+
+## Revisión 306: menú de inicio
+
+- Los modos 06, 07 y 08 del menú (PCC, alimentación eléctrica y electrónica de potencia) no tenían icono propio y la consola mostraba tres errores de trazado SVG. Ahora tienen icono a la izquierda como los demás y se oculta el icono duplicado de la derecha.
+- Sigue apareciendo un 404 de `runtime/demand-summary.json` en la consola; la aplicación lo trata como opcional y no se inventó el archivo porque no hay datos fuente.
