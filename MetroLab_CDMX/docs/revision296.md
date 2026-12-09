@@ -138,3 +138,8 @@ Cuando el cuerpo base no trae piel de antebrazo, la manga se alarga hasta la mu�
 Por indicación del usuario se eliminaron del repositorio los 26 modelos de pasajeros (incluidos los cinco antiguos) y los 7 del personal del P.C.C., junto con su catálogo. El catálogo `models/personajes/manifest.json` queda vacío (`[]`) y el cargador lo trata como «sin personajes»: el simulador arranca sin gente y sin errores nuevos de consola (solo el 404 opcional de `demand-summary.json`). El personal del P.C.C. se desactiva con `STAFF_MODELS309=false`.
 Se quitaron de `verificar_colaboracion.mjs` las tres pruebas que exigen que existan los modelos (`multitud202`, `personas203`, `elenco296`); los archivos de prueba se conservan para reactivarlos cuando haya personajes nuevos.
 Pendiente: rehacer los personajes desde cero.
+
+## 310 · Cuerpo base nuevo (solo ropa interior)
+Primer personaje desde cero: `oficinista_hombre296`. Ya no depende del torso del cuerpo viejo (que no existía: solo traía cabeza, manos y pies). El torso, los brazos y las piernas se generan en Blender como una superficie implícita (unión suave de cápsulas y elipsoides) atada al esqueleto con pesos automáticos. Se conservan solo la cabeza y las manos del modelo anterior. Pies descalzos nuevos, pelo y cejas nuevos y ropa interior moldeada sobre el cuerpo. Sin camisa, pantalón ni zapatos: la ropa se modela después, prenda por prenda.
+Generador: `scripts/personajes/cuerpo_sdf.py` (Blender como módulo de Python); vista previa rápida: `scripts/personajes/vista.py`.
+El catálogo `manifest.json` lista solo este personaje. Comprobado con render por software.

@@ -1,1 +1,9 @@
-[]
+[
+  {
+    "name": "oficinista_hombre296",
+    "url": "./models/personajes/oficinista_hombre296.glb.gz",
+    "kind137": "man",
+    "imported137": true,
+    "native296": true
+  }
+]

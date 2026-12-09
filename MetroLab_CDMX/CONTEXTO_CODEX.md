@@ -179,3 +179,5 @@ Ropa sin manchas (fondo oscuro mal detectado), mochilas separadas, vida propia e
 - 307: movil307.css ajusta el HUD del seguimiento de red en pantallas de hasta 640 px.
 
 - v309: se eliminaron todos los modelos de personas (pasajeros y personal P.C.C.); catálogo vacío, el simulador funciona sin gente. Se retiraron del gate `multitud202`, `personas203` y `elenco296` hasta rehacer los personajes. Ver docs/revision296.md.
+
+- v310: personaje piloto `oficinista_hombre296` con cuerpo nuevo (SDF) y ropa interior; catálogo de un solo modelo. Generador en scripts/personajes/. Falta rehacer el resto y la ropa.
