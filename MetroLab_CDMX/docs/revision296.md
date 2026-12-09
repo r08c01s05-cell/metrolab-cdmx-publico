@@ -130,3 +130,6 @@ Resultado con la misma medición:
 - En pantallas de hasta 640 px, la barra de herramientas (Cámaras, Mapa, Análisis eléctrico…) se salía de la pantalla y se encimaba con el panel de la estación. Ahora va en una fila con desplazamiento horizontal sobre la parte baja, los casilleros de corte quedan sobre ella y los botones de carga y de hora se desplazan en una sola fila.
 - Archivo nuevo `movil307.css`, enlazado al final de `index.html`; no cambia el escritorio.
 - Se comprobó con capturas a 390 px de ancho y render por software; no se probó en un teléfono real.
+
+## 308 · Mangas largas hasta la muñeca
+Cuando el cuerpo base no trae piel de antebrazo, la manga se alarga hasta la muñeca para que las manos no queden flotando. Se regeneraron los 27 personajes. Comprobado solo con render por software.
