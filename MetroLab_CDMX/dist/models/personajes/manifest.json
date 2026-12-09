@@ -5,5 +5,12 @@
     "kind137": "man",
     "imported137": true,
     "native296": true
+  },
+  {
+    "name": "oficinista_mujer296",
+    "url": "./models/personajes/oficinista_mujer296.glb.gz",
+    "kind137": "woman",
+    "imported137": true,
+    "native296": true
   }
 ]

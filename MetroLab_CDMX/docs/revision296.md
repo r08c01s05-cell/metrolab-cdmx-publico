@@ -143,3 +143,10 @@ Pendiente: rehacer los personajes desde cero.
 Primer personaje desde cero: `oficinista_hombre296`. Ya no depende del torso del cuerpo viejo (que no existía: solo traía cabeza, manos y pies). El torso, los brazos y las piernas se generan en Blender como una superficie implícita (unión suave de cápsulas y elipsoides) atada al esqueleto con pesos automáticos. Se conservan solo la cabeza y las manos del modelo anterior. Pies descalzos nuevos, pelo y cejas nuevos y ropa interior moldeada sobre el cuerpo. Sin camisa, pantalón ni zapatos: la ropa se modela después, prenda por prenda.
 Generador: `scripts/personajes/cuerpo_sdf.py` (Blender como módulo de Python); vista previa rápida: `scripts/personajes/vista.py`.
 El catálogo `manifest.json` lista solo este personaje. Comprobado con render por software.
+
+## 311: personajes con ropa interior por patrones
+
+- Hombre y mujer nuevos (`oficinista_hombre296`, `oficinista_mujer296`), cuerpo MakeHuman (CC0) sin cambios de anatomía.
+- Ropa interior negra armada con piezas de patrón (paneles con grosor, cenefa elástica y cordones): slip para él; top de triángulos con tiras al cuello y a la espalda, y bikini de tiras para ella.
+- Pelo con tarjetas alfa. Generadores en `scripts/personajes/`.
+- Verificado solo con renders por software (Blender y SwiftShader), no en un GPU real.
