@@ -36,7 +36,7 @@ export function selectDetailed121(actors,camera,limit=64){
 // hysteresis so a person does not flicker between tiers at the boundary.
 // 260: tiers start closer and a fourth, coarser one covers the far end of the platform; the
 // distances follow the chosen quality.
-export const LOD_DISTANCES221=[22,50,110],LOD_FACTORS221=[1,1.9,3.2,6],LOD_HYSTERESIS221=2.5,LOD_QUALITY260={performance:.75,balanced:1,cinematic:1.5};
+export const LOD_DISTANCES221=[22,50,110],LOD_FACTORS221=[1,1.9,3.2,6],LOD_NATIVE304=[1,1.45,2.2,3.8],LOD_HYSTERESIS221=2.5,LOD_QUALITY260={performance:.75,balanced:1,cinematic:1.5};
 export function lodTier221(distance,previous=0,scale=1){
  let tier=0;for(let i=0;i<LOD_DISTANCES221.length;i++){const edge=LOD_DISTANCES221[i]*scale+(previous>i?-LOD_HYSTERESIS221:LOD_HYSTERESIS221);if(distance>edge)tier=i+1;}
  return tier;
@@ -74,9 +74,9 @@ export class InstancedPassengers121{
   if(this.buckets.has(key))return this.buckets.get(key);
   if(tier){
    // Coarser tiers re-cluster the already simplified parts and share their materials.
-   const source=this.prototype(template,actor,phase,variant,0),step=(template.native296?.024:template.imported137?.055:.035)*LOD_FACTORS221[tier],meshes=[];
+   const source=this.prototype(template,actor,phase,variant,0),step=(template.native296?.024:template.imported137?.055:.035)*(template.native296?LOD_NATIVE304:LOD_FACTORS221)[tier],meshes=[];
    for(const original of source.meshes){
-    const geometry=simplify121(original.geometry,step,template.native296?40:template.imported137?2:3,actor.pose==='seated'?.95:1.35,(template.native296?.007:.030)*LOD_FACTORS221[tier]);
+    const geometry=simplify121(original.geometry,step,template.native296?40:template.imported137?2:3,actor.pose==='seated'?.95:1.35,(template.native296?.007:.030)*(template.native296?LOD_NATIVE304:LOD_FACTORS221)[tier]);
     // Fragments of a few triangles are sub-pixel at these distances but still cost a draw call each.
     if((geometry.index?.count||0)<24){geometry.dispose();continue;}
     meshes.push(this.instancedMesh221(geometry,original.material,original.userData.role121));
