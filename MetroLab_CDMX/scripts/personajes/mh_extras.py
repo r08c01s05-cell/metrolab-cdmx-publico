@@ -255,8 +255,8 @@ else:
     for lado in (1,-1):
         cs=[c for c in caras if c.x*lado>0];N=min(cs,key=lambda c:c.y);cx,cz=N.x*.68,N.z;centros.append((cx,cz))
         def dentro(c,lado=lado,cx=cx,cz=cz,N=N):
-            u=(c.x-cx)/(.1*K);v=(c.z-(cz+.002*K))/(.078*K)
-            return c.x*lado>0 and c.y<N.y+.07*K and -1.0<v<1.0 and abs(u)<(1.0-.78*(v+1)/2)
+            u=(c.x-cx)/(.106*K);v=(c.z-(cz+.002*K))/(.085*K)
+            return c.x*lado>0 and c.y<N.y+.055*K and -1.0<v<1.0 and abs(u)<(1.0-.78*(v+1)/2)
         pieza('copa_%d'%lado,lambda c,lado=lado:1.0*K<c.z<1.27*K and c.x*lado>0.01*K and abs(c.x)<.2*K,dentro,ease=.0042,th=.0015,bw=lambda p:.0075*K)
         A=Vector((cx*.82,N.y,cz+.062*K));B=Vector((0,yn+.04*K,zn))
         cordon('halter_%d'%lado,hug(A,B,14),.0016,.07)
@@ -265,6 +265,13 @@ else:
     # cordón corto que une las dos copas al centro
     (c1,z1),(c2,z2)=centros
     cordon('union_copas',hug(Vector((c1*.6,-.19*K,z1-.04*K)),Vector((c2*.6,-.19*K,z2-.04*K)),6),.0014)
+# ---------------- tono de piel opcional (env PIEL='r,g,b' en sRGB 0-255)
+import os as _os
+if _os.environ.get('PIEL'):
+    _c=[float(x) for x in _os.environ['PIEL'].split(',')]
+    for _m in bpy.data.materials:
+        if _m.name.startswith('piel_') and _m.use_nodes:
+            _m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value=(*lin(_c),1)
 # ---------------- peinados
 exec(open('/home/claude/work/tools/peinados.py').read())
 arm.data.pose_position='POSE'

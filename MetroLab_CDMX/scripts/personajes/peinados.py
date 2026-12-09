@@ -43,8 +43,8 @@ def hair(estilo):
         fr=min(1,max(0,(yc-c.y)/(.085*K)))
         zmin=ezz+(.04+.045*fr)*K
         if c.y>yc+.03*K:zmin=ezz-(.04 if longo else .0)*K
-        if estilo not in ('coleta','raya','corto','rizado') and abs(c.x)>.062*K and abs(c.y-yc)<.045*K and c.z<ezz+.05*K:continue
-        if estilo in ('coleta','raya','corto','rizado'):
+        if estilo not in ('coleta','raya','corto','rizado','chongo') and abs(c.x)>.062*K and abs(c.y-yc)<.045*K and c.z<ezz+.05*K:continue
+        if estilo in ('coleta','raya','corto','rizado','chongo'):
             if c.z<ezz+hl(abs(math.atan2(c.x,yc-c.y)))*K-.006*K or c.z<ezz-.09*K:continue
         elif c.z<zmin or c.z<ezz-.05*K:continue
         if estilo=='calvo':continue
