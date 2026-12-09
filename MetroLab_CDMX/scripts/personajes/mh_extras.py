@@ -160,9 +160,18 @@ def pieza(nombre,coarse,keep,ease=.0035,th=.0016,cuts=3,bw=lambda p:.006,pouch=N
         for v in bm.verts:v.co=pouch(v.co)
     bm.verts.ensure_lookup_table();bm.faces.ensure_lookup_table()
     # fieltro de la tela: sobre la piel con holgura; posición y normal suaves
+    ease=max(ease,.0065);th=max(th,.0036)
     for v in bm.verts:
         h=bvh.find_nearest(v.co)
         if h[0] is not None:v.co=h[0]+h[1]*ease
+    # la tela se tensa entre puntos de apoyo: se suaviza la capa y luego se garantiza la holgura
+    inter=[v for v in bm.verts if not v.is_boundary]
+    for _ in range(6):
+        nuevo={v:(sum((w.co for w in [e.other_vert(v) for e in v.link_edges]),Vector((0,0,0)))/len(v.link_edges))*.6+v.co*.4 for v in inter if v.link_edges}
+        for v,p in nuevo.items():v.co=p
+    for v in bm.verts:
+        h=bvh.find_nearest(v.co)
+        if h[0] is not None and (v.co-h[0]).dot(h[1])<ease*.85:v.co=h[0]+h[1]*ease*.85
     ls=lazos(bm);bandas=[]
     for lo in ls:
         n_=len(lo);P=[v.co.copy() for v in lo];OUT=[]
@@ -194,14 +203,14 @@ def pieza(nombre,coarse,keep,ease=.0035,th=.0016,cuts=3,bw=lambda p:.006,pouch=N
         for lp in me.loops:
             c=me.vertices[lp.vertex_index].co;uv.data[lp.index].uv=(c.x/.04+c.y/.04,c.z/.04)
         bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.shade_smooth()
-        so=o.modifiers.new('g','SOLIDIFY');so.thickness=.0017;so.offset=1;bpy.ops.object.modifier_apply(modifier='g')
+        so=o.modifiers.new('g','SOLIDIFY');so.thickness=.0034;so.offset=1;bpy.ops.object.modifier_apply(modifier='g')
         pesos(o)
     me=bpy.data.meshes.new(nombre);bm.to_mesh(me);bm.free();o=bpy.data.objects.new(nombre,me);bpy.context.collection.objects.link(o)
     me.materials.append(mat_tej('ropa_'+nombre,.9));uv=me.uv_layers.new(name='UVMap')
     for lp in me.loops:
         c=me.vertices[lp.vertex_index].co;uv.data[lp.index].uv=(c.x/.04+c.y/.04,c.z/.04)
     bpy.context.view_layer.objects.active=o;o.select_set(True);bpy.ops.object.shade_smooth()
-    so=o.modifiers.new('g','SOLIDIFY');so.thickness=-th;so.offset=1;bpy.ops.object.modifier_apply(modifier='g');pesos(o);return o
+    so=o.modifiers.new('g','SOLIDIFY');so.thickness=th;so.offset=-1;bpy.ops.object.modifier_apply(modifier='g');pesos(o);return o
 def cordon(nombre,pts,r=.0016,cola=0.0):
     P=[];N_=[]
     for p in pts:
