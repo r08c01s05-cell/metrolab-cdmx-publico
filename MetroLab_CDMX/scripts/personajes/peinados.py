@@ -2,13 +2,16 @@ import math
 V3=Vector
 yc=float(EL[1])+.075*K; ezz=float(EL[2]); TOP=V3((0,yc,ezz+.085*K))
 def mkmat(n,c,v):
-    return mat(n,tuple(min(255,max(0,x*v)) for x in c),.9)
+    m=mat(n,tuple(min(255,max(0,x*v)) for x in c),.9)
+    for k in ('Specular IOR Level','Specular'):
+        if k in m.node_tree.nodes['Principled BSDF'].inputs:m.node_tree.nodes['Principled BSDF'].inputs[k].default_value=.08;break
+    return m
 def _ss(x):
     x=min(1,max(0,x));return x*x*(3-2*x)
 def hl(a):
     if a<1.2:return .074+(.02-.074)*_ss(a/1.2)**.85
     if a<1.95:return .02
-    return .02+(-.025-.02)*_ss((a-1.95)/.5)
+    return .02+(-.06-.02)*_ss((a-1.95)/.6)
 def hair(estilo):
     if estilo=='ninguno':return
     mats=[mkmat('pelo_a',CAB,.8),mkmat('pelo_b',CAB,1.0),mkmat('pelo_c',CAB,1.25)]
@@ -40,13 +43,13 @@ def hair(estilo):
         fr=min(1,max(0,(yc-c.y)/(.085*K)))
         zmin=ezz+(.04+.045*fr)*K
         if c.y>yc+.03*K:zmin=ezz-(.04 if longo else .0)*K
-        if abs(c.x)>.062*K and abs(c.y-yc)<.045*K and c.z<ezz+(.022 if estilo=='coleta' else .05)*K:continue
-        if estilo=='coleta':
-            if c.z<ezz+hl(abs(math.atan2(c.x,yc-c.y)))*K-.006*K or c.z<ezz-.05*K:continue
+        if estilo not in ('coleta','raya','corto','rizado') and abs(c.x)>.062*K and abs(c.y-yc)<.045*K and c.z<ezz+.05*K:continue
+        if estilo in ('coleta','raya','corto','rizado'):
+            if c.z<ezz+hl(abs(math.atan2(c.x,yc-c.y)))*K-.006*K or c.z<ezz-.09*K:continue
         elif c.z<zmin or c.z<ezz-.05*K:continue
         if estilo=='calvo':continue
         CAP.append(f)
-        if rng.random()>P['keep']*.62:continue
+        if rng.random()>P['keep']*(.55 if estilo=='coleta' else .62):continue
         for _ in range(3 if (c.z>ezz+.085*K and estilo=='largo') else (2 if (estilo=='coleta' and c.y>yc+.02*K) else 1)):
             p0=c+V3((rng.normal(0,.002),rng.normal(0,.002),rng.normal(0,.002)))*K
             nn=n.copy()
@@ -56,7 +59,7 @@ def hair(estilo):
                 for sfr in (.25,.5,.75):
                     pp=p0+(T-p0)*sfr;hh=bvh.find_nearest(pp)
                     q=hh[0]+hh[1]*.0045*K if hh[0] is not None else pp
-                    if sfr==.25 and fr>.3:q=q+V3((math.copysign(1,c.x)*.004*K,0,0))
+                    if sfr==.25:q=q+V3((math.copysign(1,c.x if abs(c.x)>.002 else 1)*(.004+.008*(1-fr))*K*(1 if c.z>ezz+.06*K else .4),0,0))
                     pts.append(q)
                 pts.append(T+jit);tira(pts,P['w']*K*.8,rng.normal(0,.25));continue
             if estilo in('coleta','chongo'):
@@ -100,7 +103,7 @@ def hair(estilo):
             al=rng.random()*6.283;rr=rng.random()**.6;ph=rng.random()*6.283;L=(.9+.18*rng.random())
             pts=[]
             for i in range(0,9):
-                t=i/8*min(1,L);R=.026*K*(1-.62*t)*rr*(.35+.65*math.sin(min(1,t*1.3)*1.57+.2))
+                t=i/8*min(1,L);R=.042*K*(1-.5*t)*rr*(.35+.65*math.sin(min(1,t*1.3)*1.57+.2))
                 e=eje(t);dx=R*math.cos(al+t*.8);dy=R*math.sin(al+t*.8)*.8
                 pts.append(fuera(T+e+V3((dx+.004*K*math.sin(ph+4*t)*t,dy,0))))
             tira(pts,.034*K*(.8+.4*rng.random()),al,0)
@@ -112,7 +115,7 @@ def hair(estilo):
             for sfr in (.2,.4,.7):
                 pp=p0+(T-p0)*sfr;hq=bvh.find_nearest(pp);pts.append(hq[0]+hq[1]*.0035*K if hq[0] is not None else pp)
             pts.append(T);tira(pts,.012*K,rng.normal(0,.3),0)
-        for k in range(55):
+        for k in range(24):
             th=rng.uniform(-1.9,1.9);a_=abs(th);hh=ezz+(hl(a_)+rng.uniform(-.015,.01))*K
             h=bvh.ray_cast(V3((0,yc,hh)),V3((math.sin(th),-math.cos(th),0)))
             if h[0] is None:continue
@@ -122,7 +125,7 @@ def hair(estilo):
                 pts.append(fuera(q))
             tira(pts,.011*K,rng.normal(0,.5),1)
     if CAP:
-        th=(.004 if not longo else .007)*K;bmc=bmesh.new();mp={}
+        th=(.004 if not longo else (.0085 if estilo=='coleta' else .007))*K;bmc=bmesh.new();mp={}
         for f in CAP:
             vs=[]
             for v in f.verts:
@@ -130,7 +133,10 @@ def hair(estilo):
                 vs.append(mp[v.index])
             try:bmc.faces.new(vs)
             except Exception:pass
-        mc=bpy.data.meshes.new('casquete');bmc.to_mesh(mc);bmc.free();oc=bpy.data.objects.new('casquete',mc);bpy.context.collection.objects.link(oc);mc.materials.append(mkmat('pelo_base',CAB,.16))
+        mc=bpy.data.meshes.new('casquete');bmc.to_mesh(mc);bmc.free();oc=bpy.data.objects.new('casquete',mc);bpy.context.collection.objects.link(oc);_mb=mkmat('pelo_base',CAB,.22);_bs=_mb.node_tree.nodes['Principled BSDF'];_bs.inputs['Roughness'].default_value=.5
+        for _k in ('Specular IOR Level','Specular'):
+            if _k in _bs.inputs:_bs.inputs[_k].default_value=.25;break
+        mc.materials.append(_mb)
         bpy.context.view_layer.objects.active=oc;oc.select_set(True);bpy.ops.object.shade_smooth();vg_head(oc);atar(oc)
     if estilo=='chongo':
         T=TOP+V3((0,.02*K,.02*K));bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=24,v_segments=14,radius=.036*K)

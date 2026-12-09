@@ -168,15 +168,21 @@ def pieza(nombre,coarse,keep,ease=.0035,th=.0016,cuts=3,bw=lambda p:.006,pouch=N
         n_=len(lo);P=[v.co.copy() for v in lo];OUT=[]
         for v in lo:
             fc=v.link_faces[0].calc_center_median();OUT.append((v.co-fc))
-        for _ in range(8):P=[P[i]*.5+(P[i-1]+P[(i+1)%n_])*.25 for i in range(n_)]
+        for _ in range(30):P=[P[i]*.5+(P[i-1]+P[(i+1)%n_])*.25 for i in range(n_)]
+        for i,v in enumerate(lo):
+            h=bvh.find_nearest(P[i])
+            if h[0] is not None:v.co=h[0]+h[1]*ease
         N_=[];Q=[]
         for p in P:
             h=bvh.find_nearest(p);Q.append(h[0]+h[1]*(ease+.0008) if h[0] is not None else p);N_.append(h[1] if h[0] is not None else Vector((0,-1,0)))
-        V=[];F=[]
+        V=[];F=[];SD=[]
         for i in range(n_):
-            t=Q[(i+1)%n_]-Q[i-1];sd=t.cross(N_[i]).normalized()
-            if sd.dot(OUT[i])<0:sd=-sd
-            w=bw(Q[i]);V+=[Q[i]-sd*.62*w,Q[i]+sd*.38*w]
+            t=Q[(i+1)%n_]-Q[i-1];SD.append(t.cross(N_[i]).normalized())
+        for i in range(1,n_):
+            if SD[i].dot(SD[i-1])<0:SD[i]=-SD[i]
+        if sum(SD[i].dot(OUT[i]) for i in range(n_))<0:SD=[-x for x in SD]
+        for i in range(n_):
+            sd=SD[i];w=bw(Q[i]);V+=[Q[i]-sd*.62*w,Q[i]+sd*.38*w]
         for i in range(n_):
             j=(i+1)%n_;F.append([2*i,2*i+1,2*j+1,2*j])
         me=bpy.data.meshes.new(nombre+'_b');me.from_pydata([list(v) for v in V],[],F);me.update()
@@ -228,7 +234,7 @@ if SEX=='hombre':
             g=math.exp(-(p.x/(.032*K))**2)*math.sin(math.pi*min(1,max(0,(p.z-.79*K)/(.11*K))))
             return Vector((p.x,p.y-.016*K*g,p.z))
         return p
-    pieza('slip',coarse,keep,ease=.0042,th=.0018,bw=lambda p:(.016*K if p.z>zt-.014*K else .006*K),pouch=pouch)
+    pieza('slip',coarse,keep,ease=.0042,th=.0018,bw=lambda p:(.016*K if p.z>zt-.014*K else .0085*K),pouch=pouch)
 else:
     # Parte de abajo tipo bikini de triángulos con tiras: frente, tira central (entrepierna) y espalda angosta
     zt=.915*K;za=.805*K
@@ -239,7 +245,7 @@ else:
         if abs(c.x)<.012*K and c.z>.775*K:return True
         if c.y<Y0:return tri(c,.092*K)
         return tri(c,.058*K)
-    pieza('bikini_abajo',coarse,keep,ease=.0036,th=.0014,bw=lambda p:(.007*K if p.z>zt-.008*K else .005*K))
+    pieza('bikini_abajo',coarse,keep,ease=.0036,th=.0014,bw=lambda p:(.009*K if p.z>zt-.008*K else .0065*K))
     for lado in (1,-1):
         pts=anillo(zt-.004*K,lado*60,lado*158,18,1)
         if pts:cordon('tira_cadera_%d'%lado,pts,.0016,.05)
@@ -251,7 +257,7 @@ else:
         def dentro(c,lado=lado,cx=cx,cz=cz,N=N):
             u=(c.x-cx)/(.1*K);v=(c.z-(cz+.002*K))/(.078*K)
             return c.x*lado>0 and c.y<N.y+.07*K and -1.0<v<1.0 and abs(u)<(1.0-.78*(v+1)/2)
-        pieza('copa_%d'%lado,lambda c,lado=lado:1.0*K<c.z<1.27*K and c.x*lado>0.01*K and abs(c.x)<.2*K,dentro,ease=.0042,th=.0015,bw=lambda p:.005*K)
+        pieza('copa_%d'%lado,lambda c,lado=lado:1.0*K<c.z<1.27*K and c.x*lado>0.01*K and abs(c.x)<.2*K,dentro,ease=.0042,th=.0015,bw=lambda p:.0075*K)
         A=Vector((cx*.82,N.y,cz+.062*K));B=Vector((0,yn+.04*K,zn))
         cordon('halter_%d'%lado,hug(A,B,14),.0016,.07)
         pts=anillo(cz-.052*K,lado*55,lado*170,18,1)
