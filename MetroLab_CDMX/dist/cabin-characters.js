@@ -164,7 +164,7 @@ export class CabinCharacters{
  async load(){
   this.failures120??=new Map();this.templates??=[];this.pending120=1;
   let records;
-  try{const response=await fetch('./models/personajes/manifest.json?v=145',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok)throw new Error('Manifest '+response.status);records=passengerManifest145(await response.json());}
+  try{const response=await fetch('./models/personajes/manifest.json?v=145',{cache:'no-cache',signal:AbortSignal.timeout(30000)});if(!response.ok)throw new Error('Manifest '+response.status);const raw309=await response.json();if(Array.isArray(raw309)&&!raw309.length){this.catalogEmpty309=true;this.pending120=0;this.ready=false;this.error=null;return;}records=passengerManifest145(raw309);}
   catch(error){this.manifestWarning145=error;records=PASSENGERS145.map(r=>({...r}));}
 
   const pending=records.filter(r=>!this.templates.some(t=>t.name===r.name));this.pending120=pending.length;

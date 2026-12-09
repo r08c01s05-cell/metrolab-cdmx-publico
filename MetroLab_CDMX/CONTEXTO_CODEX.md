@@ -177,3 +177,5 @@ Ropa sin manchas (fondo oscuro mal detectado), mochilas separadas, vida propia e
 - 305: ropa más fina, complexión por sexo y pelo pegado al cráneo; pendiente manchas naranjas en brazos de la multitud lejana.
 - 306: iconos del menú de inicio para PCC, alimentación y electrónica de potencia.
 - 307: movil307.css ajusta el HUD del seguimiento de red en pantallas de hasta 640 px.
+
+- v309: se eliminaron todos los modelos de personas (pasajeros y personal P.C.C.); catálogo vacío, el simulador funciona sin gente. Se retiraron del gate `multitud202`, `personas203` y `elenco296` hasta rehacer los personajes. Ver docs/revision296.md.
