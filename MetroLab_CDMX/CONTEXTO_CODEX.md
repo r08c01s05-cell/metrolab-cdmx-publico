@@ -174,3 +174,4 @@ Limpieza de manchas en piel y ropa: fondo del atlas rellenado, piezas de piel ig
 Ropa sin manchas (fondo oscuro mal detectado), mochilas separadas, vida propia en pasajeros cercanos (life297). Sufijo ?v=301. Ver docs/revision296.md.
 
 - 304: toda la ropa del elenco se rehizo desde cero (`ropa_nueva.py` en el flujo de modelos), con pelo por mechones, cejas y pestañas. Pendiente: pliegues, estampados y uniformes con detalle, hombros aún algo cuadrados.
+- 305: ropa más fina, complexión por sexo y pelo pegado al cráneo; pendiente manchas naranjas en brazos de la multitud lejana.

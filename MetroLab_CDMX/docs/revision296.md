@@ -111,3 +111,11 @@ Resultado con la misma medición:
 - El pelo se construye con mechones sueltos desde el cuero cabelludo; las cejas y las pestañas son piezas aparte unidas al hueso de la cabeza.
 - Límites conocidos: sin pliegues ni costuras, sin estampados (cuadros, chalecos de uniforme) y el celular en mano se perdió. Todo se vio con render por software, sin GPU real.
 - Modelos regenerados con sufijo `?v=304`.
+
+## Revisión 305: ropa más fina, pelo pegado al cráneo y complexión por sexo
+
+- Telas con menos grosor y menos holgura sobre el cuerpo; hombros cerrados contra las mangas.
+- Complexión distinta para mujeres (busto, cadera y cintura) y para hombres (hombros y pecho rectos).
+- Pelo por mechones que siguen la superficie del cráneo; cejas más finas; pestañas más cortas.
+- Pasajeros lejanos con pasos de simplificación más finos en los modelos nativos (`LOD_NATIVE304`).
+- Límite conocido: en la multitud lejana siguen viéndose manchas naranjas en algunos brazos. Todo se comprobó con render por software.
