@@ -63,7 +63,7 @@ def hair(estilo):
                     pts.append(q)
                 pts.append(T+jit);tira(pts,P['w']*K*.8,rng.normal(0,.25));continue
             if estilo in('coleta','chongo'):
-                T=TOP+V3((0,.075*K,-.005*K)) if estilo=='coleta' else TOP+V3((0,.02*K,.02*K))
+                T=TOP+V3((0,.075*K,-.005*K)) if estilo=='coleta' else TOP+V3((0,.035*K,.03*K))
                 pts=[p0+nn*.002,p0+(T-p0)*.45+nn*.012*K,T+V3((rng.normal(0,.004),rng.normal(0,.004),rng.normal(0,.004)))*K]
                 if estilo=='coleta':
                     for k in range(1,6):pts.append(pts[2]+V3((rng.normal(0,.004)*k,.004*k*K+.02*k*K,-.035*k*K+rng.normal(0,.004)))*1.0)
@@ -85,10 +85,10 @@ def hair(estilo):
                 if longo:tg=(nn*.04*(1-t)+tan*(1-t)*.8+dn*(.35+1.4*t)+sw*t*.5+nz*t*.6).normalized()
                 if estilo=='largo' and fr>.12:
                     sx=math.copysign(1,c.x if abs(c.x)>.004 else (1 if rng.random()<.5 else -1))
-                    tg=(V3(sx*1.5,.5+1.2*fr,.1)*(1-t)**1.2+dn*(.2+1.5*t)+nz*t*.5).normalized()
+                    tg=(V3((sx*.45,.5+.9*fr,.1))*(1-t)**1.2+dn*(.2+1.5*t)+nz*t*.5).normalized()
                 if estilo=='largo' and c.z>ezz+.095*K and fr<.12:
-                    tg=(nn*.35*(1-t)+V3(0,1.0,0)*.8*(1-t)+dn*(.1+1.6*t)+nz*t*.5).normalized()
-                if longo and estilo=='largo':tg=(tg+V3((math.copysign(1,c.x)*.9*fr*t+math.copysign(1,c.x)*.15*t,1.2*fr*t,0))).normalized()
+                    tg=(nn*.35*(1-t)+V3((0,1.0,0))*.8*(1-t)+dn*(.1+1.6*t)+nz*t*.5).normalized()
+                if longo and estilo=='largo':tg=(tg+V3((math.copysign(1,c.x)*.25*fr*t+math.copysign(1,c.x)*.05*t,.8*fr*t,0))).normalized()
                 if estilo=='largo':tg=(tg+V3((0,.25*t*(1 if c.y>yc else 0),0))).normalized()
                 q=pts[-1]+tg*l
                 if estilo=='rizado':
@@ -139,9 +139,18 @@ def hair(estilo):
         mc.materials.append(_mb)
         bpy.context.view_layer.objects.active=oc;oc.select_set(True);bpy.ops.object.shade_smooth();vg_head(oc);atar(oc)
     if estilo=='chongo':
-        T=TOP+V3((0,.02*K,.02*K));bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=24,v_segments=14,radius=.036*K)
+        _T=TOP+V3((0,.035*K,.03*K));_R=.06*K
+        for k in range(90):
+            al=rng.random()*6.283;tw=rng.normal(0,.5);pts=[]
+            for i in range(9):
+                u=i/8;ph=-0.5+u*2.3
+                r=_R*(1.0+.05*math.sin(u*9+k))
+                pts.append(_T+V3((r*math.cos(ph)*math.cos(al+tw*u),r*math.cos(ph)*math.sin(al+tw*u),r*math.sin(ph)*.9)))
+            tira(pts,.03*K,al,0)
+    if estilo=='chongo':
+        T=TOP+V3((0,.035*K,.03*K));bm=bmesh.new();bmesh.ops.create_uvsphere(bm,u_segments=24,v_segments=14,radius=.058*K)
         for v in bm.verts:v.co+=T
-        me=bpy.data.meshes.new('chongo');bm.to_mesh(me);bm.free();ob_=bpy.data.objects.new('chongo',me);bpy.context.collection.objects.link(ob_);me.materials.append(mats[1])
+        me=bpy.data.meshes.new('chongo');bm.to_mesh(me);bm.free();ob_=bpy.data.objects.new('chongo',me);bpy.context.collection.objects.link(ob_);me.materials.append(mats[0])
         bpy.context.view_layer.objects.active=ob_;ob_.select_set(True);bpy.ops.object.shade_smooth();vg_head(ob_);atar(ob_)
     if V:
         from PIL import Image as _I
