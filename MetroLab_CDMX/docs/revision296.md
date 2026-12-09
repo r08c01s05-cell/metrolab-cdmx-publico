@@ -133,3 +133,8 @@ Resultado con la misma medición:
 
 ## 308 · Mangas largas hasta la muñeca
 Cuando el cuerpo base no trae piel de antebrazo, la manga se alarga hasta la muñeca para que las manos no queden flotando. Se regeneraron los 27 personajes. Comprobado solo con render por software.
+
+## 309 · Personajes desde cero (limpieza total)
+Por indicación del usuario se eliminaron del repositorio los 26 modelos de pasajeros (incluidos los cinco antiguos) y los 7 del personal del P.C.C., junto con su catálogo. El catálogo `models/personajes/manifest.json` queda vacío (`[]`) y el cargador lo trata como «sin personajes»: el simulador arranca sin gente y sin errores nuevos de consola (solo el 404 opcional de `demand-summary.json`). El personal del P.C.C. se desactiva con `STAFF_MODELS309=false`.
+Se quitaron de `verificar_colaboracion.mjs` las tres pruebas que exigen que existan los modelos (`multitud202`, `personas203`, `elenco296`); los archivos de prueba se conservan para reactivarlos cuando haya personajes nuevos.
+Pendiente: rehacer los personajes desde cero.

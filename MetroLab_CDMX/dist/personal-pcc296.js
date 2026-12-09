@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {prepareNative296,createNative296} from './elenco296.js?v=301';
 
+const STAFF_MODELS309=false; // sin modelos de personal hasta rehacerlos desde cero
 const URL296=id=>'./models/personal/'+id+'296.glb.gz';
 // Altura del teclado (y) y distancia al frente (z) que usa cada movimiento sentado, medidas al hacer los modelos.
 const SEATED296={regulador:{seat:.402,desk:[.569,.483]},reguladora:{seat:.359,desk:[.504,.397]},despachador_energia:{seat:.408,desk:[.568,.497]}};
@@ -82,4 +83,4 @@ class Staff296{
  }
  update(dt){for(const it of this.people)if(it.root.parent?.visible!==false)it.mixer.update(dt);}
 }
-export function staffPcc296(view){view.staff296=new Staff296(view);globalThis.pccStaff296=view.staff296;return view.staff296;}
+export function staffPcc296(view){if(!STAFF_MODELS309){view.staff296={people:[],ready:Promise.resolve(),update(){}};globalThis.pccStaff296=view.staff296;return view.staff296;}view.staff296=new Staff296(view);globalThis.pccStaff296=view.staff296;return view.staff296;}
