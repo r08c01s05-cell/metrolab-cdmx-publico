@@ -124,3 +124,9 @@ Resultado con la misma medición:
 
 - Los modos 06, 07 y 08 del menú (PCC, alimentación eléctrica y electrónica de potencia) no tenían icono propio y la consola mostraba tres errores de trazado SVG. Ahora tienen icono a la izquierda como los demás y se oculta el icono duplicado de la derecha.
 - Sigue apareciendo un 404 de `runtime/demand-summary.json` en la consola; la aplicación lo trata como opcional y no se inventó el archivo porque no hay datos fuente.
+
+## Revisión 307: seguimiento de red en teléfono
+
+- En pantallas de hasta 640 px, la barra de herramientas (Cámaras, Mapa, Análisis eléctrico…) se salía de la pantalla y se encimaba con el panel de la estación. Ahora va en una fila con desplazamiento horizontal sobre la parte baja, los casilleros de corte quedan sobre ella y los botones de carga y de hora se desplazan en una sola fila.
+- Archivo nuevo `movil307.css`, enlazado al final de `index.html`; no cambia el escritorio.
+- Se comprobó con capturas a 390 px de ancho y render por software; no se probó en un teléfono real.

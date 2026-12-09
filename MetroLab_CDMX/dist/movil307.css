@@ -1,0 +1,12 @@
+/* Seguimiento de red en teléfono: panel compacto, barra de herramientas en una fila y vista 3D despejada. */
+@media (max-width:640px){
+ body[data-game-screen=simulation]:not([data-driving=true]) .sim106-trip{max-width:calc(100% - 20px)}
+ body[data-game-screen=simulation]:not([data-driving=true]) .sim106-trip .tl248-buttons{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}
+ body[data-game-screen=simulation]:not([data-driving=true]) .sim106-trip .tl248-buttons button{flex:0 0 auto}
+ body[data-game-screen=simulation]:not([data-driving=true]) #life121-inline{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:5px;padding-top:5px}
+ body[data-game-screen=simulation]:not([data-driving=true]) #life121-inline>*{flex:0 0 auto}
+ body[data-game-screen=simulation]:not([data-driving=true]) .sim106-view-tools{top:auto!important;right:8px!important;left:8px!important;bottom:158px;width:auto!important;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none;pointer-events:auto}
+ body[data-game-screen=simulation]:not([data-driving=true]) #sim106-shell .sim106-view-tools button{flex:0 0 auto;padding:8px 10px;font-size:11px;min-height:40px}
+ body[data-game-screen=simulation]:not([data-driving=true]) #follow107-tools{top:auto;right:8px;bottom:206px;padding:7px 10px;gap:6px;font-size:11px}
+ body[data-game-screen=simulation]:not([data-driving=true]) #follow109-status{max-width:60vw}
+}
