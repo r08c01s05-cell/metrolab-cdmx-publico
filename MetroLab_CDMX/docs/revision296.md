@@ -210,3 +210,16 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - La rama `largo` de `peinados.py` mandaba los mechones hacia arriba y hacia afuera, y de ahí las alas a los lados y la púa en la coronilla. Ahora caen pegados a la cabeza, con menos ruido; sale un corte tipo bob liso.
 - Se rehízo el pelo de oficinista, usuaria A y viajera con `swap_pelo.py`, que cambia solo el cabello y deja la ropa intacta.
 - Pendiente: el brillo del pelo y los bordes con transparencia siguen igual; el moño de la señora mayor no se tocó.
+
+## 312k · Agarre del tubo con fotos de referencia (sin terminar)
+
+Referencia: los cuatro dedos horizontales y apilados rodean el tubo, la palma queda pegada a él y el pulgar cruza por encima.
+
+Causas encontradas al medir el rig:
+- Los huesos de los dedos largos son ~30 % más largos que los dedos de la malla y salen de ella. Además los pesos de piel de esos dedos son casi nulos (meñique ≈ 0, anular y medio muy bajos), por eso al cerrar el puño solo gira la base.
+- El antebrazo no tiene hueso de torsión: al girar la mano la piel se retuerce en la muñeca.
+- Al subir el brazo se rompen mangas y tirantes de la ropa en el hombro.
+
+Herramientas probadas (en `scripts/personajes/`, no se instalaron en los modelos): `fingerfit.py` acorta la cadena de dedos, `fingerskin.py` repinta los pesos de los cuatro dedos, `twistbone.py` agrega `twist_l/r` en el antebrazo. Con ellas los dedos ya se doblan dentro de la malla, pero la muñeca sigue rompiéndose con la mano girada hacia el tubo; el agarre en el simulador queda como estaba (puño capturado).
+
+Siguiente paso: rehacer los pesos de la mano en el cuerpo base (`mh_cuerpo.py`), con la cadena de dedos ya ajustada, y reconstruir los 16 modelos; después orientar la mano con el hueso de torsión.
