@@ -77,7 +77,7 @@ def hair(estilo):
             if estilo=='raya' and c.x<-.0: sw=V3((.9,-.2,0))
             dn=V3((0,0,-1));tan=(dn-nn*dn.dot(nn))
             if tan.length<.25:tan=V3((c.x,c.y-yc,0));
-            tan=tan.normalized();nz=V3((rng.normal(0,.18),rng.normal(0,.18),rng.normal(0,.1)))
+            tan=tan.normalized();nz=V3((rng.normal(0,.18),rng.normal(0,.18),rng.normal(0,.1)))*(.35 if estilo=='largo' else 1)
             for i in range(ns):
                 t=(i+1)/ns
                 a=(.5 if not longo else .05)*(1-t)**.8+(.12 if not longo else 0)
@@ -85,11 +85,11 @@ def hair(estilo):
                 if longo:tg=(nn*.04*(1-t)+tan*(1-t)*.8+dn*(.35+1.4*t)+sw*t*.5+nz*t*.6).normalized()
                 if estilo=='largo' and fr>.12:
                     sx=math.copysign(1,c.x if abs(c.x)>.004 else (1 if rng.random()<.5 else -1))
-                    tg=(V3((sx*.45,.5+.9*fr,.1))*(1-t)**1.2+dn*(.2+1.5*t)+nz*t*.5).normalized()
+                    tg=(V3((sx*(.30+.25*fr),.04,.0))*(1-t)**1.2+dn*(.30+1.5*t)+nz*t*.15).normalized()
                 if estilo=='largo' and c.z>ezz+.095*K and fr<.12:
-                    tg=(nn*.35*(1-t)+V3((0,1.0,0))*.8*(1-t)+dn*(.1+1.6*t)+nz*t*.5).normalized()
-                if longo and estilo=='largo':tg=(tg+V3((math.copysign(1,c.x)*.25*fr*t+math.copysign(1,c.x)*.05*t,.8*fr*t,0))).normalized()
-                if estilo=='largo':tg=(tg+V3((0,.25*t*(1 if c.y>yc else 0),0))).normalized()
+                    tg=(nn*.30*(1-t)+V3((0,1.0,0))*.22*(1-t)+dn*(.35+1.6*t)+nz*t*.2).normalized()
+                if longo and estilo=='largo':tg=(tg+V3((-math.copysign(1,c.x)*.05*fr*t,.06*fr*t,0))).normalized()
+                if estilo=='largo':tg=(tg+V3((0,.05*t*(1 if c.y>yc else 0),0))).normalized()
                 q=pts[-1]+tg*l
                 if estilo=='rizado':
                     u=tg.cross(V3((0,1,0))).normalized();v=tg.cross(u).normalized();a=2*math.pi*(2.5*t)+rng.random()*.5

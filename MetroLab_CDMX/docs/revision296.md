@@ -204,3 +204,9 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - Se probó cerrar el puño con los clips nuevos y girar la mano hacia el tubo. La muñeca se torcía y la malla de la mano se rompía, así que se descartó. Con el tubo queda el puño del movimiento capturado, como antes; los dedos sueltos de la mano libre siguen con `dedos_relajados`.
 - Pendiente: un agarre propio (palma al tubo, dedos rodeándolo) necesita huesos de torsión en el antebrazo y probarlo con los tubos reales del coche.
 - Pendiente: el pelo largo de las mujeres sale con alas hacia los lados y bordes ásperos (`peinados.py`, rama `largo`); hay que rehacerlo y reconstruir a las seis mujeres.
+
+## 312j · Pelo largo de las mujeres
+
+- La rama `largo` de `peinados.py` mandaba los mechones hacia arriba y hacia afuera, y de ahí las alas a los lados y la púa en la coronilla. Ahora caen pegados a la cabeza, con menos ruido; sale un corte tipo bob liso.
+- Se rehízo el pelo de oficinista, usuaria A y viajera con `swap_pelo.py`, que cambia solo el cabello y deja la ropa intacta.
+- Pendiente: el brillo del pelo y los bordes con transparencia siguen igual; el moño de la señora mayor no se tocó.
