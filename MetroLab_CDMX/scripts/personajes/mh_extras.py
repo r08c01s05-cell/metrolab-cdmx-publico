@@ -255,22 +255,28 @@ else:
         if c.y<Y0:return tri(c,.092*K)
         return tri(c,.058*K)
     pieza('bikini_abajo',coarse,keep,ease=.0036,th=.0014,bw=lambda p:(.009*K if p.z>zt-.008*K else .0065*K))
+    ext_cad=[]
     for lado in (1,-1):
         pts=anillo(zt-.004*K,lado*60,lado*158,18,1)
-        if pts:cordon('tira_cadera_%d'%lado,pts,.0016,.05)
+        if pts:
+            cordon('tira_cadera_%d'%lado,pts,.0016,.0)
+            ext_cad.append(pts[-1])
+    if len(ext_cad)==2:cordon('tira_espalda',hug(ext_cad[0],ext_cad[1],10),.0016,.0)
     caras=[v.co.copy() for v in body.data.vertices if 1.0*K<v.co.z<1.26*K and .03*K<abs(v.co.x)<.16*K]
     zn=1.40*K;sel=[v.co.y for v in body.data.vertices if abs(v.co.z-zn)<.012*K and abs(v.co.x)<.05*K];yn=sum(sel)/max(1,len(sel))
-    centros=[]
+    centros=[];ext_ban=[]
     for lado in (1,-1):
         cs=[c for c in caras if c.x*lado>0];N=min(cs,key=lambda c:c.y);cx,cz=N.x*.68,N.z;centros.append((cx,cz))
         def dentro(c,lado=lado,cx=cx,cz=cz,N=N):
-            u=(c.x-cx)/(.106*K);v=(c.z-(cz+.002*K))/(.085*K)
-            return c.x*lado>0 and c.y<N.y+.055*K and -1.0<v<1.0 and abs(u)<(1.0-.78*(v+1)/2)
+            u=(c.x-cx)/(.122*K);v=(c.z-(cz+.002*K))/(.097*K)
+            return c.x*lado>0 and c.y<N.y+.065*K and -1.0<v<1.0 and abs(u)<(1.0-.78*(v+1)/2)
         pieza('copa_%d'%lado,lambda c,lado=lado:1.0*K<c.z<1.27*K and c.x*lado>0.01*K and abs(c.x)<.2*K,dentro,ease=.0042,th=.0015,bw=lambda p:.0075*K)
         A=Vector((cx*.82,N.y,cz+.062*K));B=Vector((0,yn+.04*K,zn))
         cordon('halter_%d'%lado,hug(A,B,14),.0016,.07)
         pts=anillo(cz-.052*K,lado*55,lado*170,18,1)
-        if pts:cordon('banda_%d'%lado,pts,.0016,.06)
+        if pts:
+            cordon('banda_%d'%lado,pts,.0016,.0);ext_ban.append(pts[-1])
+    if len(ext_ban)==2:cordon('banda_espalda',hug(ext_ban[0],ext_ban[1],10),.0016,.0)
     # cordón corto que une las dos copas al centro
     (c1,z1),(c2,z2)=centros
     cordon('union_copas',hug(Vector((c1*.6,-.19*K,z1-.04*K)),Vector((c2*.6,-.19*K,z2-.04*K)),6),.0014)
