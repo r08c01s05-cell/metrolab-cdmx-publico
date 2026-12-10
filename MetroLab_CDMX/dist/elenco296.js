@@ -185,7 +185,9 @@ export function poseNative296(item,actor,time){
  const h=hashOf(actor.id);
  // Variedad estable por persona: parte de quienes esperan miran el celular, cada quien a su ritmo.
  const phone=actions.celular&&(h%5)<2,seatClip=actions.sentado_celular&&(h>>>3)%2===0?'sentado_celular':actions.sentado?'sentado':'sentado_celular';
- const gripping=!seated&&!moving&&actor.pose==='standing'&&actor.grip&&actor.modelType!=='child'&&actions.tubo;
+ // Agarre del tubo desactivado (312l): las manos quedan sueltas hasta rehacer la piel de la mano.
+ const GRIP_ON296=false;
+ const gripping=GRIP_ON296&&!seated&&!moving&&actor.pose==='standing'&&actor.grip&&actor.modelType!=='child'&&actions.tubo;
  const grip=gripping?(actor.gripBlend??1):0,seatW=seated?(actor.seatBlend??1):0,walk=seated?0:item.walkBlend116;
  const stand=Math.max(0,1-walk)*(1-seatW);
  const speed=Number(actor.speed),rate=Number.isFinite(speed)&&speed>0?THREE.MathUtils.clamp(speed/((t.walkSpeed296||1.2)*(actor.modelType==='child'?CHILD_SCALE296:1)),.55,1.6):1;

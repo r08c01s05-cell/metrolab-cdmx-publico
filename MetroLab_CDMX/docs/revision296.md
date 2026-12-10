@@ -223,3 +223,7 @@ Causas encontradas al medir el rig:
 Herramientas probadas (en `scripts/personajes/`, no se instalaron en los modelos): `fingerfit.py` acorta la cadena de dedos, `fingerskin.py` repinta los pesos de los cuatro dedos, `twistbone.py` agrega `twist_l/r` en el antebrazo. Con ellas los dedos ya se doblan dentro de la malla, pero la muñeca sigue rompiéndose con la mano girada hacia el tubo; el agarre en el simulador queda como estaba (puño capturado).
 
 Siguiente paso: rehacer los pesos de la mano en el cuerpo base (`mh_cuerpo.py`), con la cadena de dedos ya ajustada, y reconstruir los 16 modelos; después orientar la mano con el hueso de torsión.
+
+## 312l · Sin agarre del tubo
+
+Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.js`). Quienes van de pie ya no suben el brazo; quedan con las manos sueltas. Se reactiva cambiando la bandera cuando esté rehecha la piel de la mano.

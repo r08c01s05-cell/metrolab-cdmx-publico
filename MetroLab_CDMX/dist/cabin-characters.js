@@ -9,7 +9,7 @@ import {refineSurfaceMaterials100} from './visual-quality100.js?v=264';
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {prepareWardrobe,applyWardrobe} from './passenger-wardrobe.js?v=225';
-import {prepareNative296,createNative296,poseNative296,PersonalSpace296} from './elenco296.js?v=312';
+import {prepareNative296,createNative296,poseNative296,PersonalSpace296} from './elenco296.js?v=313';
 
 // Clone the hierarchy and rebind every skin to its own bones. Geometry and
 // materials stay shared; skeletons and animation state must never be shared
