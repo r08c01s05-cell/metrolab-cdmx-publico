@@ -1,5 +1,5 @@
 import {refinePassengers180} from './passenger-realism180.js?v=226';
-import {PASSENGERS145,passengerManifest145} from './passenger-assets145.js?v=301';
+import {PASSENGERS145,passengerManifest145} from './passenger-assets145.js?v=312';
 import {PassengerContacts122} from './world-contact122.js?v=222';
 import {prepareImported137,selectPassenger137,attachInfant138} from './passenger-cast137.js?v=301';
 import {detailedBudget259} from './passenger-budget259.js?v=259';
@@ -9,7 +9,7 @@ import {refineSurfaceMaterials100} from './visual-quality100.js?v=264';
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {prepareWardrobe,applyWardrobe} from './passenger-wardrobe.js?v=225';
-import {prepareNative296,createNative296,poseNative296,PersonalSpace296} from './elenco296.js?v=301';
+import {prepareNative296,createNative296,poseNative296,PersonalSpace296} from './elenco296.js?v=312';
 
 // Clone the hierarchy and rebind every skin to its own bones. Geometry and
 // materials stay shared; skeletons and animation state must never be shared

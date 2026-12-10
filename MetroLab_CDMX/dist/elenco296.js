@@ -7,11 +7,11 @@ import * as THREE from 'three';
 const M='./models/personajes/';
 // kind137 conserva las clases que ya usa la simulación para elegir modelo.
 export const ELENCO296=[
- ['oficinista_hombre','man'],['trabajador_obra','man'],['senor_chamarra','man'],['adulto_mayor','man'],
- ['joven_cuello_alto','man'],['senor_acolchada','man'],['joven_short','man'],
- ['oficinista_mujer','woman'],['senora','woman'],['joven_mujer','woman'],['joven_cuadros','woman'],
- ['chica_sudadera','woman'],['chica_overol','woman'],['chica_vestido','woman'],['senora_falda','woman'],
- ['estudiante_hombre','student-man'],['estudiante_secundaria','student-man'],['estudiante_mujer','student-woman'],
+ ['oficinista_hombre','man'],['joven_hombre','man'],['operario_hombre_a','man'],['operario_hombre_b','man'],
+ ['tecnico_hombre','man'],['usuario_hombre_a','man'],['usuario_hombre_b','man'],['adulto_mayor_hombre','man'],
+ ['oficinista_mujer','woman'],['joven_mujer','woman'],['usuaria_mujer_a','woman'],['usuaria_mujer_b','woman'],
+ ['adulta_mayor_mujer','woman'],['viajera_mujer','woman'],
+ ['estudiante_hombre','student-man'],['estudiante_mujer','student-woman'],
  ['nino','child'],['mama','parent']
 ].map(([id,kind])=>({name:id+'296',url:M+id+'296.glb.gz',kind137:kind,imported137:true,native296:true}));
 

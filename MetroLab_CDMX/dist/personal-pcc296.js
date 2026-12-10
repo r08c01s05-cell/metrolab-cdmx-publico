@@ -5,7 +5,7 @@
 // con aro para los pies. Las cantidades y posiciones son ambientación, no una plantilla real de turno.
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {prepareNative296,createNative296} from './elenco296.js?v=301';
+import {prepareNative296,createNative296} from './elenco296.js?v=312';
 
 const STAFF_MODELS309=false; // sin modelos de personal hasta rehacerlos desde cero
 const URL296=id=>'./models/personal/'+id+'296.glb.gz';

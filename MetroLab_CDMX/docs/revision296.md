@@ -191,3 +191,10 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - En el simulador (`elenco296.js`) los dedos siempre van curvados y, con el tubo, el puño se cierra del lado que agarra. Cada persona cambia de expresión cada ~11 s, con entrada y salida suaves.
 - El hombre no traía parpadeo en su Idle: el cierre de párpados usa un eje y ángulo por defecto (antes salía NaN).
 - Límites: no hay huesos en la comisura, así que `cara_feliz` es una aproximación y no una sonrisa real (eso pide morph targets). Los dedos son poses fijas. Verificado solo con render por software.
+
+## 312h · Elenco integrado al simulador
+
+- `ELENCO296` ahora lista los 16 modelos reales (8 hombres, 6 mujeres, 2 estudiantes) más niño y mamá; ya no apunta a archivos que no existían.
+- Los 8 hombres anteriores también recibieron los clips de dedos, cara y cuello (21 animaciones cada uno). `prep.py` conserva `Walk` e `Idle` de modelos ya empaquetados.
+- Versión de los módulos subida a 312 para que el navegador no use copias viejas.
+- Revisado con el simulador completo: los 16 cargan sin fallos y sin errores de JavaScript (software, no hardware real).

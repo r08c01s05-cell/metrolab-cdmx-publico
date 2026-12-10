@@ -5,6 +5,7 @@ from PIL import Image
 SRC,DST=sys.argv[1],sys.argv[2]
 KEEP={'caminar':'Walk','parado':'Idle','sentado':'sentado','sentado_celular':'sentado_celular','tubo':'tubo','celular':'celular',
       'teclear_sentado':'teclear_sentado','telefono':'telefono','explicar':'explicar','contestar':'contestar','apretar':'apretar','revisar':'revisar','teclear_laptop':'teclear_laptop'}
+KEEP.update({'Walk':'Walk','Idle':'Idle'})
 for _n in ['dedos_%s_%s'%(k,s) for k in ('poste','maleta') for s in ('r','l')]+['dedos_relajados','cara_sorpresa','cara_serio','cara_cansado','cara_feliz','cara_triste','cara_hablar','cuello_izq','cuello_der','cuello_arriba','cuello_abajo','cuello_inclina']:KEEP[_n]=_n
 for f in sorted(os.listdir(SRC)):
     if not f.endswith('.gltf.json'): continue
