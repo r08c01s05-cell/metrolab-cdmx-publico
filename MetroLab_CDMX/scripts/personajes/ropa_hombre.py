@@ -138,7 +138,7 @@ def playera(rgb=(70,96,140),larga=False,nombre='playera'):
             if c.z>zn:return False
         return c.z<1.50*K
     def ease(p,hn,t):
-        if hn.startswith('upperarm') or hn.startswith('lowerarm'):return (.012+.01*t)*K if not larga else (.011+.004*t)*K
+        if hn.startswith('upperarm') or hn.startswith('lowerarm'):return (.012+.01*t)*K if not larga else (.0145+.004*t)*K
         return .027*K+.012*K*max(0,min(1,(1.2*K-p.z)/(.35*K)))
     def bw(p,hn):
         if hn.startswith('upperarm') or hn.startswith('lowerarm'):return .016*K if not larga else .02*K
@@ -150,7 +150,7 @@ def camisa(rgb=(205,214,226),nombre='camisa'):
     # cuello de camisa: banda alrededor del cuello con dos puntas al frente
     cuerpo_col=tuple(min(255,x*1.02) for x in rgb);mc=mat_ropa('ropa_cuello',cuerpo_col,.85)
     anillos=[]
-    for zz in (1.447*K,1.49*K):
+    for zz in (1.418*K,1.462*K):
         R=anillo(zz,8,178,18,1);L=anillo(zz,8,178,18,-1);ring=list(reversed(L))+R;fila=[]
         for p in ring:
             h=bvh.find_nearest(p);fila.append(h[0]+h[1]*.0135*K if h[0] is not None else p)

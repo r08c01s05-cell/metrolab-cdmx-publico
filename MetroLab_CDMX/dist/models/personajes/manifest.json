@@ -1,23 +1,65 @@
 [
-  {
-    "name": "oficinista_hombre296",
-    "url": "./models/personajes/oficinista_hombre296.glb.gz",
-    "kind137": "man",
-    "imported137": true,
-    "native296": true
-  },
-  {
-    "name": "oficinista_mujer296",
-    "url": "./models/personajes/oficinista_mujer296.glb.gz",
-    "kind137": "woman",
-    "imported137": true,
-    "native296": true
-  },
-  {
-    "name": "joven_hombre296",
-    "url": "./models/personajes/joven_hombre296.glb.gz",
-    "kind137": "man",
-    "imported137": true,
-    "native296": true
-  }
+ {
+  "name": "oficinista_hombre296",
+  "url": "./models/personajes/oficinista_hombre296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "oficinista_mujer296",
+  "url": "./models/personajes/oficinista_mujer296.glb.gz",
+  "kind137": "woman",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "joven_hombre296",
+  "url": "./models/personajes/joven_hombre296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "operario_hombre_a296",
+  "url": "./models/personajes/operario_hombre_a296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "operario_hombre_b296",
+  "url": "./models/personajes/operario_hombre_b296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "tecnico_hombre296",
+  "url": "./models/personajes/tecnico_hombre296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "usuario_hombre_a296",
+  "url": "./models/personajes/usuario_hombre_a296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "usuario_hombre_b296",
+  "url": "./models/personajes/usuario_hombre_b296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ },
+ {
+  "name": "adulto_mayor_hombre296",
+  "url": "./models/personajes/adulto_mayor_hombre296.glb.gz",
+  "kind137": "man",
+  "imported137": true,
+  "native296": true
+ }
 ]
