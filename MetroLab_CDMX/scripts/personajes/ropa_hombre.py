@@ -31,12 +31,10 @@ def esbrazo(p):
 _cache_img={}
 def tela(rgb,nombre):
     if nombre in _cache_img:return _cache_img[nombre]
-    n=128;yy,xx=np.mgrid[0:n,0:n].astype(np.float32)
-    trama=(np.sin(xx*2*math.pi/4)*.5+.5)*.07+(np.sin(yy*2*math.pi/4)*.5+.5)*.07
-    r=np.random.default_rng(5).normal(0,.025,(n,n)).astype(np.float32)
-    k=np.clip(.86+trama+r,0,1.3)
     from PIL import Image as PI
-    im=np.stack([np.clip(rgb[i]*k,0,255) for i in range(3)],-1).astype(np.uint8)
+    tipo='sarga' if 'pantalon' in nombre else ('popelina' if 'camisa' in nombre or 'cuello' in nombre else 'jersey')
+    g=np.asarray(PI.open('/home/claude/work/tools/telas/%s.png'%tipo).convert('L'),np.float32)/140.0
+    im=np.stack([np.clip(rgb[i]*g,0,255) for i in range(3)],-1).astype(np.uint8)
     p='/home/claude/work/n/%s.png'%nombre;PI.fromarray(im,'RGB').save(p)
     img=bpy.data.images.load(p);img.name=nombre;img.pack();_cache_img[nombre]=img;return img
 def mat_ropa(nombre,rgb,rug=.9):
@@ -45,7 +43,7 @@ def mat_ropa(nombre,rgb,rug=.9):
 def uvplano(me):
     uv=me.uv_layers.new(name='UVMap')
     for lp in me.loops:
-        c=me.vertices[lp.vertex_index].co;uv.data[lp.index].uv=(c.x/.02+c.y/.02,c.z/.02)
+        c=me.vertices[lp.vertex_index].co;uv.data[lp.index].uv=((c.x+c.y)/.028,c.z/.028)
 def prenda(nombre,rgb,coarse,keep,ease,th=.0035,sm=10,bw=lambda p,n:.012,cuts=2,pouch=None,rug=.9,fin=6,clr=.7):
     """ease(p,hueso)->holgura en metros; bw(p,hueso)->ancho del borde (dobladillo/puño/rib)."""
     bm=bmesh.new();bm.from_mesh(body.data);bmesh.ops.remove_doubles(bm,verts=bm.verts[:],dist=.0008);bm.faces.ensure_lookup_table()

@@ -155,3 +155,7 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - `scripts/personajes/ropa_hombre.py`: playera, camisa de manga larga (cuello, puños, botones) y pantalón, cortados de la superficie del cuerpo con holgura, alisados y con ribetes en bordes.
 - Oficinista: camisa + pantalón. Joven: playera + pantalón (`joven_hombre296`).
 - Verificado solo con renders de software (Cycles y SwiftShader), no en un equipo real.
+
+## 312b · Telas reales (Lupa)
+- Tres telas generadas con Lupa (ideogram-4-6, 1k): punto de algodón, popelina y sarga; se hicieron sin costura y sin variación de luz (`scripts/personajes/telas/*.png`) y se usan como mapa de detalle multiplicado por el color de cada prenda.
+- Reparto de hombres: oficinista, joven, operario A/B, técnico, usuario A/B y adulto mayor (piel de güero a moreno oscuro).
