@@ -233,11 +233,11 @@ def cordon(nombre,pts,r=.0016,cola=0.0):
     pesos(o)
 Y0=yc_en(.80*K)
 if SEX=='hombre':
-    zt=.945*K
-    def zb(ax,atras):return (.80*K-(.022*K if atras else 0))+(min(ax,.17*K)/(.15*K))**1.7*.15*K
+    zt=.925*K
+    def zb(ax,atras):return (.795*K-(.02*K if atras else 0))+(min(ax,.155*K)/(.155*K))**1.05*.13*K
     coarse=lambda c:.74*K<c.z<.99*K and abs(c.x)<.20*K
     def keep(c):
-        return c.z<zt and c.z>zb(abs(c.x),c.y>Y0) and abs(c.x)<.17*K
+        return c.z<zt and c.z>zb(abs(c.x),c.y>Y0) and abs(c.x)<.155*K
     def pouch(p):
         if p.y<Y0-.01*K and abs(p.x)<.06*K and .79*K<p.z<.90*K:
             g=math.exp(-(p.x/(.032*K))**2)*math.sin(math.pi*min(1,max(0,(p.z-.79*K)/(.11*K))))
@@ -246,13 +246,13 @@ if SEX=='hombre':
     pieza('slip',coarse,keep,ease=.0042,th=.0018,bw=lambda p:(.016*K if p.z>zt-.014*K else .0085*K),pouch=pouch)
 else:
     # Parte de abajo tipo bikini de triángulos con tiras: frente, tira central (entrepierna) y espalda angosta
-    zt=.915*K;za=.805*K
+    zt=.905*K;za=.795*K
     def tri(c,anch):return abs(c.x)<anch*(c.z-za)/(zt-za)
-    coarse=lambda c:.76*K<c.z<.94*K and abs(c.x)<.14*K
+    coarse=lambda c:.75*K<c.z<.93*K and abs(c.x)<.16*K
     def keep(c):
         if c.z>zt:return False
         if abs(c.x)<.012*K and c.z>.775*K:return True
-        if c.y<Y0:return tri(c,.092*K)
+        if c.y<Y0:return tri(c,.128*K)
         return tri(c,.058*K)
     pieza('bikini_abajo',coarse,keep,ease=.0036,th=.0014,bw=lambda p:(.009*K if p.z>zt-.008*K else .0065*K))
     ext_cad=[]
@@ -268,8 +268,8 @@ else:
     for lado in (1,-1):
         cs=[c for c in caras if c.x*lado>0];N=min(cs,key=lambda c:c.y);cx,cz=N.x*.68,N.z;centros.append((cx,cz))
         def dentro(c,lado=lado,cx=cx,cz=cz,N=N):
-            u=(c.x-cx)/(.122*K);v=(c.z-(cz+.002*K))/(.097*K)
-            return c.x*lado>0 and c.y<N.y+.065*K and -1.0<v<1.0 and abs(u)<(1.0-.78*(v+1)/2)
+            u=(c.x-cx)/(.11*K);v=(c.z-(cz+.002*K))/(.088*K)
+            return c.x*lado>0 and c.y<N.y+.065*K and -1.0<v<1.0 and abs(u)<(1.0-.92*(v+1)/2)
         pieza('copa_%d'%lado,lambda c,lado=lado:1.0*K<c.z<1.27*K and c.x*lado>0.01*K and abs(c.x)<.2*K,dentro,ease=.0042,th=.0015,bw=lambda p:.0075*K)
         A=Vector((cx*.82,N.y,cz+.062*K));B=Vector((0,yn+.04*K,zn))
         cordon('halter_%d'%lado,hug(A,B,14),.0016,.07)
