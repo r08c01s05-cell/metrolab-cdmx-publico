@@ -32,10 +32,10 @@ _cache_img={}
 def tela(rgb,nombre):
     if nombre in _cache_img:return _cache_img[nombre]
     from PIL import Image as PI
-    tipo='sarga' if 'pantalon' in nombre else ('popelina' if 'camisa' in nombre or 'cuello' in nombre else 'jersey')
+    tipo='sarga' if ('pantalon' in nombre or 'short' in nombre or 'capri' in nombre) else ('popelina' if any(k in nombre for k in ('camisa','cuello','tenis','falda','vestido','blusa')) else 'jersey')
     g=np.asarray(PI.open('/home/claude/work/tools/telas/%s.png'%tipo).convert('L'),np.float32)/140.0
     im=np.stack([np.clip(rgb[i]*g,0,255) for i in range(3)],-1).astype(np.uint8)
-    p='/home/claude/work/n/%s.png'%nombre;PI.fromarray(im,'RGB').save(p)
+    import os;os.makedirs('/tmp/tela_%d'%os.getpid(),exist_ok=True);p='/tmp/tela_%d/%s.png'%(os.getpid(),nombre);PI.fromarray(im,'RGB').save(p)
     img=bpy.data.images.load(p);img.name=nombre;img.pack();_cache_img[nombre]=img;return img
 def mat_ropa(nombre,rgb,rug=.9):
     m=bpy.data.materials.new(nombre);m.use_nodes=True;nt=m.node_tree;b_=nt.nodes['Principled BSDF'];b_.inputs['Roughness'].default_value=rug
@@ -118,7 +118,7 @@ def prenda(nombre,rgb,coarse,keep,ease,th=.0035,sm=10,bw=lambda p,n:.012,cuts=2,
     bpy.context.view_layer.objects.active=ob;ob.select_set(True);bpy.ops.object.shade_smooth()
     so=ob.modifiers.new('g','SOLIDIFY');so.thickness=th;so.offset=-1;bpy.ops.object.modifier_apply(modifier='g');pesos(ob);objs.append(ob);return objs
 TORSO=('spine_01','spine_02','spine_03','clavicle_l','clavicle_r','neck_01')
-def playera(rgb=(70,96,140),larga=False,nombre='playera'):
+def playera(rgb=(70,96,140),larga=False,nombre='playera',busto=0):
     zhem=.86*K;zcuello=1.43*K
     def coarse(c):return c.z>zhem-.03*K
     def keep(c):
@@ -137,7 +137,8 @@ def playera(rgb=(70,96,140),larga=False,nombre='playera'):
         return c.z<1.50*K
     def ease(p,hn,t):
         if hn.startswith('upperarm') or hn.startswith('lowerarm'):return (.012+.01*t)*K if not larga else (.0145+.004*t)*K
-        return .027*K+.012*K*max(0,min(1,(1.2*K-p.z)/(.35*K)))
+        b_=busto*K*max(0,min(1,(p.z/K-1.12)/.06))*max(0,min(1,(1.4-p.z/K)/.06)) if (busto and p.y<SEG['neck_01'][0].y and abs(p.x)<.17*K) else 0
+        return .027*K+.012*K*max(0,min(1,(1.2*K-p.z)/(.35*K)))+b_
     def bw(p,hn):
         if hn.startswith('upperarm') or hn.startswith('lowerarm'):return .016*K if not larga else .02*K
         if p.z>1.35*K:return .016*K
@@ -170,10 +171,10 @@ def camisa(rgb=(205,214,226),nombre='camisa'):
         me=bpy.data.meshes.new('boton%d'%i);bmb.to_mesh(me);bmb.free();me.materials.append(mat_ropa('ropa_boton',(235,235,230),.5))
         ob=bpy.data.objects.new('boton%d'%i,me);bpy.context.collection.objects.link(ob);bpy.context.view_layer.objects.active=ob;ob.select_set(True);pesos(ob);objs.append(ob)
     return objs
-def pantalon(rgb=(44,52,74),nombre='pantalon'):
-    zc=.955*K;zt=.08*K
+def pantalon(rgb=(44,52,74),nombre='pantalon',zt=.08*K,zc=.955*K,mujer=False):
     def coarse(c):return zt-.03*K<c.z<zc+.03*K
     def keep(c):
+        if mujer:return zt<c.z<zc and abs(c.x)<(.235*K if c.z>.78*K else .3*K)
         if not (zt<c.z<zc) or esbrazo(c):return False
         hn,t=hueso(c)
         return hn=='pelvis' or hn.startswith(('thigh','calf')) or (hn=='spine_01' and c.z<zc)
@@ -184,5 +185,5 @@ def pantalon(rgb=(44,52,74),nombre='pantalon'):
         if abs(p.x)<.006*K:return Vector((math.copysign(.006*K,p.x if p.x!=0 else 1),p.y,p.z))
         return p
     def bw(p,hn):
-        return .022*K if p.z<.2*K else (.04*K if p.z>zc-.02*K else .01*K)
+        return (.02*K if zt>.2*K else .022*K) if p.z<zt+.12*K else (.04*K if p.z>zc-.02*K else .01*K)
     return prenda(nombre,rgb,coarse,keep,ease,th=.006,sm=20,bw=bw,pouch=pouch,rug=.85,cuts=1,fin=24,clr=.5)

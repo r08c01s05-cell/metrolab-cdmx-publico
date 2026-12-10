@@ -163,3 +163,10 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 ## 312c · Accesorios
 - `scripts/personajes/ropa_acc.py`: tenis (suela de dos capas, capellada por cortes, agujetas y moño), botas de trabajo, casco con cresta y visera, chaleco reflectante con bandas.
 - Operarios llevan chaleco, casco y botas; el resto, tenis. Se evaluó el generador 3D de Lupa (100 créditos por objeto y descarga limitada por plan) y se descartó.
+
+## Nota 312d: ropa de mujer y elenco femenino
+
+- Prendas nuevas en `scripts/personajes/ropa_mujer.py`: top de tirantes, blusa, blusa larga, short, capri, pantalón, falda, falda larga, vestido y vestido largo. Falda, vestido, top y blusa se arman por anillos (cada anillo es el casco convexo de una rebanada del cuerpo más holgura); pantalón, short y capri usan un tubo por pierna que se une en la costura central.
+- Seis mujeres con tonos de piel distintos: oficinista, joven, estudiante, usuaria A, usuaria B y adulta mayor (con chongo). Se instalan como `*_mujer296.glb.gz` y se registran en `manifest.json` con `kind137:"woman"`; la oficinista sustituye a la versión anterior.
+- Corregido: las texturas de tela se escribían en una ruta compartida y al construir varios personajes en paralelo se mezclaban los colores.
+- Pendiente: el busto de blusas y tops queda liso (sin copas) pero algo tubular; falta botas, casco y chaleco para una operaria; los modelos solo se han revisado con renders de software (Blender Cycles y SwiftShader), no en hardware real ni con la animación de caminata.

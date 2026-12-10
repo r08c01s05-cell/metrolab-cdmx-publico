@@ -254,7 +254,7 @@ if SEX=='hombre' and not __import__('os').environ.get('ROPA'):
             return Vector((p.x,p.y-.016*K*g,p.z))
         return p
     pieza('slip',coarse,keep,ease=.0042,th=.0018,bw=lambda p:(.016*K if p.z>zt-.014*K else .0085*K),pouch=pouch)
-elif SEX=="mujer":
+elif SEX=="mujer" and not __import__("os").environ.get("ROPA"):
     # Parte de abajo tipo bikini de triángulos con tiras: frente, tira central (entrepierna) y espalda angosta
     zt=.92*K;za=.81*K
     def tri(c,anch):return abs(c.x)<anch*(c.z-za)/(zt-za)
@@ -300,12 +300,13 @@ import os as _os2
 if _os2.environ.get('ROPA'):
     exec(open('/home/claude/work/tools/ropa_hombre.py').read())
     exec(open('/home/claude/work/tools/ropa_acc.py').read())
+    exec(open('/home/claude/work/tools/ropa_mujer.py').read())
     for _it in _os2.environ['ROPA'].split(';'):
         _n,_,_c=_it.partition(':');_kw={'rgb':tuple(float(x) for x in _c.split(','))} if _c else {}
         if _n=='playera':playera(**_kw)
         elif _n=='pantalon':pantalon(**_kw)
         elif _n=='camisa':camisa(**_kw)
-        elif _n in ('tenis','botas','casco','chaleco'):globals()[_n](**_kw)
+        elif _n in ('tenis','botas','casco','chaleco','blusa','top','short','falda','vestido','pantalonm','capri','falda_larga','vestido_largo','blusa_larga'):globals()[_n](**_kw)
 # ---------------- tono de piel opcional (env PIEL='r,g,b' en sRGB 0-255)
 import os as _os
 if _os.environ.get('PIEL'):
