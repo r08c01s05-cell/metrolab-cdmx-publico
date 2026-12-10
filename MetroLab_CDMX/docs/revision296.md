@@ -178,3 +178,9 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - Nuevo en `ropa_mujer.py`: medias hasta el muslo, calcetas, mallas, zapatilla plana y sandalia con tiras.
 - Elenco: se suman `viajera_mujer296` (con maleta) y `estudiante_hombre296` (con mochila); las demás mujeres llevan bolsos, mochilas o bolsas, y los tonos de piel y telas son más saturados.
 - Pendiente: zapatos de tacón. Requieren girar el pie del esqueleto y subir el cuerpo; no se hizo para no romper la animación de caminata. La zapatilla plana queda algo abultada.
+
+## Nota 312f: correas apoyadas sobre la tela
+
+- Las correas de mochila y bolso se calculaban contra el cuerpo desnudo y se hundían en la ropa. Ahora se proyectan sobre la superficie ya vestida (BVH de cuerpo más prendas) y se barren como un solo tubo suave en lugar de tramos sueltos.
+- Falda, pantalón y blusa se separaron en la cintura (holgura distinta y solape de unos centímetros) para evitar que parpadeen o se asomen entre sí. Las faldas ya no llevan escote.
+- Limitación: las correas siguen la pose de reposo; durante la animación las prendas no se simulan, así que pueden separarse un poco de la tela al caminar.

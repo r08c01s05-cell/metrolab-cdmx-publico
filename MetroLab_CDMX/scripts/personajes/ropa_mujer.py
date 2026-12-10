@@ -15,7 +15,7 @@ def _tubo_por_anillos(nombre,rgb,zs,expf,M=72,solid=.0045,filtro=_sin_brazo,anch
     ancho=.011
     rings=[]
     for z in zs:
-        P=[(v.co.x,v.co.y) for v in body.data.vertices if abs(v.co.z-z)<ancho and filtro(v)]
+        P=[(v.co.x,v.co.y) for v in body.data.vertices if abs(v.co.z-z)<ancho and filtro(v) and (z>1.0*K or abs(v.co.x)<.235*K)]
         if len(P)<6:rings.append(None);continue
         r_,c=_anillo(P,M,expf(z))
         rings.append((c,[math.hypot(x-c[0],y-c[1]) for (x,y) in r_]))
@@ -91,7 +91,7 @@ def _pierna_tubos(nombre,rgb,zt,zc,expf,M=56):
         objs.append(_objeto(nombre+'_'+n,V,F,[mat],cerrado=False,uv=True,solid=.006))
     return objs
 def pantalonm(rgb=(60,70,100),nombre='pantalon'):
-    return _pierna_tubos(nombre,rgb,.14*K,.93*K,lambda z:.011*K+.012*K*max(0,min(1,(.5*K-z)/(.4*K))))
+    return _pierna_tubos(nombre,rgb,.14*K,.93*K,lambda z:.008*K+.015*K*max(0,min(1,(.5*K-z)/(.4*K))))
 def short(rgb=(60,90,150),nombre='short'):
     return _pierna_tubos(nombre,rgb,.60*K,.965*K,lambda z:.011*K+.016*K*max(0,min(1,(.9*K-z)/(.3*K))))
 def capri(rgb=(60,70,100),nombre='capri'):
@@ -115,24 +115,24 @@ def _sobre_busto(fn):
             h=real.find_nearest(v.co)
             if h[0] is not None and (v.co-h[0]).dot(h[1])<.0085:v.co=h[0]+h[1]*.0085
     return objs
-def blusa(rgb=(240,200,210),nombre='blusa'):return top(rgb,nombre,zt_=1.33,zh_=.86,ease=.008)
-def blusa_larga(rgb=(240,200,210),nombre='blusa'):return top(rgb,nombre,zt_=1.33,zh_=.80,ease=.008)
+def blusa(rgb=(240,200,210),nombre='blusa'):return top(rgb,nombre,zt_=1.33,zh_=.85,ease=.017)
+def blusa_larga(rgb=(240,200,210),nombre='blusa'):return top(rgb,nombre,zt_=1.33,zh_=.80,ease=.017)
 def top(rgb=(230,90,120),nombre='top',zt_=1.285,zh_=.905,ease=.006):
     """Top de tirantes: tubo por anillos (mismo método que el vestido), ajustado y con el busto suavizado."""
     zt=zt_*K;zh=zh_*K
     zs=[zt-i*.02*K for i in range(int((zt-zh)/(.02*K))+1)]
     def expf(z):
-        return ease*K+.004*K*max(0,min(1,(1.25*K-z)/(.1*K)))+.048*K*max(0,min(1,(1.06*K-z)/(.22*K)))**1.5
+        return ease*K+.004*K*max(0,min(1,(1.25*K-z)/(.1*K)))+.028*K*max(0,min(1,(1.0*K-z)/(.16*K)))**1.5
     ob,V,f=_tubo_por_anillos(nombre,rgb,zs,expf)
     objs=[ob]
     for sg,n in ((1,'a'),(-1,'b')):
         objs.append(_tirante(nombre+'_tirante_'+n,rgb,V,f[0],72,sg,zt))
     return objs
 def falda(rgb=(70,70,110),nombre='falda',largo=.62,flare=.09):
-    zw=.915*K;zh=largo*K
+    zw=.895*K;zh=largo*K
     zs=[zw-i*.02*K for i in range(int((zw-zh)/(.02*K))+1)]
-    def expf(z):return .012*K+max(0,(.90*K-z))*flare
-    ob,V,f=_tubo_por_anillos(nombre,rgb,zs,expf)
+    def expf(z):return .006*K+max(0,(.90*K-z))*flare
+    ob,V,f=_tubo_por_anillos(nombre,rgb,zs,expf,escote=None)
     return [ob]
 def falda_larga(rgb=(70,70,110),nombre='falda'):return falda(rgb,nombre,largo=.36,flare=.10)
 def vestido(rgb=(190,40,70),nombre='vestido',largo=.58,flare=.09):
