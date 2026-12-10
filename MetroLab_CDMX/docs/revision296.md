@@ -159,3 +159,7 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 ## 312b · Telas reales (Lupa)
 - Tres telas generadas con Lupa (ideogram-4-6, 1k): punto de algodón, popelina y sarga; se hicieron sin costura y sin variación de luz (`scripts/personajes/telas/*.png`) y se usan como mapa de detalle multiplicado por el color de cada prenda.
 - Reparto de hombres: oficinista, joven, operario A/B, técnico, usuario A/B y adulto mayor (piel de güero a moreno oscuro).
+
+## 312c · Accesorios
+- `scripts/personajes/ropa_acc.py`: tenis (suela de dos capas, capellada por cortes, agujetas y moño), botas de trabajo, casco con cresta y visera, chaleco reflectante con bandas.
+- Operarios llevan chaleco, casco y botas; el resto, tenis. Se evaluó el generador 3D de Lupa (100 créditos por objeto y descarga limitada por plan) y se descartó.
