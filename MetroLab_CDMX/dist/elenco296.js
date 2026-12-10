@@ -199,8 +199,7 @@ export function poseNative296(item,actor,time){
  // Manos y cara (312g): los dedos siempre sueltos y curvados; con el tubo, el puño cerrado en el lado que agarra.
  // El peso es alto a propósito: Idle y Walk también mueven los dedos y el mezclador promedia por pesos.
  {const side=t.gripSide296||'r',other=side==='r'?'l':'r',hold=grip>.02;
-  use('dedos_relajados',hold?0:10,0);
-  if(hold){use('dedos_poste_'+side,10*grip,0);if(actions.dedos_relajados){const a=actions.dedos_relajados;a.reset().setEffectiveWeight(10).play();a.time=0;}}
+  if(!hold)use('dedos_relajados',10,0);
   // Una expresión por turno de ~11 s para cada persona, con entrada y salida suaves; no se repite la misma seguida.
   const EXP=['cara_serio','cara_cansado','cara_feliz','cara_sorpresa','cara_triste','cara_hablar'],T=11,slot=Math.floor((time+offset*3)/T),ph=((time+offset*3)/T)%1;
   const hs=hashOf(actor.id+':'+slot);

@@ -198,3 +198,9 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - Los 8 hombres anteriores también recibieron los clips de dedos, cara y cuello (21 animaciones cada uno). `prep.py` conserva `Walk` e `Idle` de modelos ya empaquetados.
 - Versión de los módulos subida a 312 para que el navegador no use copias viejas.
 - Revisado con el simulador completo: los 16 cargan sin fallos y sin errores de JavaScript (software, no hardware real).
+
+## 312i · Agarre del tubo
+
+- Se probó cerrar el puño con los clips nuevos y girar la mano hacia el tubo. La muñeca se torcía y la malla de la mano se rompía, así que se descartó. Con el tubo queda el puño del movimiento capturado, como antes; los dedos sueltos de la mano libre siguen con `dedos_relajados`.
+- Pendiente: un agarre propio (palma al tubo, dedos rodeándolo) necesita huesos de torsión en el antebrazo y probarlo con los tubos reales del coche.
+- Pendiente: el pelo largo de las mujeres sale con alas hacia los lados y bordes ásperos (`peinados.py`, rama `largo`); hay que rehacerlo y reconstruir a las seis mujeres.
