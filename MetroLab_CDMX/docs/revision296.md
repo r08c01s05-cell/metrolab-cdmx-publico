@@ -184,3 +184,10 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - Las correas de mochila y bolso se calculaban contra el cuerpo desnudo y se hundían en la ropa. Ahora se proyectan sobre la superficie ya vestida (BVH de cuerpo más prendas) y se barren como un solo tubo suave en lugar de tramos sueltos.
 - Falda, pantalón y blusa se separaron en la cintura (holgura distinta y solape de unos centímetros) para evitar que parpadeen o se asomen entre sí. Las faldas ya no llevan escote.
 - Limitación: las correas siguen la pose de reposo; durante la animación las prendas no se simulan, así que pueden separarse un poco de la tela al caminar.
+
+## 312g · Dedos, cara y cuello
+
+- Los 8 modelos nuevos traen 14 clips extra: `dedos_relajados`, `dedos_poste_r/l`, `dedos_maleta_r/l`, `cara_serio/cansado/feliz/sorpresa/triste/hablar` y `cuello_izq/der/arriba/abajo/inclina`. Se generan con `scripts/personajes/rigclips.py` y se empaquetan con `prep.py`.
+- En el simulador (`elenco296.js`) los dedos siempre van curvados y, con el tubo, el puño se cierra del lado que agarra. Cada persona cambia de expresión cada ~11 s, con entrada y salida suaves.
+- El hombre no traía parpadeo en su Idle: el cierre de párpados usa un eje y ángulo por defecto (antes salía NaN).
+- Límites: no hay huesos en la comisura, así que `cara_feliz` es una aproximación y no una sonrisa real (eso pide morph targets). Los dedos son poses fijas. Verificado solo con render por software.

@@ -196,6 +196,16 @@ export function poseNative296(item,actor,time){
  use(phone?'celular':'Idle',stand*(1-grip),time+offset);
  use('tubo',stand*grip,time+offset);
  use(seatClip,seatW,time+offset);
+ // Manos y cara (312g): los dedos siempre sueltos y curvados; con el tubo, el puño cerrado en el lado que agarra.
+ // El peso es alto a propósito: Idle y Walk también mueven los dedos y el mezclador promedia por pesos.
+ {const side=t.gripSide296||'r',other=side==='r'?'l':'r',hold=grip>.02;
+  use('dedos_relajados',hold?0:10,0);
+  if(hold){use('dedos_poste_'+side,10*grip,0);if(actions.dedos_relajados){const a=actions.dedos_relajados;a.reset().setEffectiveWeight(10).play();a.time=0;}}
+  // Una expresión por turno de ~11 s para cada persona, con entrada y salida suaves; no se repite la misma seguida.
+  const EXP=['cara_serio','cara_cansado','cara_feliz','cara_sorpresa','cara_triste','cara_hablar'],T=11,slot=Math.floor((time+offset*3)/T),ph=((time+offset*3)/T)%1;
+  const hs=hashOf(actor.id+':'+slot);
+  if(hs%3===0&&walk<.5){const name=EXP[(hs>>>4)%EXP.length],env=Math.sin(Math.PI*Math.min(1,ph*1.15));use(name,6*env*env,name==='cara_hablar'?time:0);}
+ }
  mixer.update(0);mixer.time=time; // el reloj del mezclador avanza aunque cada movimiento lleve su propio tiempo
  life297(item,h,time,stand*(1-grip),seatW,walk);
  body.position.set(0,0,0);
