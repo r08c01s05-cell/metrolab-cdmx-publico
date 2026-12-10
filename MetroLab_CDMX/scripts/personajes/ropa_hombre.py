@@ -32,7 +32,7 @@ _cache_img={}
 def tela(rgb,nombre):
     if nombre in _cache_img:return _cache_img[nombre]
     from PIL import Image as PI
-    tipo='sarga' if ('pantalon' in nombre or 'short' in nombre or 'capri' in nombre) else ('popelina' if any(k in nombre for k in ('camisa','cuello','tenis','falda','vestido','blusa')) else 'jersey')
+    tipo='sarga' if ('pantalon' in nombre or 'short' in nombre or 'capri' in nombre or 'mochila' in nombre or 'bolsa' in nombre) else ('popelina' if any(k in nombre for k in ('camisa','cuello','tenis','falda','vestido','blusa')) else 'jersey')
     g=np.asarray(PI.open('/home/claude/work/tools/telas/%s.png'%tipo).convert('L'),np.float32)/140.0
     im=np.stack([np.clip(rgb[i]*g,0,255) for i in range(3)],-1).astype(np.uint8)
     import os;os.makedirs('/tmp/tela_%d'%os.getpid(),exist_ok=True);p='/tmp/tela_%d/%s.png'%(os.getpid(),nombre);PI.fromarray(im,'RGB').save(p)

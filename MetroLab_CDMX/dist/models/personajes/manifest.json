@@ -96,5 +96,19 @@
     "kind137": "woman",
     "imported137": true,
     "native296": true
+  },
+  {
+    "name": "viajera_mujer296",
+    "url": "./models/personajes/viajera_mujer296.glb.gz",
+    "kind137": "woman",
+    "imported137": true,
+    "native296": true
+  },
+  {
+    "name": "estudiante_hombre296",
+    "url": "./models/personajes/estudiante_hombre296.glb.gz",
+    "kind137": "man",
+    "imported137": true,
+    "native296": true
   }
 ]

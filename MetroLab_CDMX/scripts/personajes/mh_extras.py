@@ -301,12 +301,13 @@ if _os2.environ.get('ROPA'):
     exec(open('/home/claude/work/tools/ropa_hombre.py').read())
     exec(open('/home/claude/work/tools/ropa_acc.py').read())
     exec(open('/home/claude/work/tools/ropa_mujer.py').read())
+    exec(open('/home/claude/work/tools/ropa_bolsas.py').read())
     for _it in _os2.environ['ROPA'].split(';'):
         _n,_,_c=_it.partition(':');_kw={'rgb':tuple(float(x) for x in _c.split(','))} if _c else {}
         if _n=='playera':playera(**_kw)
         elif _n=='pantalon':pantalon(**_kw)
         elif _n=='camisa':camisa(**_kw)
-        elif _n in ('tenis','botas','casco','chaleco','blusa','top','short','falda','vestido','pantalonm','capri','falda_larga','vestido_largo','blusa_larga'):globals()[_n](**_kw)
+        elif _n in ('tenis','botas','casco','chaleco','blusa','top','short','falda','vestido','pantalonm','capri','falda_larga','vestido_largo','blusa_larga','mochila','bolso','bolsa','maleta','medias','calcetas','mallas','zapatilla','sandalia'):globals()[_n](**_kw)
 # ---------------- tono de piel opcional (env PIEL='r,g,b' en sRGB 0-255)
 import os as _os
 if _os.environ.get('PIEL'):

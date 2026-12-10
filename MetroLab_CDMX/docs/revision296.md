@@ -170,3 +170,11 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - Seis mujeres con tonos de piel distintos: oficinista, joven, estudiante, usuaria A, usuaria B y adulta mayor (con chongo). Se instalan como `*_mujer296.glb.gz` y se registran en `manifest.json` con `kind137:"woman"`; la oficinista sustituye a la versión anterior.
 - Corregido: las texturas de tela se escribían en una ruta compartida y al construir varios personajes en paralelo se mezclaban los colores.
 - Pendiente: el busto de blusas y tops queda liso (sin copas) pero algo tubular; falta botas, casco y chaleco para una operaria; los modelos solo se han revisado con renders de software (Blender Cycles y SwiftShader), no en hardware real ni con la animación de caminata.
+
+## Nota 312e: busto, bolsas y accesorios femeninos
+
+- Top, blusa y vestido llevan escote en V que baja al frente y se ajusta al busto (antes el borde recto cortaba el busto como un tubo). Los anillos se suavizan en vertical rellenando solo los valles, para que la tela nunca entre al cuerpo.
+- Nuevo `ropa_bolsas.py`: mochila (con correas sobre el hombro), bolso cruzado, bolsa de mano con asas y maleta de cabina con ruedas y asa telescópica sujeta de la mano.
+- Nuevo en `ropa_mujer.py`: medias hasta el muslo, calcetas, mallas, zapatilla plana y sandalia con tiras.
+- Elenco: se suman `viajera_mujer296` (con maleta) y `estudiante_hombre296` (con mochila); las demás mujeres llevan bolsos, mochilas o bolsas, y los tonos de piel y telas son más saturados.
+- Pendiente: zapatos de tacón. Requieren girar el pie del esqueleto y subir el cuerpo; no se hizo para no romper la animación de caminata. La zapatilla plana queda algo abultada.
