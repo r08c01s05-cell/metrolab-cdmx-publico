@@ -12,5 +12,12 @@
     "kind137": "woman",
     "imported137": true,
     "native296": true
+  },
+  {
+    "name": "joven_hombre296",
+    "url": "./models/personajes/joven_hombre296.glb.gz",
+    "kind137": "man",
+    "imported137": true,
+    "native296": true
   }
 ]

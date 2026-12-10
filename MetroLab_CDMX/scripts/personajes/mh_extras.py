@@ -242,7 +242,7 @@ def cordon(nombre,pts,r=.0016,cola=0.0):
     for lp in o.data.loops:uv.data[lp.index].uv=(0.1,0.1)
     pesos(o)
 Y0=yc_en(.80*K)
-if SEX=='hombre':
+if SEX=='hombre' and not __import__('os').environ.get('ROPA'):
     zt=.945*K
     def zb(ax,atras):return (.815*K-(.02*K if atras else 0))+(min(ax,.155*K)/(.155*K))**1.05*.13*K
     coarse=lambda c:.74*K<c.z<.99*K and abs(c.x)<.20*K
@@ -254,7 +254,7 @@ if SEX=='hombre':
             return Vector((p.x,p.y-.016*K*g,p.z))
         return p
     pieza('slip',coarse,keep,ease=.0042,th=.0018,bw=lambda p:(.016*K if p.z>zt-.014*K else .0085*K),pouch=pouch)
-else:
+elif SEX=="mujer":
     # Parte de abajo tipo bikini de triángulos con tiras: frente, tira central (entrepierna) y espalda angosta
     zt=.92*K;za=.81*K
     def tri(c,anch):return abs(c.x)<anch*(c.z-za)/(zt-za)
@@ -295,6 +295,15 @@ else:
     # cordón corto que une las dos copas al centro
     (c1,z1),(c2,z2)=centros
     cordon('union_copas',hug(Vector((c1*.6,-.19*K,z1-.04*K)),Vector((c2*.6,-.19*K,z2-.04*K)),6),.0024)
+# ---------------- ropa del hombre (env ROPA='playera,pantalon' | 'camisa,pantalon')
+import os as _os2
+if _os2.environ.get('ROPA'):
+    exec(open('/home/claude/work/tools/ropa_hombre.py').read())
+    for _it in _os2.environ['ROPA'].split(';'):
+        _n,_,_c=_it.partition(':');_kw={'rgb':tuple(float(x) for x in _c.split(','))} if _c else {}
+        if _n=='playera':playera(**_kw)
+        elif _n=='pantalon':pantalon(**_kw)
+        elif _n=='camisa':camisa(**_kw)
 # ---------------- tono de piel opcional (env PIEL='r,g,b' en sRGB 0-255)
 import os as _os
 if _os.environ.get('PIEL'):

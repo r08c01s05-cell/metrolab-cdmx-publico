@@ -150,3 +150,8 @@ El catálogo `manifest.json` lista solo este personaje. Comprobado con render po
 - Ropa interior negra armada con piezas de patrón (paneles con grosor, cenefa elástica y cordones): slip para él; top de triángulos con tiras al cuello y a la espalda, y bikini de tiras para ella.
 - Pelo con tarjetas alfa. Generadores en `scripts/personajes/`.
 - Verificado solo con renders por software (Blender y SwiftShader), no en un GPU real.
+
+## 312 · Ropa del hombre por piezas
+- `scripts/personajes/ropa_hombre.py`: playera, camisa de manga larga (cuello, puños, botones) y pantalón, cortados de la superficie del cuerpo con holgura, alisados y con ribetes en bordes.
+- Oficinista: camisa + pantalón. Joven: playera + pantalón (`joven_hombre296`).
+- Verificado solo con renders de software (Cycles y SwiftShader), no en un equipo real.
