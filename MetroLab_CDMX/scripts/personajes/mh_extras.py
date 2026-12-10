@@ -148,7 +148,7 @@ def lazos(bm):
             cur=nx[0];vis.add(cur);lo.append(cur)
         if len(lo)>6:res.append(lo)
     return res
-def pieza(nombre,coarse,keep,ease=.0035,th=.0016,cuts=3,bw=lambda p:.006,pouch=None):
+def pieza(nombre,coarse,keep,ease=.0035,th=.0016,cuts=3,bw=lambda p:.006,pouch=None,sm=6):
     bm=bmesh.new();bm.from_mesh(body.data);bm.faces.ensure_lookup_table()
     bmesh.ops.delete(bm,geom=[f for f in bm.faces if not coarse(f.calc_center_median())],context='FACES')
     bmesh.ops.delete(bm,geom=[v for v in bm.verts if not v.link_faces],context='VERTS')
@@ -161,18 +161,28 @@ def pieza(nombre,coarse,keep,ease=.0035,th=.0016,cuts=3,bw=lambda p:.006,pouch=N
     bm.verts.ensure_lookup_table();bm.faces.ensure_lookup_table()
     # fieltro de la tela: sobre la piel con holgura; posición y normal suaves
     ease=max(ease,.0065);th=max(th,.0036)
+    if sm>6:ease=max(ease,.0115);th=max(th,.0026)
     for v in bm.verts:
         h=bvh.find_nearest(v.co)
         if h[0] is not None:v.co=h[0]+h[1]*ease
     # la tela se tensa entre puntos de apoyo: se suaviza la capa y luego se garantiza la holgura
     inter=[v for v in bm.verts if not v.is_boundary]
-    for _ in range(6):
+    for _ in range(sm):
         nuevo={v:(sum((w.co for w in [e.other_vert(v) for e in v.link_edges]),Vector((0,0,0)))/len(v.link_edges))*.6+v.co*.4 for v in inter if v.link_edges}
         for v,p in nuevo.items():v.co=p
     for v in bm.verts:
         h=bvh.find_nearest(v.co)
-        if h[0] is not None and (v.co-h[0]).dot(h[1])<ease*.85:v.co=h[0]+h[1]*ease*.85
+        if h[0] is not None and (v.co-h[0]).dot(h[1])<ease*(1.2 if sm>6 else .85):v.co=h[0]+h[1]*ease*(1.2 if sm>6 else .85)
+    if sm>6:
+        for _ in range(8):
+            nuevo={v:(sum((w.co for w in [e.other_vert(v) for e in v.link_edges]),Vector((0,0,0)))/len(v.link_edges))*.5+v.co*.5 for v in inter if v.link_edges}
+            for v,p in nuevo.items():v.co=p
     ls=lazos(bm);bandas=[]
+    chicos=[l for l in ls if len(l)<30];ls=[l for l in ls if len(l)>=30] or ls
+    if chicos:
+        ev=set(v for l in chicos for v in l);resto=[e for e in bm.edges if len(e.link_faces)==1 and e.verts[0] in ev and e.verts[1] in ev]
+        try:bmesh.ops.holes_fill(bm,edges=resto,sides=30)
+        except Exception:pass
     for lo in ls:
         n_=len(lo);P=[v.co.copy() for v in lo];OUT=[]
         for v in lo:
@@ -233,8 +243,8 @@ def cordon(nombre,pts,r=.0016,cola=0.0):
     pesos(o)
 Y0=yc_en(.80*K)
 if SEX=='hombre':
-    zt=.925*K
-    def zb(ax,atras):return (.795*K-(.02*K if atras else 0))+(min(ax,.155*K)/(.155*K))**1.05*.13*K
+    zt=.945*K
+    def zb(ax,atras):return (.815*K-(.02*K if atras else 0))+(min(ax,.155*K)/(.155*K))**1.05*.13*K
     coarse=lambda c:.74*K<c.z<.99*K and abs(c.x)<.20*K
     def keep(c):
         return c.z<zt and c.z>zb(abs(c.x),c.y>Y0) and abs(c.x)<.155*K
@@ -246,9 +256,9 @@ if SEX=='hombre':
     pieza('slip',coarse,keep,ease=.0042,th=.0018,bw=lambda p:(.016*K if p.z>zt-.014*K else .0085*K),pouch=pouch)
 else:
     # Parte de abajo tipo bikini de triángulos con tiras: frente, tira central (entrepierna) y espalda angosta
-    zt=.905*K;za=.795*K
+    zt=.92*K;za=.81*K
     def tri(c,anch):return abs(c.x)<anch*(c.z-za)/(zt-za)
-    coarse=lambda c:.75*K<c.z<.93*K and abs(c.x)<.16*K
+    coarse=lambda c:.76*K<c.z<.96*K and abs(c.x)<.16*K
     def keep(c):
         if c.z>zt:return False
         if abs(c.x)<.012*K and c.z>.775*K:return True
@@ -257,29 +267,34 @@ else:
     pieza('bikini_abajo',coarse,keep,ease=.0036,th=.0014,bw=lambda p:(.009*K if p.z>zt-.008*K else .0065*K))
     ext_cad=[]
     for lado in (1,-1):
-        pts=anillo(zt-.004*K,lado*60,lado*158,18,1)
+        pts=anillo(zt-.004*K,lado*52,lado*158,22,1)
         if pts:
-            cordon('tira_cadera_%d'%lado,pts,.0016,.0)
+            esq=Vector((lado*.126*K,Y0-.14*K,zt-.003*K));pts=hug(esq,pts[0],5)+pts
+            cordon('tira_cadera_%d'%lado,pts,.0026,.0)
             ext_cad.append(pts[-1])
-    if len(ext_cad)==2:cordon('tira_espalda',hug(ext_cad[0],ext_cad[1],10),.0016,.0)
+    if len(ext_cad)==2:cordon('tira_espalda',hug(ext_cad[0],ext_cad[1],10),.0026,.0)
     caras=[v.co.copy() for v in body.data.vertices if 1.0*K<v.co.z<1.26*K and .03*K<abs(v.co.x)<.16*K]
     zn=1.40*K;sel=[v.co.y for v in body.data.vertices if abs(v.co.z-zn)<.012*K and abs(v.co.x)<.05*K];yn=sum(sel)/max(1,len(sel))
-    centros=[];ext_ban=[]
+    centros=[];ext_ban=[];ext_nuca=[]
     for lado in (1,-1):
         cs=[c for c in caras if c.x*lado>0];N=min(cs,key=lambda c:c.y);cx,cz=N.x*.68,N.z;centros.append((cx,cz))
         def dentro(c,lado=lado,cx=cx,cz=cz,N=N):
             u=(c.x-cx)/(.11*K);v=(c.z-(cz+.002*K))/(.088*K)
             return c.x*lado>0 and c.y<N.y+.065*K and -1.0<v<1.0 and abs(u)<(1.0-.92*(v+1)/2)
-        pieza('copa_%d'%lado,lambda c,lado=lado:1.0*K<c.z<1.27*K and c.x*lado>0.01*K and abs(c.x)<.2*K,dentro,ease=.0042,th=.0015,bw=lambda p:.0075*K)
-        A=Vector((cx*.82,N.y,cz+.062*K));B=Vector((0,yn+.04*K,zn))
-        cordon('halter_%d'%lado,hug(A,B,14),.0016,.07)
-        pts=anillo(cz-.052*K,lado*55,lado*170,18,1)
+        pieza('copa_%d'%lado,lambda c,lado=lado:1.0*K<c.z<1.27*K and c.x*lado>0.01*K and abs(c.x)<.2*K,dentro,ease=.0042,th=.0015,bw=lambda p:.0075*K,sm=45)
+        A=Vector((cx*.82,N.y,cz+.062*K));B=Vector((lado*.04*K,yn+.03*K,zn+.05*K))
+        nuca=anillo(zn+.05*K,lado*70,lado*175,12,1)
+        cordon('halter_%d'%lado,hug(A,B,14)+nuca,.0026,.0)
+        if nuca:ext_nuca.append(nuca[-1])
+        pts=anillo(cz-.052*K,lado*48,lado*170,22,1)
         if pts:
-            cordon('banda_%d'%lado,pts,.0016,.0);ext_ban.append(pts[-1])
-    if len(ext_ban)==2:cordon('banda_espalda',hug(ext_ban[0],ext_ban[1],10),.0016,.0)
+            esq=Vector((cx+lado*.10*K,N.y,cz-.086*K));pts=hug(esq,pts[0],5)+pts
+            cordon('banda_%d'%lado,pts,.0026,.0);ext_ban.append(pts[-1])
+    if len(ext_nuca)==2:cordon('nudo_nuca',hug(ext_nuca[0],ext_nuca[1],6),.0026,.0)
+    if len(ext_ban)==2:cordon('banda_espalda',hug(ext_ban[0],ext_ban[1],10),.0026,.0)
     # cordón corto que une las dos copas al centro
     (c1,z1),(c2,z2)=centros
-    cordon('union_copas',hug(Vector((c1*.6,-.19*K,z1-.04*K)),Vector((c2*.6,-.19*K,z2-.04*K)),6),.0014)
+    cordon('union_copas',hug(Vector((c1*.6,-.19*K,z1-.04*K)),Vector((c2*.6,-.19*K,z2-.04*K)),6),.0024)
 # ---------------- tono de piel opcional (env PIEL='r,g,b' en sRGB 0-255)
 import os as _os
 if _os.environ.get('PIEL'):
