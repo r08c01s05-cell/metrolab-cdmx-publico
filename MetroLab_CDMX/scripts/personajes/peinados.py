@@ -34,7 +34,7 @@ def hair(estilo):
     def fuera(p):
         h=bvh.find_nearest(p)
         if h[0] is None:return p
-        d=(p-h[0]); 
+        d=(p-h[0]);
         if d.dot(h[1])<.0035*K:return h[0]+h[1]*.0035*K
         return p
     for f in bm0.faces:
