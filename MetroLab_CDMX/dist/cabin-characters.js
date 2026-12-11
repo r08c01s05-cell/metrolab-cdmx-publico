@@ -1,5 +1,5 @@
 import {refinePassengers180} from './passenger-realism180.js?v=226';
-import {PASSENGERS145,passengerManifest145} from './passenger-assets145.js?v=301';
+import {PASSENGERS145,passengerManifest145} from './passenger-assets145.js?v=312';
 import {PassengerContacts122} from './world-contact122.js?v=222';
 import {prepareImported137,selectPassenger137,attachInfant138} from './passenger-cast137.js?v=301';
 import {detailedBudget259} from './passenger-budget259.js?v=259';
@@ -9,7 +9,7 @@ import {refineSurfaceMaterials100} from './visual-quality100.js?v=264';
 import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {prepareWardrobe,applyWardrobe} from './passenger-wardrobe.js?v=225';
-import {prepareNative296,createNative296,poseNative296,PersonalSpace296} from './elenco296.js?v=301';
+import {prepareNative296,createNative296,poseNative296,PersonalSpace296} from './elenco296.js?v=313';
 
 // Clone the hierarchy and rebind every skin to its own bones. Geometry and
 // materials stay shared; skeletons and animation state must never be shared
@@ -171,7 +171,7 @@ export class CabinCharacters{
   this.assetLoads137??=new Map();
   await Promise.allSettled(pending.map(async record=>{try{
    if(!this.assetLoads137.has(record.url))this.assetLoads137.set(record.url,(async()=>{
-   const response=await fetch(record.url+(record.native296?'?v=310':'?v=145'),{signal:AbortSignal.timeout(45000)});if(!response.ok)throw new Error(record.name+': HTTP '+response.status);
+   const response=await fetch(record.url+(record.native296?'?v=312':'?v=145'),{signal:AbortSignal.timeout(45000)});if(!response.ok)throw new Error(record.name+': HTTP '+response.status);
    const bytes=new Uint8Array(await response.arrayBuffer());
    const buffer=bytes[0]===0x1f&&bytes[1]===0x8b?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength);
    if(new DataView(buffer).getUint32(0,true)!==0x46546c67)throw new Error(record.name+': respuesta no es GLB');

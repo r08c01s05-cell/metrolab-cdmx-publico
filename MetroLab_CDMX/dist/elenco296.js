@@ -185,7 +185,9 @@ export function poseNative296(item,actor,time){
  const h=hashOf(actor.id);
  // Variedad estable por persona: parte de quienes esperan miran el celular, cada quien a su ritmo.
  const phone=actions.celular&&(h%5)<2,seatClip=actions.sentado_celular&&(h>>>3)%2===0?'sentado_celular':actions.sentado?'sentado':'sentado_celular';
- const gripping=!seated&&!moving&&actor.pose==='standing'&&actor.grip&&actor.modelType!=='child'&&actions.tubo;
+ // Agarre del tubo desactivado (312l): las manos quedan sueltas hasta rehacer la piel de la mano.
+ const GRIP_ON296=false;
+ const gripping=GRIP_ON296&&!seated&&!moving&&actor.pose==='standing'&&actor.grip&&actor.modelType!=='child'&&actions.tubo;
  const grip=gripping?(actor.gripBlend??1):0,seatW=seated?(actor.seatBlend??1):0,walk=seated?0:item.walkBlend116;
  const stand=Math.max(0,1-walk)*(1-seatW);
  const speed=Number(actor.speed),rate=Number.isFinite(speed)&&speed>0?THREE.MathUtils.clamp(speed/((t.walkSpeed296||1.2)*(actor.modelType==='child'?CHILD_SCALE296:1)),.55,1.6):1;
@@ -196,6 +198,15 @@ export function poseNative296(item,actor,time){
  use(phone?'celular':'Idle',stand*(1-grip),time+offset);
  use('tubo',stand*grip,time+offset);
  use(seatClip,seatW,time+offset);
+ // Manos y cara (312g): los dedos siempre sueltos y curvados; con el tubo, el puño cerrado en el lado que agarra.
+ // El peso es alto a propósito: Idle y Walk también mueven los dedos y el mezclador promedia por pesos.
+ {const side=t.gripSide296||'r',other=side==='r'?'l':'r',hold=grip>.02;
+  if(!hold)use('dedos_relajados',10,0);
+  // Una expresión por turno de ~11 s para cada persona, con entrada y salida suaves; no se repite la misma seguida.
+  const EXP=['cara_serio','cara_cansado','cara_feliz','cara_sorpresa','cara_triste','cara_hablar'],T=11,slot=Math.floor((time+offset*3)/T),ph=((time+offset*3)/T)%1;
+  const hs=hashOf(actor.id+':'+slot);
+  if(hs%3===0&&walk<.5){const name=EXP[(hs>>>4)%EXP.length],env=Math.sin(Math.PI*Math.min(1,ph*1.15));use(name,6*env*env,name==='cara_hablar'?time:0);}
+ }
  mixer.update(0);mixer.time=time; // el reloj del mezclador avanza aunque cada movimiento lleve su propio tiempo
  life297(item,h,time,stand*(1-grip),seatW,walk);
  body.position.set(0,0,0);

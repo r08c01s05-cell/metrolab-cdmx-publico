@@ -143,3 +143,87 @@ Pendiente: rehacer los personajes desde cero.
 Primer personaje desde cero: `oficinista_hombre296`. Ya no depende del torso del cuerpo viejo (que no existía: solo traía cabeza, manos y pies). El torso, los brazos y las piernas se generan en Blender como una superficie implícita (unión suave de cápsulas y elipsoides) atada al esqueleto con pesos automáticos. Se conservan solo la cabeza y las manos del modelo anterior. Pies descalzos nuevos, pelo y cejas nuevos y ropa interior moldeada sobre el cuerpo. Sin camisa, pantalón ni zapatos: la ropa se modela después, prenda por prenda.
 Generador: `scripts/personajes/cuerpo_sdf.py` (Blender como módulo de Python); vista previa rápida: `scripts/personajes/vista.py`.
 El catálogo `manifest.json` lista solo este personaje. Comprobado con render por software.
+
+## 311: personajes con ropa interior por patrones
+
+- Hombre y mujer nuevos (`oficinista_hombre296`, `oficinista_mujer296`), cuerpo MakeHuman (CC0) sin cambios de anatomía.
+- Ropa interior negra armada con piezas de patrón (paneles con grosor, cenefa elástica y cordones): slip para él; top de triángulos con tiras al cuello y a la espalda, y bikini de tiras para ella.
+- Pelo con tarjetas alfa. Generadores en `scripts/personajes/`.
+- Verificado solo con renders por software (Blender y SwiftShader), no en un GPU real.
+
+## 312 · Ropa del hombre por piezas
+- `scripts/personajes/ropa_hombre.py`: playera, camisa de manga larga (cuello, puños, botones) y pantalón, cortados de la superficie del cuerpo con holgura, alisados y con ribetes en bordes.
+- Oficinista: camisa + pantalón. Joven: playera + pantalón (`joven_hombre296`).
+- Verificado solo con renders de software (Cycles y SwiftShader), no en un equipo real.
+
+## 312b · Telas reales (Lupa)
+- Tres telas generadas con Lupa (ideogram-4-6, 1k): punto de algodón, popelina y sarga; se hicieron sin costura y sin variación de luz (`scripts/personajes/telas/*.png`) y se usan como mapa de detalle multiplicado por el color de cada prenda.
+- Reparto de hombres: oficinista, joven, operario A/B, técnico, usuario A/B y adulto mayor (piel de güero a moreno oscuro).
+
+## 312c · Accesorios
+- `scripts/personajes/ropa_acc.py`: tenis (suela de dos capas, capellada por cortes, agujetas y moño), botas de trabajo, casco con cresta y visera, chaleco reflectante con bandas.
+- Operarios llevan chaleco, casco y botas; el resto, tenis. Se evaluó el generador 3D de Lupa (100 créditos por objeto y descarga limitada por plan) y se descartó.
+
+## Nota 312d: ropa de mujer y elenco femenino
+
+- Prendas nuevas en `scripts/personajes/ropa_mujer.py`: top de tirantes, blusa, blusa larga, short, capri, pantalón, falda, falda larga, vestido y vestido largo. Falda, vestido, top y blusa se arman por anillos (cada anillo es el casco convexo de una rebanada del cuerpo más holgura); pantalón, short y capri usan un tubo por pierna que se une en la costura central.
+- Seis mujeres con tonos de piel distintos: oficinista, joven, estudiante, usuaria A, usuaria B y adulta mayor (con chongo). Se instalan como `*_mujer296.glb.gz` y se registran en `manifest.json` con `kind137:"woman"`; la oficinista sustituye a la versión anterior.
+- Corregido: las texturas de tela se escribían en una ruta compartida y al construir varios personajes en paralelo se mezclaban los colores.
+- Pendiente: el busto de blusas y tops queda liso (sin copas) pero algo tubular; falta botas, casco y chaleco para una operaria; los modelos solo se han revisado con renders de software (Blender Cycles y SwiftShader), no en hardware real ni con la animación de caminata.
+
+## Nota 312e: busto, bolsas y accesorios femeninos
+
+- Top, blusa y vestido llevan escote en V que baja al frente y se ajusta al busto (antes el borde recto cortaba el busto como un tubo). Los anillos se suavizan en vertical rellenando solo los valles, para que la tela nunca entre al cuerpo.
+- Nuevo `ropa_bolsas.py`: mochila (con correas sobre el hombro), bolso cruzado, bolsa de mano con asas y maleta de cabina con ruedas y asa telescópica sujeta de la mano.
+- Nuevo en `ropa_mujer.py`: medias hasta el muslo, calcetas, mallas, zapatilla plana y sandalia con tiras.
+- Elenco: se suman `viajera_mujer296` (con maleta) y `estudiante_hombre296` (con mochila); las demás mujeres llevan bolsos, mochilas o bolsas, y los tonos de piel y telas son más saturados.
+- Pendiente: zapatos de tacón. Requieren girar el pie del esqueleto y subir el cuerpo; no se hizo para no romper la animación de caminata. La zapatilla plana queda algo abultada.
+
+## Nota 312f: correas apoyadas sobre la tela
+
+- Las correas de mochila y bolso se calculaban contra el cuerpo desnudo y se hundían en la ropa. Ahora se proyectan sobre la superficie ya vestida (BVH de cuerpo más prendas) y se barren como un solo tubo suave en lugar de tramos sueltos.
+- Falda, pantalón y blusa se separaron en la cintura (holgura distinta y solape de unos centímetros) para evitar que parpadeen o se asomen entre sí. Las faldas ya no llevan escote.
+- Limitación: las correas siguen la pose de reposo; durante la animación las prendas no se simulan, así que pueden separarse un poco de la tela al caminar.
+
+## 312g · Dedos, cara y cuello
+
+- Los 8 modelos nuevos traen 14 clips extra: `dedos_relajados`, `dedos_poste_r/l`, `dedos_maleta_r/l`, `cara_serio/cansado/feliz/sorpresa/triste/hablar` y `cuello_izq/der/arriba/abajo/inclina`. Se generan con `scripts/personajes/rigclips.py` y se empaquetan con `prep.py`.
+- En el simulador (`elenco296.js`) los dedos siempre van curvados y, con el tubo, el puño se cierra del lado que agarra. Cada persona cambia de expresión cada ~11 s, con entrada y salida suaves.
+- El hombre no traía parpadeo en su Idle: el cierre de párpados usa un eje y ángulo por defecto (antes salía NaN).
+- Límites: no hay huesos en la comisura, así que `cara_feliz` es una aproximación y no una sonrisa real (eso pide morph targets). Los dedos son poses fijas. Verificado solo con render por software.
+
+## 312h · Elenco integrado al simulador
+
+- `ELENCO296` ahora lista los 16 modelos reales (8 hombres, 6 mujeres, 2 estudiantes) más niño y mamá; ya no apunta a archivos que no existían.
+- Los 8 hombres anteriores también recibieron los clips de dedos, cara y cuello (21 animaciones cada uno). `prep.py` conserva `Walk` e `Idle` de modelos ya empaquetados.
+- Versión de los módulos subida a 312 para que el navegador no use copias viejas.
+- Revisado con el simulador completo: los 16 cargan sin fallos y sin errores de JavaScript (software, no hardware real).
+
+## 312i · Agarre del tubo
+
+- Se probó cerrar el puño con los clips nuevos y girar la mano hacia el tubo. La muñeca se torcía y la malla de la mano se rompía, así que se descartó. Con el tubo queda el puño del movimiento capturado, como antes; los dedos sueltos de la mano libre siguen con `dedos_relajados`.
+- Pendiente: un agarre propio (palma al tubo, dedos rodeándolo) necesita huesos de torsión en el antebrazo y probarlo con los tubos reales del coche.
+- Pendiente: el pelo largo de las mujeres sale con alas hacia los lados y bordes ásperos (`peinados.py`, rama `largo`); hay que rehacerlo y reconstruir a las seis mujeres.
+
+## 312j · Pelo largo de las mujeres
+
+- La rama `largo` de `peinados.py` mandaba los mechones hacia arriba y hacia afuera, y de ahí las alas a los lados y la púa en la coronilla. Ahora caen pegados a la cabeza, con menos ruido; sale un corte tipo bob liso.
+- Se rehízo el pelo de oficinista, usuaria A y viajera con `swap_pelo.py`, que cambia solo el cabello y deja la ropa intacta.
+- Pendiente: el brillo del pelo y los bordes con transparencia siguen igual; el moño de la señora mayor no se tocó.
+
+## 312k · Agarre del tubo con fotos de referencia (sin terminar)
+
+Referencia: los cuatro dedos horizontales y apilados rodean el tubo, la palma queda pegada a él y el pulgar cruza por encima.
+
+Causas encontradas al medir el rig:
+- Los huesos de los dedos largos son ~30 % más largos que los dedos de la malla y salen de ella. Además los pesos de piel de esos dedos son casi nulos (meñique ≈ 0, anular y medio muy bajos), por eso al cerrar el puño solo gira la base.
+- El antebrazo no tiene hueso de torsión: al girar la mano la piel se retuerce en la muñeca.
+- Al subir el brazo se rompen mangas y tirantes de la ropa en el hombro.
+
+Herramientas probadas (en `scripts/personajes/`, no se instalaron en los modelos): `fingerfit.py` acorta la cadena de dedos, `fingerskin.py` repinta los pesos de los cuatro dedos, `twistbone.py` agrega `twist_l/r` en el antebrazo. Con ellas los dedos ya se doblan dentro de la malla, pero la muñeca sigue rompiéndose con la mano girada hacia el tubo; el agarre en el simulador queda como estaba (puño capturado).
+
+Siguiente paso: rehacer los pesos de la mano en el cuerpo base (`mh_cuerpo.py`), con la cadena de dedos ya ajustada, y reconstruir los 16 modelos; después orientar la mano con el hueso de torsión.
+
+## 312l · Sin agarre del tubo
+
+Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.js`). Quienes van de pie ya no suben el brazo; quedan con las manos sueltas. Se reactiva cambiando la bandera cuando esté rehecha la piel de la mano.

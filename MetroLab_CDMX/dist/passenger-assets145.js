@@ -1,7 +1,7 @@
 // Read both generations of passenger catalog; never request retired asset files.
 // Elenco 296: los pasajeros son ahora el elenco propio (elenco296.js); los modelos anteriores quedan
 // en el repositorio para las pruebas históricas pero ya no se cargan.
-import {ELENCO296} from './elenco296.js?v=301';
+import {ELENCO296} from './elenco296.js?v=313';
 // Realismo 224: the bald man in a suit (hitman_walk138) is retired: it reads as a well-known
 // video game character rather than an ordinary commuter. Old catalogs that list it are skipped.
 const RETIRED224=new Set(['pasajero_hitman138','hombre_joe137','mujer_aprobada137','estudiante_hombre137','estudiante_mujer137','nino_hoodie138','madre_infante138','pasajera_kamala138']);
