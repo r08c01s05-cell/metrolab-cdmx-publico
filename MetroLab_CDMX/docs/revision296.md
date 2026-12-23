@@ -236,7 +236,7 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 
 ## 312p · Bolsas
 - Se quitaron los bolsos cruzados de `oficinista_mujer` y `usuaria_mujer_a` (también de la reguladora del P.C.C.).
-- Mochilas rehechas en `joven_mujer`, `estudiante_mujer` y `estudiante_hombre` con `scripts/personajes/swap_bolsas.py`: redondeadas, algo cónicas y separadas de la espalda, con tapa, bolsillo frontal, bolsillos laterales, base oscura, asa y correas anchas. La técnica de telecomunicaciones del P.C.C. usa la misma mochila.
+- Mochilas rehechas en `joven_mujer`, `estudiante_mujer` y `estudiante_hombre` con `scripts/personajes/swap_bolsas.py`: redondeadas, algo cónicas y separadas de la espalda, con tapa, bolsillo frontal, bolsillos laterales, base oscura, asa y correas planas y suaves, sin quiebres. La técnica de telecomunicaciones del P.C.C. usa la misma mochila.
 - Verificado solo por software.
 
 ## 312r · Ropa femenina lisa
