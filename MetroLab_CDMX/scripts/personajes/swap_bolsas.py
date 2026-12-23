@@ -86,21 +86,21 @@ def esp(x,z):return _espalda(x,z)
 alto,ancho,fondo=.40,.27,.14;zc=1.11
 yback=max(esp(0,z) for z in (zc-.19,zc-.1,zc,zc+.1,zc+.19))
 yb=yback+.02+fondo/2
-V=[];F=[];_sq(V,F,(0,yb,zc-.012),(ancho/2,fondo/2,alto/2*.92),.16,.22,nu=32,nv=18);objs=[objeto('mochila',V,F,[tela_],'spine_03',uv=True)]
-V=[];F=[];_sq(V,F,(0,yb-.004,zc+alto/2-.075),(ancho/2+.004,fondo/2+.009,.082),.22,.22,nu=32,nv=14);objs.append(objeto('mochila_tapa',V,F,[oscuro],'spine_03'))
-V=[];F=[];_sq(V,F,(0,yb,zc-alto/2+.028),(ancho/2+.004,fondo/2+.005,.04),.2,.22,nu=32,nv=12);objs.append(objeto('mochila_base',V,F,[negro],'spine_03'))
-V=[];F=[];_sq(V,F,(0,yb-fondo/2+.008,zc),(ancho/2*.82,.011,alto/2*.8),.25,.3,nu=28,nv=12);objs.append(objeto('mochila_espaldar',V,F,[negro],'spine_03'))
-V=[];F=[];_sq(V,F,(0,yb+fondo/2+.002,zc-.07),(ancho/2*.78,.034,alto*.25),.3,.3,nu=28,nv=14);objs.append(objeto('mochila_bolsillo',V,F,[tela_],'spine_03',uv=True))
+V=[];F=[];_sq(V,F,(0,yb,zc-.012),(ancho/2,fondo/2,alto/2*.92),.55,.6,nu=36,nv=20);V[:]=[(x*(1-.10*(z-zc)/(alto/2)),y,z) for x,y,z in V];objs=[objeto('mochila',V,F,[tela_],'spine_03',uv=True)]
+V=[];F=[];_sq(V,F,(0,yb-.004,zc+alto/2-.075),(ancho/2*.93,fondo/2+.009,.085),.7,.6,nu=36,nv=14);objs.append(objeto('mochila_tapa',V,F,[oscuro],'spine_03'))
+V=[];F=[];_sq(V,F,(0,yb,zc-alto/2+.028),(ancho/2+.004,fondo/2+.005,.042),.55,.55,nu=36,nv=12);objs.append(objeto('mochila_base',V,F,[negro],'spine_03'))
+V=[];F=[];_sq(V,F,(0,yb-fondo/2+.008,zc),(ancho/2*.82,.011,alto/2*.8),.5,.5,nu=28,nv=12);objs.append(objeto('mochila_espaldar',V,F,[negro],'spine_03'))
+V=[];F=[];_sq(V,F,(0,yb+fondo/2+.002,zc-.07),(ancho/2*.78,.034,alto*.25),.65,.6,nu=28,nv=14);objs.append(objeto('mochila_bolsillo',V,F,[tela_],'spine_03',uv=True))
 V=[];F=[]
 zf=zc-.07+alto*.25
-for a_,b_ in ((-.09,-.03),(-.03,.03),(.03,.09)):_tubo(V,F,(a_,yb+fondo/2+.02,zf-.012),(b_,yb+fondo/2+.02,zf-.012),.0035)
+for a_,b_ in ((-.06,-.02),(-.02,.02),(.02,.06)):_tubo(V,F,(a_,yb+fondo/2+.026,zf-.02),(b_,yb+fondo/2+.026,zf-.02),.0032)
 zl=zc+alto/2-.158
 for i in range(4):
-    x0=-ancho/2*.95+i*ancho*.95/4;_tubo(V,F,(x0,yb+fondo/2+.008,zl),(x0+ancho*.95/4,yb+fondo/2+.008,zl),.0035)
+    w_=ancho*.62;x0=-w_/2+i*w_/4;_tubo(V,F,(x0,yb+fondo/2-.006,zl),(x0+w_/4,yb+fondo/2-.006,zl),.0032)
 for p0,p1 in (((-.045,yb,zc+alto/2+.003),(-.04,yb,zc+alto/2+.038)),((-.04,yb,zc+alto/2+.038),(.04,yb,zc+alto/2+.038)),((.04,yb,zc+alto/2+.038),(.045,yb,zc+alto/2+.003))):_tubo(V,F,p0,p1,.0065)
 objs.append(objeto('mochila_detalles',V,F,[negro],'spine_03'))
 for sg in (1,-1):
-    V=[];F=[];_sq(V,F,(sg*(ancho/2+.004),yb+.012,zc-.12),(.024,.048,.092),.28,.3,nu=20,nv=12);objs.append(objeto('mochila_lateral_'+('l' if sg>0 else 'r'),V,F,[tela_],'spine_03',uv=True))
+    V=[];F=[];_sq(V,F,(sg*(ancho/2+.004),yb+.012,zc-.12),(.024,.048,.092),.7,.7,nu=20,nv=12);objs.append(objeto('mochila_lateral_'+('l' if sg>0 else 'r'),V,F,[tela_],'spine_03',uv=True))
 V=[];F=[]
 yp=yb-fondo/2+.012
 for sg in (1,-1):
