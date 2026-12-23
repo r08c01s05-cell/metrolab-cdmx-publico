@@ -111,7 +111,7 @@ def cinta2(V,F,pts,r,seg=12,off=.0105,n=14):
         L=d.length;d.normalize();h=_BV.ray_cast(c+d*.6,-d,.6)
         if h[0] is None:return q
         R=(Vector((h[0].x,h[0].y,0))-Vector((c.x,c.y,0))).length+.011
-        return Vector((c.x+d.x*max(L,R),c.y+d.y*max(L,R),q.z)) if L<R else q
+        return Vector((c.x+d.x*R,c.y+d.y*R,q.z)) if (L<R and R-L<.03) else q
     for _ in range(3):
         out=[out[0]]+[fuera(q) for q in out[1:-1]]+[out[-1]]
         for _ in range(12):out=[out[0]]+[out[i-1]*.25+out[i]*.5+out[i+1]*.25 for i in range(1,len(out)-1)]+[out[-1]]
@@ -177,9 +177,11 @@ yp=yb-fondo/2+.012
 for sg in (1,-1):
     hh=_BV.ray_cast(Vector((sg*.105,-.015,1.8)),Vector((0,0,-1)));hp=hh[0] if hh[0] is not None else Vector((sg*.105,-.015,1.42));zs=hp.z-.04
     fr=lambda x,z:_frente(x,z)-.012
+    hw_=_BV.ray_cast(Vector((.6,-.015,1.08)),Vector((-1,0,0)),1.0);w1=min(max(hw_[0].x,.12),.2) if hw_[0] is not None else .185
+    if w1>.17:w1=.185
     pts=[Vector((sg*.07,yp,zc+alto/2-.045)),Vector((sg*.09,esp(sg*.09,zs)+.014,zs)),Vector((hp.x,hp.y,hp.z+.013)),
          Vector((sg*.112,fr(sg*.112,hp.z-.06),hp.z-.06)),Vector((sg*.122,fr(sg*.122,1.27),1.27)),Vector((sg*.135,fr(sg*.135,1.17),1.17)),
-         Vector((sg*.15,(_frente(sg*.15,1.08)+esp(sg*.15,1.08))/2,1.08)),Vector((sg*.14,yp+.02,zc-alto/2+.12)),Vector((sg*.12,yp,zc-alto/2+.07))]
+         Vector((sg*.81*w1,(_frente(sg*.81*w1,1.08)+esp(sg*.81*w1,1.08))/2,1.08)),Vector((sg*.76*w1,yp+.02,zc-alto/2+.12)),Vector((sg*.12,yp,zc-alto/2+.07))]
     cinta2(V,F,pts,.0125)
 objs.append(objeto('mochila_correas',V,F,[negro]))
 gris=_plastico('ropa_mochila_costura',(150,150,155),.7,.2);metal=_plastico('ropa_mochila_hebilla',(120,120,126),.35,.6)

@@ -256,3 +256,11 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Las correas de mochila se rehicieron con una trayectoria más suave, cinta plana con relleno, hebillas de ajuste y anclajes en el borde de la mochila, y quedan por fuera de la blusa (`swap_bolsas.py`).
 - Modelos afectados: las 7 mujeres, `estudiante_hombre` y el personal `reguladora` y `tecnica_telecom`.
 - Verificación solo por software (SwiftShader): sim_check sin errores, PCC con 14 y 7 personas de personal.
+
+## 312v: pelo, tirantes, mochilas en hombres y pose
+- Pose base de las mujeres: brazos 17 grados más cerrados (antes 22) para que la mano no roce la cadera.
+- Pelo: tarjetas más lisas y con más brillo; volumen oscuro detrás de las tarjetas en el pelo largo liso (oficinista, usuaria A, viajera) para que no se vea la piel entre mechones (`hair_shell.py`); casquete de la adulta mayor en gris como el chongo.
+- Tirantes de blusa y top rehechos como cinta que sigue el hombro (`tirantes_fix.py`). La adulta mayor queda con vestido sin tirantes.
+- Mochila nueva en `joven_hombre` y `usuario_hombre_a`; la trayectoria de las correas se adapta al ancho del torso y ya no se apoya en los brazos.
+- Cadena de armado de las mujeres: `scripts/personajes/cadena.sh`.
+- Sin hacer: tacones, botas/casco/chaleco para mujeres, variante niño, variante bóxer, puños de manga larga, sonrisa real, agarre del tubo.
