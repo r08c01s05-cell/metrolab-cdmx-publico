@@ -8,6 +8,7 @@ rm -rf $W/epp $W/jepp $W/rtepp $W/gzepp $W/gepp;mkdir -p $W/epp $W/gepp $W/jepp 
 EPP=sinmochila,chaleco,casco python3 swap_epp.py $W/pre/estudiante_mujer.glb $W/epp/tecnica_telecom.glb >/dev/null 2>&1||echo FALLO_EPP
 python3 tirantes_fix.py $W/epp/tecnica_telecom.glb $W/gepp/tecnica_telecom.glb >/dev/null 2>&1||echo FALLO_TIR
 python3 glb2json.py $W/gepp $W/jepp >/dev/null
+python3 handfit.py $W/jepp
 python3 rigclips.py $W/jepp >/dev/null
 python3 staffclips.py $W/jepp >/dev/null 2>&1
 python3 prep.py $W/jepp $W/rtepp >/dev/null 2>&1

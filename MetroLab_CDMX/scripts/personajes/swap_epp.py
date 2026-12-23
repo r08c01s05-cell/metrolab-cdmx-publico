@@ -36,6 +36,16 @@ def reduce_busto():
             o=v.co;w=BW(o.z)*ss((.20-abs(o.x)/K)/.04);v.co=o+(p-o)*.6*w
     b.to_mesh(body.data);b.free();body.data.update()
 reduce_busto()
+def quitar_ombligo():
+    """El ombligo (hendidura de ~7 mm) hacia que el empuje de la tela contra el cuerpo plegara un triangulo y quedara un agujero oscuro en la blusa."""
+    b=bmesh.new();b.from_mesh(body.data);b.verts.ensure_lookup_table()
+    reg=[(v,_ss((.05-abs(v.co.x))/.02)*_ss((v.co.z-.92)/.015)*_ss((1.04-v.co.z)/.015)) for v in b.verts if v.co.y<-.05 and abs(v.co.x)<.05 and .92<v.co.z<1.04 and v.link_edges]
+    reg=[(v,w) for v,w in reg if w>0]
+    for _ in range(80):
+        nuevo={v:(sum((e.other_vert(v).co for e in v.link_edges),Vector((0,0,0)))/len(v.link_edges)) for v,w in reg}
+        for v,w in reg:v.co=v.co+(nuevo[v]-v.co)*.6*w
+    b.to_mesh(body.data);b.free();body.data.update()
+quitar_ombligo()
 vs=[];fs=[]
 for v in body.data.vertices:vs.append(v.co.copy())
 for p in body.data.polygons:fs.append(list(p.vertices))
@@ -54,6 +64,7 @@ for i,v in enumerate(body.data.vertices):
     if i not in BR:kd2.insert(v.co,i)
 kd2.balance()
 ZAX=arm.data.bones['upperarm_l'].head_local.z-.05
+XLIM=abs(arm.data.bones['upperarm_l'].head_local.x)-.03;ZSH=arm.data.bones['upperarm_l'].head_local.z+.005   # prenda sin mangas: el borde de la sisa se queda en el torso
 def _smooth(t):
     t=max(0,min(1,t));return t*t*(3-2*t)
 def pesos_de(co):
@@ -62,12 +73,34 @@ def pesos_de(co):
     for g in body.data.vertices[i].groups:wa[g.group]=wa.get(g.group,0)+g.weight
     if not TORSO:return wa
     t=_smooth((co.z-(ZAX-.07))/.07)
+    if abs(co.x)<XLIM and co.z<ZSH:t=0
     if t>=1:return wa
     _,j,_d=kd2.find(co);wt={}
     for g in body.data.vertices[j].groups:wt[g.group]=wt.get(g.group,0)+g.weight
     out={}
     for k in set(wa)|set(wt):out[k]=wa.get(k,0)*t+wt.get(k,0)*(1-t)
     return out
+def suavizar_pesos(ob,iters=8,a=.5):
+    """Promedia los pesos de cada vertice con los de sus vecinos: sin esto un vertice suelto con pesos distintos (ombligo, costura) se mueve de mas al posar y pliega un triangulo."""
+    me=ob.data;n=len(me.vertices);adj=[set() for _ in range(n)]
+    for e in me.edges:
+        x,y=e.vertices;adj[x].add(y);adj[y].add(x)
+    W=[{g.group:g.weight for g in v.groups} for v in me.vertices]
+    for _ in range(iters):
+        nu=[]
+        for i in range(n):
+            if not adj[i]:nu.append(W[i]);continue
+            m={}
+            for j in adj[i]:
+                for g,w in W[j].items():m[g]=m.get(g,0)+w/len(adj[i])
+            nu.append({g:W[i].get(g,0)*(1-a)+m.get(g,0)*a for g in set(m)|set(W[i])})
+        W=nu
+    for i,v in enumerate(me.vertices):
+        for g in [g.group for g in v.groups]:ob.vertex_groups[g].remove([i])
+        w=sorted(W[i].items(),key=lambda t:-t[1])[:4];t=sum(x[1] for x in w)
+        if t<=0:continue
+        for g,x in w:
+            if x/t>.004:ob.vertex_groups[g].add([i],x/t,'REPLACE')
 def hull(pts):
     pts=sorted(set(pts))
     def cr(o,a,b):return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
@@ -298,6 +331,7 @@ def hacer(NOM):
         for v in ob.data.vertices:
             for gi,w_ in pesos_de(v.co).items():
                 if w_>.01:ob.vertex_groups[bn[gi]].add([v.index],w_,'REPLACE')
+        suavizar_pesos(ob,int(os.environ.get("SPI","8")))
         ob.parent=arm;mo=ob.modifiers.new('Armature','ARMATURE');mo.object=arm
         return ob
     ob=objeto(NOM,V,F,[mat],solid=.0045)
