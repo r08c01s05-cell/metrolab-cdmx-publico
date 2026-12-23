@@ -4,7 +4,7 @@
 // Las medidas y el acomodo dentro de cada piso son ilustrativos: el material da listas, no planos.
 import * as THREE from 'three';
 import {design290,prepareNight290,setNight290,NOTE290} from './pcc-design290.js?v=290';
-import {staffPcc296} from './personal-pcc296.js?v=301';
+import {staffPcc296} from './personal-pcc296.js?v=314';
 export const SOURCE265='Material del curso de Tracción Eléctrica, presentación METRO 7EM1: «Edificio del P.C.C. 1», subestación Buen Tono de 85/15 kV y diagrama unifilar de la subestación de alumbrado y fuerza del P.C.C. 2.';
 export const ASSUMED265=Object.freeze({side:44,basement:5,ground:7,storey:4.2,note:'Las medidas del edificio y la posición de cada equipo dentro de su piso son ilustrativas. El material dice qué hay en cada piso, no dónde va cada cosa. Sí documenta que en el sótano el lado norte es de 85 kV y el sur de servicios, y que las subestaciones A y B están en lados opuestos.'});
 // Pisos del P.C.C. 1, de abajo hacia arriba, tal como los rotulan las diapositivas.

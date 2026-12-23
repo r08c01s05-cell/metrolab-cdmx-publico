@@ -7,15 +7,15 @@ import * as THREE from 'three';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {prepareNative296,createNative296} from './elenco296.js?v=313';
 
-const STAFF_MODELS309=false; // sin modelos de personal hasta rehacerlos desde cero
+const STAFF_MODELS309=true; // personal con los modelos nuevos (MakeHuman) y movimientos de trabajo propios
 const URL296=id=>'./models/personal/'+id+'296.glb.gz';
 // Altura del teclado (y) y distancia al frente (z) que usa cada movimiento sentado, medidas al hacer los modelos.
-const SEATED296={regulador:{seat:.402,desk:[.569,.483]},reguladora:{seat:.359,desk:[.504,.397]},despachador_energia:{seat:.408,desk:[.568,.497]}};
+const SEATED296={regulador:{seat:.405,desk:[.644,.390]},reguladora:{seat:.359,desk:[.704,.339]},despachador_energia:{seat:.405,desk:[.644,.390]}};
 const WALL296=1.55,PANEL296={apretar:.875,revisar:.53};
 const loads=new Map();
 async function template(id){
  if(!loads.has(id))loads.set(id,(async()=>{
-  const r=await fetch(URL296(id)+'?v=308',{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(id+': HTTP '+r.status);
+  const r=await fetch(URL296(id)+'?v=314',{signal:AbortSignal.timeout(45000)});if(!r.ok)throw Error(id+': HTTP '+r.status);
   const bytes=new Uint8Array(await r.arrayBuffer());
   const buf=bytes[0]===0x1f&&bytes[1]===0x8b?await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():bytes.buffer;
   const g=await new GLTFLoader().parseAsync(buf,'');return prepareNative296(g,{name:id+'296',kind137:'staff'});
