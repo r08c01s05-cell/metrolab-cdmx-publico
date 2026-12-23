@@ -264,3 +264,10 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Mochila nueva en `joven_hombre` y `usuario_hombre_a`; la trayectoria de las correas se adapta al ancho del torso y ya no se apoya en los brazos.
 - Cadena de armado de las mujeres: `scripts/personajes/cadena.sh`.
 - Sin hacer: tacones, botas/casco/chaleco para mujeres, variante niño, variante bóxer, puños de manga larga, sonrisa real, agarre del tubo.
+
+## 312w: acabado de la ropa en el pecho
+- Causa de los huecos de piel en el costado del pecho: la pose base se horneaba después de hacer la ropa y el cuerpo y la tela se deformaban distinto. Ahora la pose se aplica primero (`restpose.py`) y la ropa se hace sobre el cuerpo ya posado (`cadena2.sh`).
+- Investigado: la práctica común en 3D es ajustar la prenda al cuerpo con holgura, rematar bordes y ocultar o hundir el cuerpo bajo prendas ajustadas; la costura de pinzas y la simulación de tela necesitan patrones y un simulador de pago, así que se resolvió con el método de anillos ya existente.
+- Tela con más trama visible (jersey en blusa, top y vestido; popelina en falda), con tamaño de trama mayor para que se vea.
+- Ribete en el escote y en el dobladillo; esquinas del escote redondeadas; borde superior ajustado al cuerpo, sin aletas en los costados.
+- Quedan pendientes: tacones, botas/casco/chaleco, variante niño, bóxer, sonrisa real, agarre del tubo.

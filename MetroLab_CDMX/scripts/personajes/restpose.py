@@ -1,7 +1,7 @@
 # Cierra la pose base (brazos y piernas) de un personaje en el json de glTF, sin cambiar sus animaciones:
 # la malla se hornea con la pose nueva, los huesos y las matrices inversas se actualizan y los clips,
 # que guardan rotaciones locales absolutas, quedan igual. uso: python3 restpose.py dir_json [brazo_grados pierna_grados]
-import json,base64,sys,os,math
+import json,base64,sys,os,math,re
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from rigmath import qmul,qconj,qaxis,qrot,rest,byname
@@ -53,7 +53,7 @@ def run(path,A_ARM,A_LEG,A_CLIP=6.0):
     for k,i in enumerate(jn):
         R=qmat(qmul(Wn[i][1],qconj(W[i][1])));p0=W[i][0];p1=Wn[i][0]
         M[k]=(R,p1-R@p0)
-    skin_ids=set()
+    skin_ids=set();CLOTH=[];BODY=None
     for node in nodes:
         if 'mesh' in node and node.get('skin')==0:
             for pr in J['meshes'][node['mesh']]['primitives']:
@@ -67,6 +67,17 @@ def run(path,A_ARM,A_LEG,A_CLIP=6.0):
                 tot=Wt.sum(1);z=tot<1e-6;Q[z]=P[z];QN[z]=Nn[z];ln=np.linalg.norm(QN,axis=1,keepdims=True);ln[ln<1e-9]=1;QN=QN/ln
                 B[offp:offp+Q.size*4]=Q.astype(np.float32).tobytes();B[offn:offn+QN.size*4]=QN.astype(np.float32).tobytes()
                 a=J['accessors'][at['POSITION']];a['min']=[float(x) for x in Q.min(0)];a['max']=[float(x) for x in Q.max(0)]
+                nm=node.get('name','')
+                if nm=='cuerpo_mh':BODY=(Q.copy(),QN.copy())
+                elif re.match(r'^(blusa|top|falda|vestido|pantalon|short)(_l|_r)?$',nm):CLOTH.append((nm,offp,Q.copy(),at['POSITION']))
+    # --- la ropa nunca queda dentro del cuerpo tras mover los huesos
+    if BODY is not None:
+        from scipy.spatial import cKDTree
+        tr=cKDTree(BODY[0])
+        for nm,offp,Q,ia in CLOTH:
+            d,i=tr.query(Q);b=BODY[0][i];nb=BODY[1][i];h=((Q-b)*nb).sum(1);c=.005
+            m=(d<.03)&(h<c);Q[m]+=nb[m]*(c-h[m])[:,None]
+            B[offp:offp+Q.size*4]=Q.astype(np.float32).tobytes();a=J['accessors'][ia];a['min']=[float(x) for x in Q.min(0)];a['max']=[float(x) for x in Q.max(0)]
     # --- matrices inversas de ligadura
     ia=J['skins'][0]['inverseBindMatrices'];a=J['accessors'][ia];bv=J['bufferViews'][a['bufferView']];off=bv.get('byteOffset',0)+a.get('byteOffset',0)
     ibm=np.zeros((len(jn),4,4),np.float32)
