@@ -10,11 +10,11 @@ for p in "oficinista_mujer b11/glb" "usuaria_mujer_a b11/glb" "viajera_mujer b9/
 python3 glb2json.py $W/src $W/json >/dev/null
 python3 restpose.py $W/json $A $L >/dev/null
 python3 json2glb.py $W/json $W/pre
-for f in $W/pre/*.glb;do n=$(basename $f);python3 swap_top3.py $f $W/t/$n >/dev/null 2>&1||echo FALLO_TOP $n;done
+for f in $W/pre/*.glb;do n=$(basename $f);python3 swap_top4.py $f $W/t/$n >/dev/null 2>&1||echo FALLO_TOP $n;done
 for n in joven_mujer estudiante_mujer;do python3 swap_bolsas.py $W/t/$n.glb $W/g1/$n.glb mochila >/dev/null 2>&1||echo FALLO_BOLSA $n;done
 for f in $W/t/*.glb;do n=$(basename $f .glb);[ -f $W/g1/$n.glb ]||cp $f $W/g1/$n.glb;done
 for f in $W/g1/*.glb;do n=$(basename $f .glb);m=shell;case $n in oficinista_mujer|usuaria_mujer_a|viajera_mujer);;*)m=nada;;esac;python3 hair_shell.py $f $W/g2/$n.glb $m >/dev/null 2>&1||echo FALLO_PELO $n;done
-for f in $W/g2/*.glb;do n=$(basename $f .glb);q=;[ $n = adulta_mayor_mujer ]&&q=quitar;python3 tirantes_fix.py $f $W/glb/$n.glb $q >/dev/null 2>&1||echo FALLO_TIR $n;done
+for f in $W/g2/*.glb;do n=$(basename $f .glb);q=;python3 tirantes_fix.py $f $W/glb/$n.glb $q >/dev/null 2>&1||echo FALLO_TIR $n;done
 mkdir -p $W/j2 $W/rt $W/rts;rm -rf $W/j2/* $W/rt/* $W/rts/*
 python3 glb2json.py $W/glb $W/j2 >/dev/null
 python3 rigclips.py $W/j2 >/dev/null
