@@ -250,3 +250,9 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - El escote ya no se corta por filas, sino que se comprime la tela por columna, así que no queda dentado.
 - Las mochilas se rehicieron encima de la ropa nueva.
 - Verificado solo por software.
+
+## 312u: pose de las mujeres y correas de mochila
+- Las mujeres salían de la pose base con los brazos abiertos unos 45 grados y las piernas separadas. Se horneó una pose base más cerrada en la malla y el esqueleto (`scripts/personajes/restpose.py`, brazos 22 grados, piernas 6 grados) sin cambiar las animaciones; parado y caminar mantienen los brazos más pegados al cuerpo.
+- Las correas de mochila se rehicieron con una trayectoria más suave, cinta plana con relleno, hebillas de ajuste y anclajes en el borde de la mochila, y quedan por fuera de la blusa (`swap_bolsas.py`).
+- Modelos afectados: las 7 mujeres, `estudiante_hombre` y el personal `reguladora` y `tecnica_telecom`.
+- Verificación solo por software (SwiftShader): sim_check sin errores, PCC con 14 y 7 personas de personal.

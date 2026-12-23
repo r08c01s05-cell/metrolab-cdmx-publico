@@ -83,7 +83,8 @@ tela_=matM or _plastico('ropa_mochila',col,.85,.1)
 oscuro=_plastico('ropa_mochila_tapa',tuple(int(c*.55) for c in col),.8,.15)
 negro=_plastico('ropa_mochila_correa',(30,30,34),.75,.2)
 
-def cinta2(V,F,pts,r,seg=8,off=.0095,n=14):
+STV=[];STF=[];BKV=[];BKF=[]
+def cinta2(V,F,pts,r,seg=12,off=.0105,n=14):
     """Correa suave: puntos de control -> curva densa -> se apoya sobre la superficie más cercana (cuerpo+ropa) -> alisado -> cinta plana."""
     dens=[Vector(pts[0])]
     for a,b in zip(pts[:-1],pts[1:]):
@@ -98,23 +99,60 @@ def cinta2(V,F,pts,r,seg=8,off=.0095,n=14):
         p=Vector((h[0].x,h[0].y,q.z))+d*off
         return p if (p-q).length<.05 else q
     out=[dens[0]]+[apoya(q) for q in dens[1:-1]]+[dens[-1]]
-    for _ in range(6):
+    for _ in range(10):
         out=[out[0]]+[out[i-1]*.25+out[i]*.5+out[i+1]*.25 for i in range(1,len(out)-1)]+[out[-1]]
         out=[out[0]]+[apoya(q) for q in out[1:-1]]+[out[-1]]
-    for _ in range(4):
+    for _ in range(40):
         out=[out[0]]+[out[i-1]*.25+out[i]*.5+out[i+1]*.25 for i in range(1,len(out)-1)]+[out[-1]]
-    k0=len(V);N=len(out)
+    def fuera(q):
+        if abs(q.x)>.22 or q.z<.75:return q
+        c=Vector((0,(_frente(0,q.z)+_espalda(0,q.z))/2,q.z));d=Vector((q.x-c.x,q.y-c.y,0))
+        if d.length<1e-4:return q
+        L=d.length;d.normalize();h=_BV.ray_cast(c+d*.6,-d,.6)
+        if h[0] is None:return q
+        R=(Vector((h[0].x,h[0].y,0))-Vector((c.x,c.y,0))).length+.011
+        return Vector((c.x+d.x*max(L,R),c.y+d.y*max(L,R),q.z)) if L<R else q
+    for _ in range(3):
+        out=[out[0]]+[fuera(q) for q in out[1:-1]]+[out[-1]]
+        for _ in range(12):out=[out[0]]+[out[i-1]*.25+out[i]*.5+out[i+1]*.25 for i in range(1,len(out)-1)]+[out[-1]]
+    out=[out[0]]+[fuera(q) for q in out[1:-1]]+[out[-1]]
+    k0=len(V);N=len(out);fr=[]
     for i,q in enumerate(out):
         t=(out[min(i+1,N-1)]-out[max(i-1,0)])
         if t.length<1e-6:t=Vector((0,0,1))
-        t.normalize();u=t.cross(Vector((0,1,0)))
-        if u.length<.2:u=t.cross(Vector((1,0,0)))
-        u.normalize();w=t.cross(u)
-        for s_ in range(seg):
-            a_=2*math.pi*s_/seg;V.append(q+u*(math.cos(a_)*r*1.5)+w*(math.sin(a_)*r*.45))
+        t.normalize()
+        c_=Vector((0,(_frente(0,q.z)+_espalda(0,q.z))/2,q.z)) if q.z>.75 else Vector((0,q.y-1,q.z))
+        w=Vector((q.x-c_.x,q.y-c_.y,0))
+        if w.length<1e-4:w=Vector((0,-1,0))
+        w.normalize();w=(w-t*w.dot(t));w.normalize();u=t.cross(w);u.normalize()
+        s_=i/(N-1);hw=.022 if s_<.22 else (.022-(.022-.0165)*min(1,(s_-.22)/.12) if s_<.34 else .0165-(.0165-.0135)*min(1,(s_-.34)/.4))
+        th=.0075 if s_<.22 else .0055
+        fr.append((q,t,u,w,hw,th))
+        for j in range(seg):
+            a_=2*math.pi*j/seg;ca=math.cos(a_);sa=math.sin(a_)
+            V.append(q+u*(hw*math.copysign(abs(ca)**.55,ca))+w*(th*math.copysign(abs(sa)**.8,sa)))
     for i in range(N-1):
-        for s_ in range(seg):
-            s2=(s_+1)%seg;F.append([k0+i*seg+s_,k0+i*seg+s2,k0+(i+1)*seg+s2,k0+(i+1)*seg+s_])
+        for j in range(seg):
+            j2=(j+1)%seg;F.append([k0+i*seg+j,k0+i*seg+j2,k0+(i+1)*seg+j2,k0+(i+1)*seg+j])
+    for q,t,u,w,hw,th in fr[1:-1]:
+        pass
+    for sd in (1,-1):
+        k1=len(STV)
+        for q,t,u,w,hw,th in fr[2:-2]:
+            for j in range(4):
+                a_=math.pi/2*j;STV.append(q+u*(sd*(hw-.0035))+w*(th+.0006)+(u*math.cos(a_)+w*math.sin(a_))*.0010)
+        for i in range(len(fr)-5):
+            for j in range(4):
+                j2=(j+1)%4;STF.append([k1+i*4+j,k1+i*4+j2,k1+(i+1)*4+j2,k1+(i+1)*4+j])
+    q,t,u,w,hw,th=fr[int(N*.60)]
+    for sx,sy,sz in ((hw+.006,th+.004,.0075),):
+        for dx in (-1,1):
+            pass
+        c0=len(BKV)
+        for dx in (-1,1):
+            for dy in (-1,1):
+                for dz in (-1,1):BKV.append(q+u*(dx*sx)+w*(dy*sy)+t*(dz*sz))
+        for f in ((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)):BKF.append([c0+k for k in f])
 def esp(x,z):return _espalda(x,z)
 alto,ancho,fondo=.40,.27,.14;zc=1.11
 yback=max(esp(0,z) for z in (zc-.19,zc-.1,zc,zc+.1,zc+.19))
@@ -144,6 +182,13 @@ for sg in (1,-1):
          Vector((sg*.15,(_frente(sg*.15,1.08)+esp(sg*.15,1.08))/2,1.08)),Vector((sg*.14,yp+.02,zc-alto/2+.12)),Vector((sg*.12,yp,zc-alto/2+.07))]
     cinta2(V,F,pts,.0125)
 objs.append(objeto('mochila_correas',V,F,[negro]))
+gris=_plastico('ropa_mochila_costura',(150,150,155),.7,.2);metal=_plastico('ropa_mochila_hebilla',(120,120,126),.35,.6)
+objs.append(objeto('mochila_hebillas',BKV,BKF,[metal]))
+V=[];F=[]
+for sg in (1,-1):
+    for (x_,y_,z_,a_,b_,c_) in ((sg*.07,yp+.004,zc+alto/2-.05,.026,.010,.022),(sg*.125,yp+.004,zc-alto/2+.07,.022,.010,.026)):
+        _sq(V,F,(x_,y_,z_),(a_,b_,c_),.3,.3,nu=10,nv=8)
+objs.append(objeto('mochila_anclajes',V,F,[negro],'spine_03'))
 print('MOCHILA',col,[o.name for o in objs])
 bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',export_animations=True)
 print('LISTO',dst)
