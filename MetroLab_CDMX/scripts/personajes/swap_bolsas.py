@@ -82,6 +82,39 @@ col=prom(matM)
 tela_=matM or _plastico('ropa_mochila',col,.85,.1)
 oscuro=_plastico('ropa_mochila_tapa',tuple(int(c*.55) for c in col),.8,.15)
 negro=_plastico('ropa_mochila_correa',(30,30,34),.75,.2)
+
+def cinta2(V,F,pts,r,seg=8,off=.0095,n=14):
+    """Correa suave: puntos de control -> curva densa -> se apoya sobre la superficie más cercana (cuerpo+ropa) -> alisado -> cinta plana."""
+    dens=[Vector(pts[0])]
+    for a,b in zip(pts[:-1],pts[1:]):
+        a=Vector(a);b=Vector(b)
+        for i in range(1,n+1):dens.append(a+(b-a)*(i/n))
+    def apoya(q):
+        if abs(q.x)>.19 or q.z<.75:return q
+        c=Vector((0,(_frente(0,q.z)+_espalda(0,q.z))/2,q.z));d=Vector((q.x-c.x,q.y-c.y,0))
+        if d.length<1e-4:return q
+        d.normalize();h=_BV.ray_cast(c+d*.55,-d,.55)
+        if h[0] is None:return q
+        p=Vector((h[0].x,h[0].y,q.z))+d*off
+        return p if (p-q).length<.05 else q
+    out=[dens[0]]+[apoya(q) for q in dens[1:-1]]+[dens[-1]]
+    for _ in range(6):
+        out=[out[0]]+[out[i-1]*.25+out[i]*.5+out[i+1]*.25 for i in range(1,len(out)-1)]+[out[-1]]
+        out=[out[0]]+[apoya(q) for q in out[1:-1]]+[out[-1]]
+    for _ in range(4):
+        out=[out[0]]+[out[i-1]*.25+out[i]*.5+out[i+1]*.25 for i in range(1,len(out)-1)]+[out[-1]]
+    k0=len(V);N=len(out)
+    for i,q in enumerate(out):
+        t=(out[min(i+1,N-1)]-out[max(i-1,0)])
+        if t.length<1e-6:t=Vector((0,0,1))
+        t.normalize();u=t.cross(Vector((0,1,0)))
+        if u.length<.2:u=t.cross(Vector((1,0,0)))
+        u.normalize();w=t.cross(u)
+        for s_ in range(seg):
+            a_=2*math.pi*s_/seg;V.append(q+u*(math.cos(a_)*r*1.5)+w*(math.sin(a_)*r*.45))
+    for i in range(N-1):
+        for s_ in range(seg):
+            s2=(s_+1)%seg;F.append([k0+i*seg+s_,k0+i*seg+s2,k0+(i+1)*seg+s2,k0+(i+1)*seg+s_])
 def esp(x,z):return _espalda(x,z)
 alto,ancho,fondo=.40,.27,.14;zc=1.11
 yback=max(esp(0,z) for z in (zc-.19,zc-.1,zc,zc+.1,zc+.19))
@@ -107,9 +140,9 @@ for sg in (1,-1):
     hh=_BV.ray_cast(Vector((sg*.105,-.015,1.8)),Vector((0,0,-1)));hp=hh[0] if hh[0] is not None else Vector((sg*.105,-.015,1.42));zs=hp.z-.04
     fr=lambda x,z:_frente(x,z)-.012
     pts=[Vector((sg*.07,yp,zc+alto/2-.045)),Vector((sg*.09,esp(sg*.09,zs)+.014,zs)),Vector((hp.x,hp.y,hp.z+.013)),
-         Vector((sg*.108,fr(sg*.108,hp.z-.055),hp.z-.055)),Vector((sg*.134,fr(sg*.134,1.26),1.26)),Vector((sg*.15,fr(sg*.15,1.14),1.14)),
-         Vector((sg*.158,(_frente(sg*.15,1.06)+esp(sg*.15,1.06))/2,1.06)),Vector((sg*.13,yp,zc-alto/2+.075))]
-    _cinta(V,F,pts,.0145)
+         Vector((sg*.112,fr(sg*.112,hp.z-.06),hp.z-.06)),Vector((sg*.122,fr(sg*.122,1.27),1.27)),Vector((sg*.135,fr(sg*.135,1.17),1.17)),
+         Vector((sg*.15,(_frente(sg*.15,1.08)+esp(sg*.15,1.08))/2,1.08)),Vector((sg*.14,yp+.02,zc-alto/2+.12)),Vector((sg*.12,yp,zc-alto/2+.07))]
+    cinta2(V,F,pts,.0125)
 objs.append(objeto('mochila_correas',V,F,[negro]))
 print('MOCHILA',col,[o.name for o in objs])
 bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',export_animations=True)
