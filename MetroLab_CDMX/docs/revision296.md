@@ -227,3 +227,9 @@ Siguiente paso: rehacer los pesos de la mano en el cuerpo base (`mh_cuerpo.py`),
 ## 312l · Sin agarre del tubo
 
 Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.js`). Quienes van de pie ya no suben el brazo; quedan con las manos sueltas. Se reactiva cambiando la bandera cuando esté rehecha la piel de la mano.
+
+## 312o · Personal en el P.C.C.
+- Los 7 puestos (regulador, reguladora, despachador de energía, jefe de reguladores, vigilante, técnico electricista y técnica de telecomunicaciones) usan ahora los modelos nuevos, empaquetados en `dist/models/personal/<puesto>296.glb.gz`.
+- Movimientos de trabajo creados con `scripts/personajes/staffclips.py`: `teclear_sentado`, `explicar`, `revisar`, `apretar`; `contestar` y `telefono` reutilizan `celular`.
+- Alturas de silla y de manos medidas con los modelos nuevos y puestas en `SEATED296`. `STAFF_MODELS309=true`.
+- Verificado solo por software: P.C.C. 1 con 14 personas y P.C.C. 2 con 7, sin errores de JavaScript propios.
