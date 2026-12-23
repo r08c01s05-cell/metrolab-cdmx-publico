@@ -7,6 +7,32 @@ src,dst=sys.argv[1:3]
 bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=src)
 arm=next(o for o in bpy.data.objects if o.type=='ARMATURE');body=bpy.data.objects['cuerpo_mh']
 K=body.dimensions.z/1.70
+
+BUSTO=.9
+ZN=arm.data.bones['neck_01'].head_local.z
+def _ss(t):
+    t=max(0,min(1,t));return t*t*(3-2*t)
+def BW(z):return _ss((z-(ZN-.34))/.05)*_ss(((ZN-.06)-z)/.05)
+def reduce_busto():
+    b=bmesh.new();b.from_mesh(body.data);b.verts.ensure_lookup_table()
+    yn=arm.data.bones['neck_01'].head_local.y
+    reg=[v for v in b.verts if ZN-.34<v.co.z<ZN-.03 and v.co.y<yn and abs(v.co.x)<.22*K and v.link_edges]
+    orig={v.index:v.co.copy() for v in reg}
+    for _ in range(140):
+        nuevo={v:(sum((e.other_vert(v).co for e in v.link_edges),Vector((0,0,0)))/len(v.link_edges))*.6+v.co*.4 for v in reg}
+        for v,p in nuevo.items():v.co=p
+    sm={v.index:v.co.copy() for v in reg}
+    def ss(t):
+        t=max(0,min(1,t));return t*t*(3-2*t)
+    for v in reg:
+        o=orig[v.index];w=BW(o.z)*ss((.22-abs(o.x)/K)/.04)
+        v.co=o+(sm[v.index]-o)*(1-BUSTO)*w
+    for _ in range(4):
+        nuevo={v:(sum((e.other_vert(v).co for e in v.link_edges),Vector((0,0,0)))/len(v.link_edges)) for v in reg}
+        for v,p in nuevo.items():
+            o=v.co;w=BW(o.z)*ss((.20-abs(o.x)/K)/.04);v.co=o+(p-o)*.6*w
+    b.to_mesh(body.data);b.free();body.data.update()
+reduce_busto()
 vs=[];fs=[]
 for v in body.data.vertices:vs.append(v.co.copy())
 for p in body.data.polygons:fs.append(list(p.vertices))
@@ -53,29 +79,30 @@ def hacer(NOM):
     zs_=[v.co.z for v in main.data.vertices];ZT=max(zs_);ZH=min(zs_)
     mat=main.data.materials[0]
     for o in old:bpy.data.objects.remove(o,do_unlink=True)
-    EASE={'top':.006,'blusa':.010,'falda':.006,'vestido':.011}[NOM]
+    EASE={'top':.003,'blusa':.004,'falda':.004,'vestido':.005}[NOM]
     LARGA=ZH<.5*K
     def expf(z):
         if NOM=='falda':
-            fl=.10 if LARGA else .09;return .006*K+max(0,(.90*K-z))*fl
+            fl=.06 if LARGA else .05;return .004*K+max(0,(.90*K-z))*fl
         if NOM=='vestido':
-            fl=.09
-            if z>1.05*K:return .011*K
-            return .011*K+max(0,(1.05*K-z))*fl if z>.93*K else .011*K+(.12*K)*fl+max(0,(.93*K-z))*fl
-        g=.012 if NOM=='blusa' else .028
-        return EASE*K+.004*K*max(0,min(1,(1.25*K-z)/(.1*K)))+g*K*max(0,min(1,(1.0*K-z)/(.16*K)))**1.5
-    M=72;ancho=.011
-    zs=[ZT-i*.02*K for i in range(int((ZT-ZH)/(.02*K))+1)]
+            fl=.05
+            if z>1.05*K:return .005*K
+            return .005*K+max(0,(1.05*K-z))*fl if z>.93*K else .005*K+(.12*K)*fl+max(0,(.93*K-z))*fl
+        g=.004 if NOM=='blusa' else .008
+        hem=.011*K*max(0,min(1,(.97*K-z)/(.10*K)))
+        return EASE*K+.004*K*max(0,min(1,(1.25*K-z)/(.1*K)))+g*K*max(0,min(1,(1.0*K-z)/(.16*K)))**1.5+hem
+    M=96;ancho=.011
+    zs=[ZT-i*.007*K for i in range(int((ZT-ZH)/(.007*K))+1)]
     rings=[]
     for z in zs:
-        P=[(v.co.x,v.co.y) for v in body.data.vertices if abs(v.co.z-z)<ancho and v.index not in BR and (z>1.0*K or abs(v.co.x)<.235*K)]
+        P=[(v.co.x,v.co.y) for v in body.data.vertices if abs(v.co.z-z)<ancho and v.index not in BR and (z>1.0*K or abs(v.co.x)<.30*K)]
         if len(P)<6:rings.append(None);continue
         R,c=anillo(P,M,expf(z));rings.append((c,R))
     def suave_ang(R,it):
         for _ in range(it):R=[max(R[j],.25*R[j-1]+.5*R[j]+.25*R[(j+1)%M]) for j in range(M)]
         return R
-    rings=[None if r is None else (r[0],suave_ang(r[1],7)) for r in rings]      # contorno redondeado, solo hacia afuera
-    for _ in range(10):                                                            # rellena valles verticales: sin escalones ni arrugas
+    rings=[None if r is None else (r[0],suave_ang(r[1],3)) for r in rings]      # contorno redondeado, solo hacia afuera
+    for _ in range(18):                                                           # rellena valles verticales: sin escalones ni arrugas
         nuevo=[]
         for i,rg in enumerate(rings):
             if rg is None or i==0 or i==len(rings)-1 or rings[i-1] is None or rings[i+1] is None:nuevo.append(rg);continue
@@ -96,12 +123,23 @@ def hacer(NOM):
         for k in range(M):
             phi=-math.pi+2*math.pi*k/M;fila.append(len(V));V.append((c[0]+R[k]*math.cos(phi),c[1]+R[k]*math.sin(phi),z))
         filas.append(fila)
-    CL=.005
+    escote=None if NOM=='falda' else ((.04,.012) if NOM in('top','vestido') else (.05,.012))
+    ij=[0]*M
+    if escote:
+        for j in range(M):
+            phi=-math.pi+2*math.pi*j/M;fr=max(0,-math.sin(phi));bk=max(0,math.sin(phi))
+            xx=abs(V[filas[0][j]][0]);tt=max(0,min(1,(xx-.12*K)/(.06*K)));tt=tt*tt*(3-2*tt)
+            d=escote[0]*K*fr**9+escote[1]*K*bk**9+.07*K*tt
+            if d<=0:continue
+            for fl in filas:
+                if fl is None:continue
+                p=V[fl[j]];V[fl[j]]=(p[0],p[1],p[2]-d*(p[2]-ZH)/(ZT-ZH))
+    CL=.003
     P3={}
     for i,fl in enumerate(filas):
         if fl is None:continue
         for j,vi in enumerate(fl):P3[(i,j)]=Vector(V[vi])
-    for _ in range(14):
+    for _ in range(36):
         nu={}
         for (i,j),p in P3.items():
             vec=[P3.get((i,(j-1)%M)),P3.get((i,(j+1)%M)),P3.get((i-1,j)),P3.get((i+1,j))]
@@ -109,21 +147,11 @@ def hacer(NOM):
             if i==0 or len(vec)<4:nu[(i,j)]=p;continue
             q=sum(vec,Vector())/len(vec)*.5+p*.5
             h=REAL.find_nearest(q)
-            cl=CL+.006*max(0,min(1,(q.z/K-1.10)/.05))*max(0,min(1,(1.32-q.z/K)/.05))*(1 if q.y<-.02 else 0)
+            cl=CL+.009*BW(q.z)*(1 if q.y<-.02 else 0)
             if h[0] is not None and (q-h[0]).dot(h[1])<cl:q=h[0]+h[1]*cl
             nu[(i,j)]=q
         P3=nu
     for (i,j),p in P3.items():V[filas[i][j]]=tuple(p)
-    escote=None if NOM=='falda' else ((.04,.012) if NOM in('top','vestido') else (.05,.012))
-    ij=[0]*M
-    for j in (range(M) if escote else []):
-        phi=-math.pi+2*math.pi*j/M;fr=max(0,-math.sin(phi));bk=max(0,math.sin(phi))
-        d=escote[0]*K*fr**9+escote[1]*K*bk**9;tg=zs[0]-d
-        for i in range(len(zs)-1):
-            if filas[i] is None or filas[i+1] is None:break
-            if zs[i]>=tg>zs[i+1]:
-                t=(zs[i]-tg)/(zs[i]-zs[i+1]);p=V[filas[i][j]];q=V[filas[i+1][j]]
-                V[filas[i][j]]=tuple(p[m]+(q[m]-p[m])*t for m in range(3));ij[j]=i;break
     for i in range(len(zs)-1):
         a=filas[i];b=filas[i+1]
         if a is None or b is None:continue
@@ -156,7 +184,7 @@ def hacer(NOM):
     # la tela nunca entra al cuerpo
     for v in ob.data.vertices:
         h=REAL.find_nearest(v.co)
-        if h[0] is not None and (v.co-h[0]).dot(h[1])<.0075:v.co=h[0]+h[1]*.0075
+        if h[0] is not None and (v.co-h[0]).dot(h[1])<(.005+.005*BW(v.co.z)*(1 if v.co.y<-.02 else 0)):v.co=h[0]+h[1]*(.005+.005*BW(v.co.z)*(1 if v.co.y<-.02 else 0))
     def hombro(sg):
         h=REAL.ray_cast(Vector((sg*.105*K,-.01*K,1.7)),Vector((0,0,-1)))
         return h[0]+Vector((0,0,.006)) if h[0] is not None else Vector((sg*.105*K,-.01*K,1.45*K))
