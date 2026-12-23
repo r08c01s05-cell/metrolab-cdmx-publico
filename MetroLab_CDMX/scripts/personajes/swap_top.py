@@ -1,0 +1,174 @@
+# Rehace el top/blusa de una mujer ya vestida: mismo tubo por anillos, pero con contorno redondeado (sin picos en el busto)
+# y suavizado vertical fuerte (sin arrugas en la cintura). uso: python3 swap_top.py in.glb out.glb
+import bpy,bmesh,sys,math,re
+from mathutils import Vector,kdtree
+from mathutils.bvhtree import BVHTree
+src,dst=sys.argv[1:3]
+bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=src)
+arm=next(o for o in bpy.data.objects if o.type=='ARMATURE');body=bpy.data.objects['cuerpo_mh']
+K=body.dimensions.z/1.70
+vs=[];fs=[]
+for v in body.data.vertices:vs.append(v.co.copy())
+for p in body.data.polygons:fs.append(list(p.vertices))
+REAL=BVHTree.FromPolygons(vs,fs)
+kd=kdtree.KDTree(len(body.data.vertices))
+for i,v in enumerate(body.data.vertices):kd.insert(v.co,i)
+kd.balance()
+BR=set()
+for v in body.data.vertices:
+    if v.groups:
+        g=max(v.groups,key=lambda g:g.weight);nm=body.vertex_groups[g.group].name
+        if nm.startswith(('upperarm','lowerarm','hand','index','middle','pinky','ring','thumb')):BR.add(v.index)
+def hull(pts):
+    pts=sorted(set(pts))
+    def cr(o,a,b):return (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
+    lo=[]
+    for p in pts:
+        while len(lo)>=2 and cr(lo[-2],lo[-1],p)<=0:lo.pop()
+        lo.append(p)
+    up=[]
+    for p in reversed(pts):
+        while len(up)>=2 and cr(up[-2],up[-1],p)<=0:up.pop()
+        up.append(p)
+    return lo[:-1]+up[:-1]
+def anillo(P,M,exp):
+    h=hull(P);c=(sum(p[0] for p in h)/len(h),sum(p[1] for p in h)/len(h))
+    L=sorted((math.atan2(p[1]-c[1],p[0]-c[0]),math.hypot(p[0]-c[0],p[1]-c[1])) for p in h)
+    A=[x[0] for x in L]+[L[0][0]+2*math.pi];R=[x[1] for x in L]+[L[0][1]]
+    out=[]
+    for k in range(M):
+        phi=-math.pi+2*math.pi*k/M
+        if phi<A[0]:phi+=2*math.pi
+        i=0
+        while i<len(A)-2 and A[i+1]<phi:i+=1
+        t=(phi-A[i])/max(1e-9,A[i+1]-A[i]);out.append(R[i]+(R[i+1]-R[i])*t+exp)
+    return out,c
+def expf(z):
+    return EASE*K+.004*K*max(0,min(1,(1.25*K-z)/(.1*K)))+.028*K*max(0,min(1,(1.0*K-z)/(.16*K)))**1.5
+def hacer(NOM):
+    PRE=re.compile(r'^'+NOM+r'(_tirante_[ab])?$')
+    old=[o for o in bpy.data.objects if o.type=='MESH' and PRE.match(o.name)]
+    if not old:return
+    main=[o for o in old if '_tirante' not in o.name][0]
+    zs_=[v.co.z for v in main.data.vertices];ZT=max(zs_);ZH=min(zs_)
+    mat=main.data.materials[0]
+    for o in old:bpy.data.objects.remove(o,do_unlink=True)
+    EASE={'top':.006,'blusa':.010,'falda':.006,'vestido':.011}[NOM]
+    LARGA=ZH<.5*K
+    def expf(z):
+        if NOM=='falda':
+            fl=.10 if LARGA else .09;return .006*K+max(0,(.90*K-z))*fl
+        if NOM=='vestido':
+            fl=.09
+            if z>1.05*K:return .011*K
+            return .011*K+max(0,(1.05*K-z))*fl if z>.93*K else .011*K+(.12*K)*fl+max(0,(.93*K-z))*fl
+        g=.012 if NOM=='blusa' else .028
+        return EASE*K+.004*K*max(0,min(1,(1.25*K-z)/(.1*K)))+g*K*max(0,min(1,(1.0*K-z)/(.16*K)))**1.5
+    M=72;ancho=.011
+    zs=[ZT-i*.02*K for i in range(int((ZT-ZH)/(.02*K))+1)]
+    rings=[]
+    for z in zs:
+        P=[(v.co.x,v.co.y) for v in body.data.vertices if abs(v.co.z-z)<ancho and v.index not in BR and (z>1.0*K or abs(v.co.x)<.235*K)]
+        if len(P)<6:rings.append(None);continue
+        R,c=anillo(P,M,expf(z));rings.append((c,R))
+    def suave_ang(R,it):
+        for _ in range(it):R=[max(R[j],.25*R[j-1]+.5*R[j]+.25*R[(j+1)%M]) for j in range(M)]
+        return R
+    rings=[None if r is None else (r[0],suave_ang(r[1],7)) for r in rings]      # contorno redondeado, solo hacia afuera
+    for _ in range(10):                                                            # rellena valles verticales: sin escalones ni arrugas
+        nuevo=[]
+        for i,rg in enumerate(rings):
+            if rg is None or i==0 or i==len(rings)-1 or rings[i-1] is None or rings[i+1] is None:nuevo.append(rg);continue
+            c,R=rg;Ra=rings[i-1][1];Rb=rings[i+1][1]
+            nuevo.append((c,[max(R[j],.25*Ra[j]+.5*R[j]+.25*Rb[j]) for j in range(M)]))
+        rings=nuevo
+    for _ in range(10):                                                            # y un alisado pareo al final (sin entrar al cuerpo, que ya cubre el valle)
+        nuevo=[]
+        for i,rg in enumerate(rings):
+            if rg is None or i==0 or i==len(rings)-1 or rings[i-1] is None or rings[i+1] is None:nuevo.append(rg);continue
+            c,R=rg;Ra=rings[i-1][1];Rb=rings[i+1][1]
+            nuevo.append((c,[.2*Ra[j]+.6*R[j]+.2*Rb[j] if (.2*Ra[j]+.6*R[j]+.2*Rb[j])>=R[j]*.985 else R[j] for j in range(M)]))
+        rings=nuevo
+    V=[];F=[];filas=[]
+    for z,rg in zip(zs,rings):
+        if rg is None:filas.append(None);continue
+        c,R=rg;fila=[]
+        for k in range(M):
+            phi=-math.pi+2*math.pi*k/M;fila.append(len(V));V.append((c[0]+R[k]*math.cos(phi),c[1]+R[k]*math.sin(phi),z))
+        filas.append(fila)
+    CL=.005
+    P3={}
+    for i,fl in enumerate(filas):
+        if fl is None:continue
+        for j,vi in enumerate(fl):P3[(i,j)]=Vector(V[vi])
+    for _ in range(14):
+        nu={}
+        for (i,j),p in P3.items():
+            vec=[P3.get((i,(j-1)%M)),P3.get((i,(j+1)%M)),P3.get((i-1,j)),P3.get((i+1,j))]
+            vec=[q for q in vec if q is not None]
+            if i==0 or len(vec)<4:nu[(i,j)]=p;continue
+            q=sum(vec,Vector())/len(vec)*.5+p*.5
+            h=REAL.find_nearest(q)
+            cl=CL+.006*max(0,min(1,(q.z/K-1.10)/.05))*max(0,min(1,(1.32-q.z/K)/.05))*(1 if q.y<-.02 else 0)
+            if h[0] is not None and (q-h[0]).dot(h[1])<cl:q=h[0]+h[1]*cl
+            nu[(i,j)]=q
+        P3=nu
+    for (i,j),p in P3.items():V[filas[i][j]]=tuple(p)
+    escote=None if NOM=='falda' else ((.04,.012) if NOM in('top','vestido') else (.05,.012))
+    ij=[0]*M
+    for j in (range(M) if escote else []):
+        phi=-math.pi+2*math.pi*j/M;fr=max(0,-math.sin(phi));bk=max(0,math.sin(phi))
+        d=escote[0]*K*fr**9+escote[1]*K*bk**9;tg=zs[0]-d
+        for i in range(len(zs)-1):
+            if filas[i] is None or filas[i+1] is None:break
+            if zs[i]>=tg>zs[i+1]:
+                t=(zs[i]-tg)/(zs[i]-zs[i+1]);p=V[filas[i][j]];q=V[filas[i+1][j]]
+                V[filas[i][j]]=tuple(p[m]+(q[m]-p[m])*t for m in range(3));ij[j]=i;break
+    for i in range(len(zs)-1):
+        a=filas[i];b=filas[i+1]
+        if a is None or b is None:continue
+        for j in range(M):
+            k=(j+1)%M
+            if i<max(ij[j],ij[k]):continue
+            F.append([a[j],a[k],b[k],b[j]])
+    def objeto(nombre,V,F,mats,solid=0.0,uv=True):
+        me=bpy.data.meshes.new(nombre);me.from_pydata([tuple(v) for v in V],[],F);me.update()
+        for m in mats:me.materials.append(m)
+        me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
+        if uv:
+            u=me.uv_layers.new(name='UVMap')
+            for lp in me.loops:
+                c=me.vertices[lp.vertex_index].co;u.data[lp.index].uv=((c.x+c.y)/.028,c.z/.028)
+        ob=bpy.data.objects.new(nombre,me);bpy.context.collection.objects.link(ob)
+        if solid:
+            for o_ in bpy.context.selected_objects:o_.select_set(False)
+            bpy.context.view_layer.objects.active=ob;ob.select_set(True)
+            so=ob.modifiers.new('g','SOLIDIFY');so.thickness=solid;so.offset=0;bpy.ops.object.modifier_apply(modifier='g')
+        bn={g.index:g.name for g in body.vertex_groups}
+        for g in arm.data.bones:ob.vertex_groups.new(name=g.name)
+        for v in ob.data.vertices:
+            _,i,_d=kd.find(v.co)
+            for g in body.data.vertices[i].groups:
+                if g.weight>.01:ob.vertex_groups[bn[g.group]].add([v.index],g.weight,'REPLACE')
+        ob.parent=arm;mo=ob.modifiers.new('Armature','ARMATURE');mo.object=arm
+        return ob
+    ob=objeto(NOM,V,F,[mat],solid=.0045)
+    # la tela nunca entra al cuerpo
+    for v in ob.data.vertices:
+        h=REAL.find_nearest(v.co)
+        if h[0] is not None and (v.co-h[0]).dot(h[1])<.0075:v.co=h[0]+h[1]*.0075
+    def hombro(sg):
+        h=REAL.ray_cast(Vector((sg*.105*K,-.01*K,1.7)),Vector((0,0,-1)))
+        return h[0]+Vector((0,0,.006)) if h[0] is not None else Vector((sg*.105*K,-.01*K,1.45*K))
+    f0=filas[0];ring=[(V[i],i) for i in f0];yc=sum(p[0][1] for p in ring)/len(ring)
+    for sg,n in (((1,'a'),(-1,'b')) if NOM!='falda' else ()):
+        fr=min((p for p in ring if p[0][1]<yc),key=lambda p:abs(p[0][0]-sg*.075*K))[0]
+        bk=min((p for p in ring if p[0][1]>=yc),key=lambda p:abs(p[0][0]-sg*.075*K))[0]
+        s=hombro(sg);P=[Vector(fr),s+Vector((0,-.008,0)),s+Vector((0,.008,0)),Vector(bk)];VV=[];Fq=[]
+        for p in P:VV+=[p+Vector((-.01,0,0)),p+Vector((.01,0,0))]
+        for i in range(3):Fq.append([2*i,2*i+1,2*i+3,2*i+2])
+        objeto(NOM+'_tirante_'+n,VV,Fq,[mat],solid=.0045)
+    print('PRENDA',NOM,round(ZH,3),round(ZT,3))
+
+for _n in ('top','blusa','falda','vestido'):hacer(_n)
+bpy.ops.export_scene.gltf(filepath=dst,export_format='GLB',export_animations=True);print('LISTO',dst)
