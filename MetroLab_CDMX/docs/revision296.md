@@ -271,3 +271,11 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Tela con más trama visible (jersey en blusa, top y vestido; popelina en falda), con tamaño de trama mayor para que se vea.
 - Ribete en el escote y en el dobladillo; esquinas del escote redondeadas; borde superior ajustado al cuerpo, sin aletas en los costados.
 - Quedan pendientes: tacones, botas/casco/chaleco, variante niño, bóxer, sonrisa real, agarre del tubo.
+
+## 312x: escote redondo y tirantes de las mujeres
+- Blusa, top y vestido de las mujeres con escote redondo en U: la prenda sube hasta la clavícula, la abertura se redondea entre los tirantes y el borde se ajusta al cuerpo (`swap_top4.py`, que sustituye a `swap_top3.py` en la cadena `cadena2.sh`).
+- Tirantes anchos (3,3 cm) que descansan sobre el hombro, con arranque en el borde del escote y sin cruzarse con el cuello.
+- Los tirantes ahora se apoyan en la malla cruda del cuerpo y no en la evaluada con el esqueleto: en la adulta mayor la malla evaluada daba una superficie errónea y el tirante se levantaba. Con eso la adulta mayor vuelve a llevar tirantes.
+- Se limita el ancho de la prenda en la zona de la axila y el borde elástico llega más abajo para que no queden aletas; en el frente todavía se ve un pequeño vuelo en la sisa de la blusa.
+- Verificación solo por software (SwiftShader): sim_check sin errores, PCC con 14 y 7 personas de personal. No se ha probado en una GPU real.
+- Sin hacer: tacones, botas/casco/chaleco para mujeres, variante niño, variante bóxer, puños de manga larga, sonrisa real, agarre del tubo.
