@@ -243,3 +243,10 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Top, blusa, falda y vestido de las siete mujeres se rehicieron con `scripts/personajes/swap_top.py`: el contorno de cada anillo se redondea (antes salía en polígono, por eso el pecho se veía triangular) y la malla se suaviza sin entrar al cuerpo (antes la cintura se arrugaba y las faldas largas tenían bandas horizontales).
 - Se instalaron también la reguladora y la técnica de telecomunicaciones del P.C.C.
 - Verificado solo por software.
+
+## 312t · Ropa femenina ajustada y busto a 0.9
+- Top, blusa, falda y vestido se ajustan al cuerpo como la ropa del hombre (holgura de unos 3 a 5 mm en vez de 6 a 17 mm). El dobladillo del top queda por fuera del pantalón o la falda.
+- El busto del cuerpo se reduce a 0.9 de su relevo (`BUSTO` en `swap_top.py`), y se suaviza el relieve del pezón para que no asome por la tela. La zona se ubica con la altura del hueso `neck_01`, porque la estatura no sirve de referencia en todos los modelos.
+- El escote ya no se corta por filas, sino que se comprime la tela por columna, así que no queda dentado.
+- Las mochilas se rehicieron encima de la ropa nueva.
+- Verificado solo por software.
