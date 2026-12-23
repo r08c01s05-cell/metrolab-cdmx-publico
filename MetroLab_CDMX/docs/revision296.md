@@ -233,3 +233,8 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Movimientos de trabajo creados con `scripts/personajes/staffclips.py`: `teclear_sentado`, `explicar`, `revisar`, `apretar`; `contestar` y `telefono` reutilizan `celular`.
 - Alturas de silla y de manos medidas con los modelos nuevos y puestas en `SEATED296`. `STAFF_MODELS309=true`.
 - Verificado solo por software: P.C.C. 1 con 14 personas y P.C.C. 2 con 7, sin errores de JavaScript propios.
+
+## 312p · Bolsas
+- Se quitaron los bolsos cruzados de `oficinista_mujer` y `usuaria_mujer_a` (también de la reguladora del P.C.C.).
+- Mochilas rehechas en `joven_mujer`, `estudiante_mujer` y `estudiante_hombre` con `scripts/personajes/swap_bolsas.py`: más chicas y separadas de la espalda, con tapa, bolsillo frontal, bolsillos laterales, base oscura, asa y correas anchas. La técnica de telecomunicaciones del P.C.C. usa la misma mochila.
+- Verificado solo por software.
