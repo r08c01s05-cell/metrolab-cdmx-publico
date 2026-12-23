@@ -26,9 +26,10 @@ for o in [o for o in bpy.data.objects if o.type=='MESH' and re.search(r'_tirante
         n=BV.find_nearest(p)
         if n[0] is not None and (h[0] is None or n[0].z>h[0].z):return n[0],n[1]
         return (h[0],h[1]) if h[0] is not None else (None,None)
+    CHAL=o.name.startswith('chaleco');LIFT=.007 if CHAL else 0
     def sup(p):
         h=golpe(p)
-        return min(h[0].z,max(P0.z,S.z,P3.z)) if h[0] is not None else p.z
+        return (min(h[0].z,max(P0.z,S.z,P3.z)) if h[0] is not None else p.z)+LIFT
     n=10;path=[]
     for a,b in ((P0,S),(S,P3)):
         for i in range(0,n):path.append(a+(b-a)*(i/n))
@@ -40,7 +41,7 @@ for o in [o for o in bpy.data.objects if o.type=='MESH' and re.search(r'_tirante
     for _ in range(4):
         pts=[pts[0]]+[pts[i-1]*.25+pts[i]*.5+pts[i+1]*.25 for i in range(1,len(pts)-1)]+[pts[-1]]
         pts=[pts[0]]+[Vector((q.x,q.y,max(q.z,sup(q)+.0065))) for q in pts[1:-1]]+[pts[-1]]
-    hw=.0165;th=.0026;VV=[];FF=[]
+    hw=.031 if CHAL else .0165;th=.0026;VV=[];FF=[]
     for i,q in enumerate(pts):
         t=(pts[min(i+1,len(pts)-1)]-pts[max(i-1,0)]).normalized()
         h=golpe(q);nrm=h[1].copy() if h[1] is not None else Vector((0,0,1))
