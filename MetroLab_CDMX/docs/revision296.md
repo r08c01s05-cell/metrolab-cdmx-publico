@@ -279,3 +279,12 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Se limita el ancho de la prenda en la zona de la axila y el borde elástico llega más abajo para que no queden aletas; en el frente todavía se ve un pequeño vuelo en la sisa de la blusa.
 - Verificación solo por software (SwiftShader): sim_check sin errores, PCC con 14 y 7 personas de personal. No se ha probado en una GPU real.
 - Sin hacer: tacones, botas/casco/chaleco para mujeres, variante niño, variante bóxer, puños de manga larga, sonrisa real, agarre del tubo.
+
+## 312y: técnica del PCC con equipo de seguridad y ropa que sigue al torso
+- La técnica de telecomunicaciones del PCC salía con mochila y short porque se armaba desde `joven_mujer` (regresión de la 312v). Ahora parte de `estudiante_mujer` (pantalón largo), sin mochila, con chaleco reflectante naranja con dos bandas, casco amarillo y tenis. El casco y el chaleco se arman en `scripts/personajes/swap_epp.py` y se encadenan con `scripts/personajes/cadena_epp.sh`.
+- El chaleco se calcula como una segunda prenda por anillos que queda siempre por fuera de la blusa (se empuja radialmente contra la malla de la blusa, 7,5 mm), con escote menos profundo que el de la blusa, tirantes de 6 cm y tela de sarga con bandas.
+- Pesos de la ropa: los vértices de blusa, top, vestido y falda por debajo de la axila toman los pesos del torso y no los del brazo (mezcla suave entre 7 cm bajo la axila). Antes, al levantar el brazo (celular, tubo, revisar, apretar) el costado de la prenda se estiraba hacia la mano. `swap_epp.py` sustituye a `swap_top4.py` en `cadena2.sh`.
+- Tirantes: el chaleco usa tirante más ancho y elevado 7 mm sobre el de la blusa.
+- Mujeres ya existentes: cintura y borde de la blusa sobre la falda revisados de cerca, sin cambios.
+- Verificación solo por software (SwiftShader): sim_check sin errores, PCC con 14 y 7 personas de personal. No se probó en una GPU real. Con el brazo levantado se ve un pequeño hueco oscuro en la axila donde se ve el interior del cuerpo; viene de la deformación del brazo y no de la ropa.
+- Sin hacer: tacones, botas para mujeres, variante niño, variante bóxer, puños de manga larga, sonrisa real, agarre del tubo.

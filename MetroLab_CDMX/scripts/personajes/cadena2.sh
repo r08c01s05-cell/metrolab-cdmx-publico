@@ -10,7 +10,7 @@ for p in "oficinista_mujer b11/glb" "usuaria_mujer_a b11/glb" "viajera_mujer b9/
 python3 glb2json.py $W/src $W/json >/dev/null
 python3 restpose.py $W/json $A $L >/dev/null
 python3 json2glb.py $W/json $W/pre
-for f in $W/pre/*.glb;do n=$(basename $f);python3 swap_top4.py $f $W/t/$n >/dev/null 2>&1||echo FALLO_TOP $n;done
+for f in $W/pre/*.glb;do n=$(basename $f);python3 swap_epp.py $f $W/t/$n >/dev/null 2>&1||echo FALLO_TOP $n;done
 for n in joven_mujer estudiante_mujer;do python3 swap_bolsas.py $W/t/$n.glb $W/g1/$n.glb mochila >/dev/null 2>&1||echo FALLO_BOLSA $n;done
 for f in $W/t/*.glb;do n=$(basename $f .glb);[ -f $W/g1/$n.glb ]||cp $f $W/g1/$n.glb;done
 for f in $W/g1/*.glb;do n=$(basename $f .glb);m=shell;case $n in oficinista_mujer|usuaria_mujer_a|viajera_mujer);;*)m=nada;;esac;python3 hair_shell.py $f $W/g2/$n.glb $m >/dev/null 2>&1||echo FALLO_PELO $n;done
@@ -21,3 +21,5 @@ python3 rigclips.py $W/j2 >/dev/null
 mkdir -p $W/j2s;rm -rf $W/j2s/*;cp $W/j2/* $W/j2s/;python3 staffclips.py $W/j2s >/dev/null 2>&1
 python3 prep.py $W/j2 $W/rt >/dev/null 2>&1;python3 prep.py $W/j2s $W/rts >/dev/null 2>&1
 ls $W/rt|wc -l;ls $W/glb
+
+./cadena_epp.sh
