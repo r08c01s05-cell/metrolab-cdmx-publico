@@ -1,10 +1,12 @@
 {
- "version": "borrador-L2-1",
+ "version": "borrador-L2-2",
  "fecha_corte": "2026-12-24",
  "alcance": "Paquete público preliminar de la Línea 2. No está conectado al simulador ni a datos.json.",
  "esquema_notas": [
   "Mismos campos que dist/datos.json para estaciones, interestaciones y lineas.",
-  "Campos extra de L2: estaciones_vinculadas, cambios_2026, apertura, resolucion_m."
+  "Campos extra de L2: estaciones_vinculadas, cambios_2026, apertura, resolucion_m, accesibilidad, intervenida_2026_segun_prensa, cierres_prensa_2026, longitud_interestacion_detallada_m, distancia_en_linea_recta_m.",
+  "Los datos hallados en la red llevan fuente y confianza (media o baja). Ninguno es dato oficial del Metro.",
+  "Coordenadas, tipo_anden y accesos ya no son null donde la ficha pública los da; en datos.json siguen en null."
  ],
  "linea": {
   "linea": 2,
@@ -20,9 +22,45 @@
     "modelo": "NM-02",
     "nombre": "Neumático Mexicano 2002",
     "rodadura": "neumática",
-    "cantidad": null,
-    "composicion": "9 coches comunicados entre sí (Wikipedia)",
-    "fuente": "WIKI-NM02"
+    "cantidad": 45,
+    "composicion": "9 coches comunicados entre sí",
+    "composicion_coches": "Mc+T+M+M+T+M+M+T+Mc",
+    "coches_totales": 405,
+    "fabricantes": "Bombardier y CAF (17 trenes de CAF, el resto de Bombardier)",
+    "longitud_tren_m": 150.9,
+    "ancho_m": 2.5,
+    "alto_m": 3.6,
+    "capacidad_pasajeros": [
+     {
+      "valor": 1460,
+      "nota": "con 6 pasajeros por m², Wikipedia en inglés",
+      "fuente": "WIKI-NM02"
+     },
+     {
+      "valor": 1530,
+      "nota": "ficha de la categoría NM-02 en Wikimedia Commons",
+      "fuente": "COMMONS-NM02"
+     },
+     {
+      "valor": 2000,
+      "nota": "cifra redonda dicha por el director del Metro (Crónica, 22 de junio de 2026)",
+      "fuente": "PRENSA-FLOTA-2026"
+     }
+    ],
+    "velocidad_maxima_kmh": {
+     "valor": 70,
+     "fuente": "COMMONS-NM02",
+     "confianza": "baja",
+     "nota": "Dato del tren, no límite de la línea."
+    },
+    "en_servicio_desde": 2005,
+    "zapatas_de_freno_por_tren": 140,
+    "fuente": "WIKI-NM02",
+    "confianza": "media",
+    "discrepancias": [
+     "El Universal (2005) habla de 31 trenes al estrenarse y Wikipedia de 45 en total.",
+     "La copia de Wikipedia dice que el NM-02 sirve también en la L7; no se confirmó."
+    ]
    }
   ],
   "flota_indicaciones_prensa_2026": {
@@ -31,13 +69,58 @@
    "trenes_en_revision_general_anunciada": 28,
    "meta_trenes_en_operacion": 32,
    "trenes_recuperados_reincorporados": 7,
-   "estado": "Cifras de prensa de 2025 y 2026 que no coinciden entre sí; no sustituyen un inventario."
+   "trenes_en_operacion_antes_de_obras": 28,
+   "trenes_en_operacion_julio_2026": 34,
+   "fuente_operacion_julio_2026": "PRENSA-FLOTA-2026",
+   "estado": "Cifras de prensa de 2025 y 2026 que no coinciden entre sí; no sustituyen un inventario. En julio de 2026 la jefa de Gobierno dijo 34 trenes en operación contra 28 antes (Publimetro, La Razón, Crónica); Expansión y Chilango dicen 27 contra 34, y las notas hablan de seis o siete trenes recuperados."
   },
   "taller": "Tasqueña",
   "traccion": {
    "tension_V_cc": 750,
    "captacion": "barra guía",
-   "fuente": "WIKI-L2"
+   "fuente": "WIKI-L2",
+   "trabajos_2026": [
+    "Mantenimiento mayor de transformadores, rectificadores y cableado (Récord, 3 de febrero de 2026).",
+    "Sustitución de cableado de tracción en un tramo que la nota no completa (Crónica, 22 de junio de 2026).",
+    "Rehabilitación de 25 subestaciones de alumbrado y fuerza por 188 millones de pesos (TV Azteca)."
+   ],
+   "nota": "No se encontró cuántas subestaciones de rectificación tiene la línea ni dónde están."
+  },
+  "operacion": {
+   "velocidad_de_operacion_kmh": {
+    "valor": 36,
+    "fuente": "WIKI-L2",
+    "confianza": "baja",
+    "nota": "Cifra de la ficha de la línea en inglés; sin otra fuente."
+   },
+   "tiempo_recorrido_programado_min": {
+    "valor": 38,
+    "fuente": "TRANSIT-APP",
+    "confianza": "baja",
+    "nota": "Un resultado de Transit para la salida de las 4:00 de Tasqueña a Cuatro Caminos."
+   },
+   "intervalos_en_prensa": [
+    {
+     "texto": "Entre 4 y 5 minutos con 16 trenes en circulación, en pilotaje automático.",
+     "fecha": null,
+     "fuente": "PRENSA-OPERACION",
+     "confianza": "baja",
+     "nota": "Nota sobre un reinicio de servicio; la fecha no aparece en el resultado de búsqueda."
+    }
+   ],
+   "pendiente": "Intervalos oficiales por hora y sentido, y tiempos de recorrido por interestación."
+  },
+  "senalizacion_y_control": {
+   "pilotaje_automatico": {
+    "frecuencia_khz": 135,
+    "instalado": "1975 a 1985",
+    "fuente": "WIKI-L2-ES",
+    "confianza": "media",
+    "nota": "Copia antigua de Wikipedia en español."
+   },
+   "estado_percibido": "Una nota de prensa sin fecha visible decía que señalización, pilotaje automático y vías no se habían renovado desde 1970 (nota «Tiene la Línea del Futuro modernización a medias» en vLex).",
+   "trabajos_2026": "Se anunció la modernización del pilotaje automático y del mando centralizado (Récord, febrero y abril de 2026); no se confirmó que se haya hecho.",
+   "fuente": "PRENSA-OPERACION"
   },
   "tramos": {
    "subterraneo": {
@@ -54,9 +137,25 @@
   "rehabilitacion_2026": {
    "inicio": "2026-02-09",
    "reinauguracion_cuatro_estaciones": "2026-06-22",
-   "estaciones_intervenidas_segun_prensa": 19,
+   "entrega_bellas_artes_hidalgo_allende": "2026-07-07",
+   "estaciones_intervenidas_segun_prensa": 16,
+   "nota_estaciones": "Son 16 estaciones de Tasqueña a Revolución. La cifra de 19 que citó Crónica cuenta estaciones de varias líneas.",
    "inversion_mdp": 2200,
-   "fuente": "PRENSA-L2-2026"
+   "inversion_mdp_anunciada_antes": [
+    1600,
+    1730
+   ],
+   "trabajos_informados": [
+    "Rehabilitación estructural y rectificación de vía, y cambio de durmientes.",
+    "25 cárcamos de bombeo por 21 millones de pesos.",
+    "Red contra incendios en toda la línea (unos 38 km, según una nota).",
+    "Unas 800 cámaras de videovigilancia en la línea; 202 solo en Bellas Artes, Hidalgo y Allende.",
+    "Sistema de información al usuario en 8 estaciones.",
+    "Más de 6,300 m² de pisos, casi 7,000 m² impermeabilizados y más de 1,800 luminarias LED; la nota de Crónica del 22 de junio no aclara si es de las cuatro estaciones entregadas ese día o de toda la línea.",
+    "Trenes: luces LED, ventiladores recuperados, paredes y techos mejorados, 75 % de los vidrios atendidos y plásticos antiderrapantes en algunos asientos."
+   ],
+   "nota_trabajos": "Cifras de prensa de gobierno; cada una viene de una nota distinta y no se contrastó con documentos del Metro.",
+   "fuente": "PRENSA-OBRAS-2026"
   }
  },
  "estaciones": [
@@ -72,15 +171,36 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.459592,
+    "lon": -99.215899,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 2,
+    "vias": 3,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Está en el municipio de Naucalpan (Estado de México), no en una alcaldía de la CDMX.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Está en el municipio de Naucalpan (Estado de México), no en una alcaldía de la CDMX. Terminal con tres vías. Wikipedia lista salidas con letras a ambos lados, pero la lista repite letras y no se copió.",
    "cambios_2026": null,
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
@@ -135,13 +255,29 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.458763,
+    "lon": -99.203153,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -200,15 +336,36 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.459349,
+    "lon": -99.189205,
+    "fuente": "WIKI-EST",
+    "confianza": "baja",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 4,
+    "vias": 4,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Cuatro andenes laterales y cuatro vías cuentan la estación completa con L7; Wikipedia no desglosa L2.",
    "cambios_2026": null,
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
@@ -263,13 +420,34 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.457448,
+    "lon": -99.182038,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
-   "accesos": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
+   "accesos": {
+    "cantidad": 2,
+    "detalle": "Dos accesos, uno al norte y otro al sur.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -326,13 +504,29 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.452147,
+    "lon": -99.1747,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -389,13 +583,29 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.449354,
+    "lon": -99.172254,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -452,13 +662,29 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.4444,
+    "lon": -99.1674,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -515,13 +741,34 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.441706,
+    "lon": -99.161096,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
-   "accesos": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
+   "accesos": {
+    "cantidad": 2,
+    "detalle": "Dos salidas.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": false,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -578,15 +825,36 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.439561,
+    "lon": -99.155431,
+    "fuente": "WIKI-EST",
+    "confianza": "baja",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. La ficha en español da 19.4392, -99.154347, más de 100 m de diferencia; hay que contrastar con SEMOVI.",
    "cambios_2026": null,
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
@@ -643,16 +911,37 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.437295,
+    "lon": -99.147105,
+    "fuente": "WIKI-EST",
+    "confianza": "baja",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 4,
+    "vias": 4,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "parcial",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": null,
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Cuatro andenes laterales y cuatro vías cuentan la estación completa con L3; Wikipedia no desglosa L2.",
+   "cambios_2026": "Según prensa: Entregada el 7 de julio de 2026 con candelabros y una imagen que busca recordar el Palacio de Bellas Artes.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -710,16 +999,42 @@
    "estaciones_vinculadas": [
     "L8-02"
    ],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.436243,
+    "lon": -99.141955,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": 4,
+    "alcance_del_conteo": "L2",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
-   "accesos": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
+   "accesos": {
+    "cantidad": 8,
+    "detalle": "Ocho direcciones de acceso en la ficha en español: dos en Av. Hidalgo junto a la Alameda, una en Cerrada 2 de Abril, una en Av. Hidalgo junto al Palacio y cuatro sobre el Eje Central. No se sabe si incluyen las de L8.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "accesibilidad": {
+    "estado": "parcial",
+    "detalle": "La ficha en inglés dice accesible y la ficha en español dice accesibilidad parcial.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": null,
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Las cuatro vías son de la estación completa (L2 y L8).",
+   "cambios_2026": "Según prensa: Pisos y muros con materiales que imitan el Palacio de Bellas Artes, luminarias parecidas a las del Palacio y letreros de estilo Art Decó. Entregada el 7 de julio de 2026; una nota anterior decía que aún faltaban letreros con el nombre.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -773,16 +1088,32 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.435514,
+    "lon": -99.137406,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": null,
+   "cambios_2026": "Según prensa: Entregada el 7 de julio de 2026 con pisos, muros, señalética, luces LED, cámaras, taquillas, escaleras eléctricas y accesos renovados.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -836,16 +1167,46 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.433248,
+    "lon": -99.1329,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
-   "accesos": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
+   "accesos": {
+    "cantidad": 6,
+    "detalle": "Seis salidas.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "accesibilidad": {
+    "estado": "parcial",
+    "detalle": "Un elevador, según la ficha.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": {
+    "texto": "Cerrada desde principios de junio de 2026; una nota de Chilango la daba aún cerrada.",
+    "fuente": "PRENSA-OBRAS-2026",
+    "confianza": "media"
+   },
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": "Afluencia en cero 33 días desde el 9 de febrero de 2026: cierre por obras probable, no confirmado en documento. Su aspecto pudo cambiar.",
+   "cambios_2026": "Afluencia en cero 33 días desde el 9 de febrero de 2026: la prensa confirma cierre por obras. Su aspecto pudo cambiar.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -903,15 +1264,36 @@
    "estaciones_vinculadas": [
     "L1-10"
    ],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.425336,
+    "lon": -99.132943,
+    "fuente": "WIKI-EST",
+    "confianza": "baja",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 4,
+    "vias": 4,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "Cajón subterráneo (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Cuatro andenes laterales y cuatro vías cuentan la estación completa con L1; Wikipedia no desglosa L2.",
    "cambios_2026": null,
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
@@ -966,16 +1348,41 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.418597,
+    "lon": -99.134145,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 1,
+    "vias": 2,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": {
+    "texto": "Cerrada desde el 17 de marzo de 2026.",
+    "fuente": "PRENSA-OBRAS-2026",
+    "confianza": "media"
+   },
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": "Afluencia en cero 87 días desde el 9 de febrero de 2026: cierre por obras probable, no confirmado en documento. Su aspecto pudo cambiar.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. En el camellón de la Calzada San Antonio Abad. La ficha dice reconstruida en 2026.",
+   "cambios_2026": "Afluencia en cero 87 días desde el 9 de febrero de 2026: la prensa confirma cierre por obras. Su aspecto pudo cambiar. Según prensa: Cristalería de las cubiertas sustituida por completo, según Publimetro (20 de mayo de 2026).",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -1034,16 +1441,39 @@
    "estaciones_vinculadas": [
     "L8-07"
    ],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.40917,
+    "lon": -99.13556,
+    "fuente": "WIKI-EST",
+    "confianza": "baja",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
    "tipo_anden": null,
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
-   "accesos": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
+   "accesos": {
+    "cantidad": 2,
+    "detalle": "L2 tiene dos accesos, uno al este (Vista Alegre) y otro al oeste (Obrera). El pasillo elevado de transbordo L2 a L9 mide unos 200 m.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": "La ficha cuenta dos o cuatro elevadores según el apartado.",
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": {
+    "texto": "Cierre total o parcial durante las obras; una nota de Chilango anuncia su apertura después del 22 de junio.",
+    "fuente": "PRENSA-OBRAS-2026",
+    "confianza": "media"
+   },
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": "Afluencia en cero 42 días desde el 9 de febrero de 2026: cierre por obras probable, no confirmado en documento. Su aspecto pudo cambiar.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Wikipedia describe dos andenes laterales y uno central por línea (solución española) y no desglosa el andén de L2.",
+   "cambios_2026": "Afluencia en cero 42 días desde el 9 de febrero de 2026: la prensa confirma cierre por obras. Su aspecto pudo cambiar.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -1097,16 +1527,46 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.400808,
+    "lon": -99.136891,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 1,
+    "vias": 2,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
-   "accesos": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
+   "accesos": {
+    "cantidad": 2,
+    "detalle": "Dos salidas, una al este y otra al oeste.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "accesibilidad": {
+    "estado": "no",
+    "detalle": "Wikipedia la marca no accesible; no se encontró si cambió con la remodelación de 2026.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": {
+    "texto": "Cierre parcial durante las obras.",
+    "fuente": "PRENSA-OBRAS-2026",
+    "confianza": "media"
+   },
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": "Afluencia en cero 23 días desde el 9 de febrero de 2026: cierre por obras probable, no confirmado en documento. Su aspecto pudo cambiar.",
+   "cambios_2026": "Afluencia en cero 23 días desde el 9 de febrero de 2026: la prensa confirma cierre por obras. Su aspecto pudo cambiar.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -1160,13 +1620,34 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.3952,
+    "lon": -99.1377,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 1,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -1223,13 +1704,34 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.38753,
+    "lon": -99.138994,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 1,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
    "cambios_2026": null,
@@ -1286,16 +1788,46 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.379474,
+    "lon": -99.140217,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 1,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
-   "accesos": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
+   "accesos": {
+    "cantidad": null,
+    "detalle": "Accesos a los lados este y oeste.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": {
+    "texto": "Cerrada entre mayo y junio de 2026.",
+    "fuente": "PRENSA-OBRAS-2026",
+    "confianza": "media"
+   },
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": "Afluencia en cero 40 días desde el 9 de febrero de 2026: cierre por obras probable, no confirmado en documento. Su aspecto pudo cambiar.",
+   "cambios_2026": "Afluencia en cero 40 días desde el 9 de febrero de 2026: la prensa confirma cierre por obras. Su aspecto pudo cambiar.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -1349,16 +1881,41 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.3698,
+    "lon": -99.1416,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 1,
+    "vias": null,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": {
+    "texto": "Cerrada entre mayo y junio de 2026; reabierta el 22 de junio.",
+    "fuente": "PRENSA-OBRAS-2026",
+    "confianza": "media"
+   },
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": "Reinaugurada el 22 de junio de 2026 tras remodelación; su aspecto actual difiere del anterior.",
+   "cambios_2026": "Reinaugurada el 22 de junio de 2026 tras remodelación; su aspecto actual difiere del anterior. Según prensa: Murales nuevos en el vestíbulo.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -1414,15 +1971,31 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.361883,
+    "lon": -99.142942,
+    "fuente": "WIKI-EST",
+    "confianza": "baja",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": null,
+    "cantidad": null,
+    "vias": 4,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "baja"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": null,
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. La ficha dice una isla y dos laterales con cuatro vías, mezclando L2 y L12 sin decir cuál es de cada una.",
    "cambios_2026": "Reinaugurada el 22 de junio de 2026 tras remodelación; su aspecto actual difiere del anterior.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
@@ -1477,16 +2050,37 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.353259,
+    "lon": -99.145002,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "isla",
+    "cantidad": 1,
+    "vias": 2,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": null,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
    "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI.",
-   "cambios_2026": "Reinaugurada el 22 de junio de 2026 tras remodelación; su aspecto actual difiere del anterior.",
+   "cambios_2026": "Reinaugurada el 22 de junio de 2026 tras remodelación; su aspecto actual difiere del anterior. Según prensa: Muros verdes con macetas de plantas y flores.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -1540,16 +2134,37 @@
    "estado": "borrador_publico",
    "complejo_compartido": null,
    "estaciones_vinculadas": [],
-   "coordenadas": null,
+   "coordenadas": {
+    "lat": 19.344168,
+    "lon": -99.142685,
+    "fuente": "WIKI-EST",
+    "confianza": "media",
+    "nota": "Punto aproximado de la ficha pública; no es la posición del andén."
+   },
    "cota_anden_m": null,
    "ancho_anden_m": null,
-   "tipo_anden": null,
+   "tipo_anden": {
+    "tipo": "lateral",
+    "cantidad": 2,
+    "vias": 2,
+    "alcance_del_conteo": "estacion",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
    "lado_apertura_por_sentido": null,
-   "tipo_construccion_actual": null,
+   "tipo_construccion_actual": "En superficie; muros de concreto reforzado sobre zapatas corridas (según Wikipedia en español)",
    "accesos": null,
+   "accesibilidad": {
+    "estado": "sí",
+    "detalle": "Elevadores, guía podotáctil y braille, según la ficha.",
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "intervenida_2026_segun_prensa": true,
+   "cierres_prensa_2026": null,
    "geometria_3d": null,
-   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Terminal con correspondencia al Tren Ligero a Xochimilco (no Metro). Taller Tasqueña de trenes NM-02.",
-   "cambios_2026": "Reinaugurada el 22 de junio de 2026 tras remodelación; su aspecto actual difiere del anterior.",
+   "notas": "Datos de orden, nivel, transbordos y alcaldía tomados de Wikipedia (en); falta contrastar con capa de SEMOVI. Terminal con correspondencia al Tren Ligero a Xochimilco (no Metro). Taller Tasqueña de trenes NM-02. Patio y taller de trenes junto a la estación.",
+   "cambios_2026": "Reinaugurada el 22 de junio de 2026 tras remodelación; su aspecto actual difiere del anterior. Según prensa: Puertas automáticas nuevas en los accesos y pasillos de acceso continuo en lugar de torniquetes.",
    "afluencia_referencia": {
     "fuente": "CSV-DIARIA",
     "mes": "2026-07",
@@ -1598,7 +2213,18 @@
    "linea": 2,
    "origen": "L2-01",
    "destino": "L2-02",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mucho_menor",
+    "razon_recta_sobre_distancia": 0.74,
+    "distancia_usada_m": 1800
+   },
    "longitud_interestacion_publicada_m": 1800,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 1340,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1614,7 +2240,18 @@
    "linea": 2,
    "origen": "L2-02",
    "destino": "L2-03",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.92,
+    "distancia_usada_m": 1600
+   },
    "longitud_interestacion_publicada_m": 1600,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 1464,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1630,7 +2267,18 @@
    "linea": 2,
    "origen": "L2-03",
    "destino": "L2-04",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.12,
+    "distancia_usada_m": 700
+   },
    "longitud_interestacion_publicada_m": 700,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 781,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1646,7 +2294,18 @@
    "linea": 2,
    "origen": "L2-04",
    "destino": "L2-05",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.21,
+    "distancia_usada_m": 800
+   },
    "longitud_interestacion_publicada_m": 800,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 969,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1662,7 +2321,18 @@
    "linea": 2,
    "origen": "L2-05",
    "destino": "L2-06",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mucho_menor",
+    "razon_recta_sobre_distancia": 0.67,
+    "distancia_usada_m": 600
+   },
    "longitud_interestacion_publicada_m": 600,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 403,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1678,7 +2348,18 @@
    "linea": 2,
    "origen": "L2-06",
    "destino": "L2-07",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.07,
+    "distancia_usada_m": 700
+   },
    "longitud_interestacion_publicada_m": 700,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 750,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1694,7 +2375,18 @@
    "linea": 2,
    "origen": "L2-07",
    "destino": "L2-08",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.91,
+    "distancia_usada_m": 800
+   },
    "longitud_interestacion_publicada_m": 800,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 726,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1710,7 +2402,18 @@
    "linea": 2,
    "origen": "L2-08",
    "destino": "L2-09",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.8,
+    "distancia_usada_m": 800
+   },
    "longitud_interestacion_publicada_m": 800,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 640,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1726,7 +2429,18 @@
    "linea": 2,
    "origen": "L2-09",
    "destino": "L2-10",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.3,
+    "distancia_usada_m": 700
+   },
    "longitud_interestacion_publicada_m": 700,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 909,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1742,7 +2456,18 @@
    "linea": 2,
    "origen": "L2-10",
    "destino": "L2-11",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.92,
+    "distancia_usada_m": 600
+   },
    "longitud_interestacion_publicada_m": 600,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 553,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1758,7 +2483,18 @@
    "linea": 2,
    "origen": "L2-11",
    "destino": "L2-12",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.97,
+    "distancia_usada_m": 500
+   },
    "longitud_interestacion_publicada_m": 500,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 484,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1774,7 +2510,22 @@
    "linea": 2,
    "origen": "L2-12",
    "destino": "L2-13",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.89,
+    "distancia_usada_m": 602
+   },
    "longitud_interestacion_publicada_m": 800,
+   "longitud_interestacion_detallada_m": {
+    "valor": 602,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "distancia_en_linea_recta_m": {
+    "valor": 535,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1783,14 +2534,29 @@
    "curvas": null,
    "velocidad_limite": null,
    "subestaciones_asociadas": null,
-   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico."
+   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico. La ficha de la estación da 602 m, 198 m menos que la tabla de la línea; no se resolvió cuál es mejor."
   },
   {
    "id": "L2-T13",
    "linea": 2,
    "origen": "L2-13",
    "destino": "L2-14",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.18,
+    "distancia_usada_m": 745
+   },
    "longitud_interestacion_publicada_m": 900,
+   "longitud_interestacion_detallada_m": {
+    "valor": 745,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "distancia_en_linea_recta_m": {
+    "valor": 880,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1799,14 +2565,25 @@
    "curvas": null,
    "velocidad_limite": null,
    "subestaciones_asociadas": null,
-   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico."
+   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico. La ficha de la estación da 745 m, 155 m menos que la tabla de la línea; no se resolvió cuál es mejor."
   },
   {
    "id": "L2-T14",
    "linea": 2,
    "origen": "L2-14",
    "destino": "L2-15",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.76,
+    "distancia_usada_m": 1000
+   },
    "longitud_interestacion_publicada_m": 1000,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 760,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1822,7 +2599,22 @@
    "linea": 2,
    "origen": "L2-15",
    "destino": "L2-16",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.65,
+    "distancia_usada_m": 642
+   },
    "longitud_interestacion_publicada_m": 800,
+   "longitud_interestacion_detallada_m": {
+    "valor": 642,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "distancia_en_linea_recta_m": {
+    "valor": 1059,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1831,14 +2623,29 @@
    "curvas": null,
    "velocidad_limite": null,
    "subestaciones_asociadas": null,
-   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico."
+   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico. La ficha de la estación da 642 m, 158 m menos que la tabla de la línea; no se resolvió cuál es mejor."
   },
   {
    "id": "L2-T16",
    "linea": 2,
    "origen": "L2-16",
    "destino": "L2-17",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.21,
+    "distancia_usada_m": 774
+   },
    "longitud_interestacion_publicada_m": 900,
+   "longitud_interestacion_detallada_m": {
+    "valor": 774,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "distancia_en_linea_recta_m": {
+    "valor": 940,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1847,14 +2654,25 @@
    "curvas": null,
    "velocidad_limite": null,
    "subestaciones_asociadas": null,
-   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico."
+   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico. La ficha de la estación da 774 m, 126 m menos que la tabla de la línea; no se resolvió cuál es mejor."
   },
   {
    "id": "L2-T17",
    "linea": 2,
    "origen": "L2-17",
    "destino": "L2-18",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 1.05,
+    "distancia_usada_m": 600
+   },
    "longitud_interestacion_publicada_m": 600,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 629,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1870,7 +2688,18 @@
    "linea": 2,
    "origen": "L2-18",
    "destino": "L2-19",
+   "coherencia_coordenadas_distancia": {
+    "estado": "recta_mayor_que_la_distancia",
+    "razon_recta_sobre_distancia": 1.08,
+    "distancia_usada_m": 800
+   },
    "longitud_interestacion_publicada_m": 800,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 864,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1886,7 +2715,18 @@
    "linea": 2,
    "origen": "L2-19",
    "destino": "L2-20",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 1.01,
+    "distancia_usada_m": 900
+   },
    "longitud_interestacion_publicada_m": 900,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 905,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1902,7 +2742,18 @@
    "linea": 2,
    "origen": "L2-20",
    "destino": "L2-21",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.99,
+    "distancia_usada_m": 1100
+   },
    "longitud_interestacion_publicada_m": 1100,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 1085,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1918,7 +2769,18 @@
    "linea": 2,
    "origen": "L2-21",
    "destino": "L2-22",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.99,
+    "distancia_usada_m": 900
+   },
    "longitud_interestacion_publicada_m": 900,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 892,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1934,7 +2796,18 @@
    "linea": 2,
    "origen": "L2-22",
    "destino": "L2-23",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.98,
+    "distancia_usada_m": 1000
+   },
    "longitud_interestacion_publicada_m": 1000,
+   "longitud_interestacion_detallada_m": null,
+   "distancia_en_linea_recta_m": {
+    "valor": 983,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1950,7 +2823,22 @@
    "linea": 2,
    "origen": "L2-23",
    "destino": "L2-24",
+   "coherencia_coordenadas_distancia": {
+    "estado": "ok",
+    "razon_recta_sobre_distancia": 0.78,
+    "distancia_usada_m": 1330
+   },
    "longitud_interestacion_publicada_m": 1500,
+   "longitud_interestacion_detallada_m": {
+    "valor": 1330,
+    "fuente": "WIKI-EST",
+    "confianza": "media"
+   },
+   "distancia_en_linea_recta_m": {
+    "valor": 1040,
+    "origen": "calculada con las coordenadas de las fichas",
+    "confianza": "baja"
+   },
    "resolucion_m": 100,
    "fuente": "WIKI-L2",
    "estado": "borrador_publico_por_validar",
@@ -1959,7 +2847,7 @@
    "curvas": null,
    "velocidad_limite": null,
    "subestaciones_asociadas": null,
-   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico."
+   "nota": "Distancia con un decimal en km tomada de Wikipedia; no usar como kilometraje topográfico. La ficha de la estación da 1330 m, 170 m menos que la tabla de la línea; no se resolvió cuál es mejor."
   }
  ],
  "fuentes": {
@@ -1970,15 +2858,42 @@
    "https://www.cronica.com.mx/metropoli/2026/06/22/renuevan-cuatro-estaciones-de-la-l2-del-metro-con-inversion-de-2-mil-200-mdp/",
    "https://www.publimetro.com.mx/noticias/2026/06/22/linea-2-del-metro-estrena-nueva-cara-estas-son-las-estaciones-que-reabrieron-en-cdmx/",
    "https://www.chilango.com/noticias/transporte/cuando-abre-estacion-chabacano-linea-2-metro-cdmx-fecha/"
+  ],
+  "WIKI-EST": "Ficha de cada estación en en.wikipedia.org (coordenadas, andenes, vías, estructura, accesibilidad), consultada el 2026-12-24 por copias y resultados de búsqueda; la fecha de cada copia varía. Ejemplos: https://en.wikipedia.org/wiki/Bellas_Artes_metro_station_(Mexico_City), https://en.wikipedia.org/wiki/Revoluci%C3%B3n_metro_station_(Mexico_City)",
+  "WIKI-L2-ES": "https://es.wikipedia.org/wiki/L%C3%ADnea_2_del_Metro_de_la_Ciudad_de_M%C3%A9xico",
+  "WIKI-BELLAS-ARTES-ES": "https://es.wikipedia.org/wiki/Bellas_Artes_(estaci%C3%B3n_del_Metro_de_Ciudad_de_M%C3%A9xico)",
+  "COMMONS-NM02": "https://commons.wikimedia.org/wiki/Category:NM-02 (no se pudo abrir desde aquí; dato visto en un resultado de búsqueda)",
+  "TRANSIT-APP": "https://transitapp.com/en/region/mexico-city/metro/metro-2",
+  "PRENSA-FLOTA-2026": [
+   "https://www.publimetro.com.mx/noticias/2026/07/07/con-inversion-historica-clara-brugada-entrega-la-modernizacion-integral-de-tres-estaciones-de-la-linea-2-del-metro/",
+   "https://www.razon.com.mx/ciudad/2026/07/08/entrega-brugada-3-estaciones-de-la-l2-del-metro/",
+   "https://www.cronica.com.mx/metropoli/2026/07/07/concluye-renovacion-de-16-estaciones-de-l2-del-metro-modelo-se-replicara-en-l3/",
+   "https://politica.expansion.mx/cdmx/2026/06/22/clara-brugada-linea-3-metro-cdmx-renovacion-sin-cierres"
+  ],
+  "PRENSA-OBRAS-2026": [
+   "https://www.record.com.mx/historia/remodelacion-de-la-linea-2-del-metro-que-estaciones-cerraran-y-cuanto-tiempo-duraran-las-obras-2026020322171968469",
+   "https://www.chilango.com/noticias/transporte/linea-2-del-metro-tendra-intervencion-antes-del-mundial-asi-sera-y-esto-le-haran/",
+   "https://www.tvazteca.com/aztecanoticias/linea-2-del-metro-cdmx-cerrara-por-obras-del-mundial-2026-conoce-las-fechas-clave",
+   "https://www.chilango.com/noticias/transporte/linea-2-del-metro-asi-quedo-la-remodelacion-de-las-estaciones/",
+   "https://www.cronica.com.mx/metropoli/2026/05/25/linea-2-del-metro-cdmx-que-estaciones-permanecen-cerradas/",
+   "https://www.publimetro.com.mx/noticias/2026/05/20/adrian-rubalcava-supervisa-megaobra-en-la-linea-2-promete-a-turistas-estaciones-renovadas-en-mayo/"
+  ],
+  "PRENSA-OPERACION": [
+   "https://portalautomotriz.com/print/noticias/transporte/dieciseis-trenes-en-operacion-en-el-reinicio-de-servicio-de-la-linea-2",
+   "https://vlex.com.mx/vid/linea-futuro-modernizacion-medias-357803098",
+   "https://www.record.com.mx/historia/metro-cdmx-linea-2-ya-tiene-fecha-de-reapertura-esto-dijo-el-gobierno-capitalino-2026042822303677933"
   ]
  },
  "pendientes_publicos": [
-  "Coordenadas y alcaldía oficial por estación (capa de SEMOVI en SIEG, hay que bajarla).",
-  "Cota, ancho y tipo de andén, lado de apertura y accesos por estación.",
+  "Coordenadas oficiales y alcaldía por estación (capa de SEMOVI en SIEG, hay que bajarla); las de ahora son de fichas públicas.",
+  "Cota, ancho y largo de andén, lado de apertura por sentido y accesos de las estaciones sin conteo.",
+  "Tipo de andén de L2 en Tacuba, Hidalgo, Pino Suárez, Chabacano y Ermita, donde la ficha mezcla líneas.",
   "Perfil longitudinal, curvas, velocidad límite y posición de subestaciones de rectificación.",
   "Página del manual de SEMOVI con el pictograma de cada estación.",
-  "Inventario actual de trenes NM-02 asignados a la línea.",
-  "Intervalos por hora y sentido."
+  "Inventario actual de trenes NM-02 asignados a la línea y su numeración.",
+  "Intervalos oficiales por hora y sentido, y tiempos entre estaciones.",
+  "Accesibilidad de las estaciones sin dato y de Viaducto tras 2026.",
+  "Revisión de licencia de cada foto de Commons antes de usarla."
  ],
  "pendientes_del_usuario": [
   "Video o fotos de cada una de las 24 estaciones, con fecha de grabación.",
@@ -1989,6 +2904,11 @@
  "advertencias": [
   "Las 24 estaciones son borrador: ninguna tiene geometría 3D.",
   "El mes de referencia (2026-07) no tiene días en cero en ninguna estación; los meses de febrero a junio sí por las obras.",
-  "No se han inventado cotas, anchos, curvas ni posiciones de subestaciones."
+  "No se han inventado cotas, anchos, curvas ni posiciones de subestaciones.",
+  "Coordenadas, andenes y accesibilidad vienen de fichas de Wikipedia, no de una fuente oficial; sirven para ubicar y dimensionar, no para topografía.",
+  "Las copias de Wikipedia consultadas tienen fechas distintas y algunas se contradicen (Revolución, Bellas Artes, Chabacano, Viaducto); cada caso lleva confianza baja o nota.",
+  "La distancia en línea recta se calculó con esas coordenadas y puede diferir de la distancia por vía; no sustituye a la publicada.",
+  "En varias interestaciones la línea recta resulta mayor que la distancia publicada, lo que no puede ser si ambos datos fueran exactos. Se marcan en coherencia_coordenadas_distancia; las coordenadas de las fichas son aproximadas y no deben usarse para medir.",
+  "La prensa de 2026 da cifras de trenes y de estaciones que no coinciden entre sí; se conservan todas con su fuente."
  ]
 }
