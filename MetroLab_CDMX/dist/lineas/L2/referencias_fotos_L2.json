@@ -1,0 +1,407 @@
+{
+  "version": "borrador-fotos-L2-1",
+  "fecha_busqueda": "2026-12-24",
+  "alcance": "Índice de referencias visuales de la Línea 2 en Wikimedia Commons. No contiene imágenes, solo enlaces y metadatos tal como salieron en resultados de búsqueda.",
+  "como_se_obtuvo": "Búsqueda web restringida a commons.wikimedia.org. Las páginas no se abrieron directamente: el espacio de trabajo no tiene permiso de red para ese host. Nombres, tamaños y autores son los que mostró cada resultado y pueden estar incompletos.",
+  "licencias": "Commons solo aloja material libre, pero cada archivo trae su licencia (por ejemplo CC BY-SA exige atribución y misma licencia). Hay que revisar la página de cada archivo antes de usarlo; aquí solo se anotó una licencia cuando el resultado la mostraba.",
+  "uso_previsto": "Referencia visual para modelar. Las fotos no se copian al repositorio ni se usan como textura.",
+  "remodelacion_2026": "La mayoría de las fotos son anteriores a la remodelación que empezó el 2026-02-09. Solo se marcan como posteriores las que traen 2026 en nombre o descripción.",
+  "estaciones": [
+    {
+      "id": "L2-01",
+      "nombre": "Cuatro Caminos",
+      "categoria_commons": "Estación Cuatro Caminos (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Cuatro_Caminos_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 13,
+      "subcategorias": 1,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-02",
+      "nombre": "Panteones",
+      "categoria_commons": "Estación Panteones (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Panteones_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 6,
+      "subcategorias": 1,
+      "cobertura_orientativa": "baja",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-03",
+      "nombre": "Tacuba",
+      "categoria_commons": "Estación Tacuba (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Tacuba_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 21,
+      "subcategorias": 0,
+      "cobertura_orientativa": "alta",
+      "archivos_vistos": [
+        {
+          "archivo": "Metro Tacuba (2022) 2.jpg",
+          "autor": "Tbhotch",
+          "fecha_toma": "2022-09-04",
+          "tema": "andenes",
+          "licencia_segun_busqueda": "GFDL y CC BY-SA",
+          "resolucion": "3742x2250",
+          "nota": "La página del archivo lo cita en las categorías de Tacuba y de Panteones; confirmar a qué estación corresponde antes de usarlo."
+        }
+      ]
+    },
+    {
+      "id": "L2-04",
+      "nombre": "Cuitláhuac",
+      "categoria_commons": "Estación Cuitláhuac (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Cuitl%C3%A1huac_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 4,
+      "subcategorias": 0,
+      "cobertura_orientativa": "baja",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-05",
+      "nombre": "Popotla",
+      "categoria_commons": "Estación Popotla (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Popotla_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 3,
+      "subcategorias": 0,
+      "cobertura_orientativa": "baja",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-06",
+      "nombre": "Colegio Militar",
+      "categoria_commons": "Estación Colegio Militar (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Colegio_Militar_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 4,
+      "subcategorias": 0,
+      "cobertura_orientativa": "baja",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-07",
+      "nombre": "Normal",
+      "categoria_commons": "Estación Normal (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Normal_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 7,
+      "subcategorias": 0,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-08",
+      "nombre": "San Cosme",
+      "categoria_commons": "Estación San Cosme (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_San_Cosme_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 10,
+      "subcategorias": 0,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-09",
+      "nombre": "Revolución",
+      "categoria_commons": "Estación Revolución (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Revoluci%C3%B3n_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": null,
+      "subcategorias": null,
+      "cobertura_orientativa": "sin conteo visto",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-10",
+      "nombre": "Hidalgo",
+      "categoria_commons": "Estación Hidalgo (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Hidalgo_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 41,
+      "subcategorias": 1,
+      "cobertura_orientativa": "alta",
+      "archivos_vistos": [
+        {
+          "archivo": "ESTACION HIDALGO.jpg",
+          "fecha_toma": "2006-12-16",
+          "resolucion": "960x1280",
+          "nota": "La página no trae fuente legible y supone obra propia; licencia dudosa, no usar sin revisar."
+        }
+      ],
+      "nota_categoria": "Categoría compartida con la Línea 3 (la página de L3 muestra 20 archivos)."
+    },
+    {
+      "id": "L2-11",
+      "nombre": "Bellas Artes",
+      "categoria_commons": "Estación Bellas Artes (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Bellas_Artes_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 62,
+      "subcategorias": 3,
+      "cobertura_orientativa": "alta",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-12",
+      "nombre": "Allende",
+      "categoria_commons": "Estación Allende (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Allende_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 17,
+      "subcategorias": 0,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-13",
+      "nombre": "Zócalo/Tenochtitlan",
+      "categoria_commons": "Estación Zócalo/Tenochtitlan (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Z%C3%B3calo/Tenochtitlan_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 39,
+      "subcategorias": 1,
+      "cobertura_orientativa": "alta",
+      "archivos_vistos": [
+        {
+          "archivo": "Metro Zócalo Tenochtitlan 2026 01.jpg",
+          "fecha_toma": "2026",
+          "resolucion": "4064x3056",
+          "tamano": "6.29 MB",
+          "posterior_remodelacion_2026": true
+        },
+        {
+          "archivo": "The-flow-of-passengers-on-the-subway-platform-of-Zócalo-station.jpg",
+          "resolucion": "660x404",
+          "nota": "Resolución baja."
+        }
+      ]
+    },
+    {
+      "id": "L2-14",
+      "nombre": "Pino Suárez",
+      "categoria_commons": "Estación Pino Suárez (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Pino_Su%C3%A1rez_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 32,
+      "subcategorias": 4,
+      "cobertura_orientativa": "alta",
+      "archivos_vistos": [
+        {
+          "archivo": "Estación Pino Suárez Línea 2 - 2026 - 01.jpg",
+          "fecha_toma": "2026 (subido el 2026-06-14)",
+          "tema": "instalaciones tras la remodelación de 2026",
+          "posterior_remodelacion_2026": true
+        },
+        {
+          "archivo": "Línea 2 del Metro de la Ciudad de México - Metro Pino Suárez Línea 2 - 10.jpg",
+          "tema": "andén oriente"
+        },
+        {
+          "archivo": "Metro Pino Suárez 22.jpg",
+          "autor": "AlexTux2014",
+          "fecha_toma": "2022-03-10",
+          "tema": "indicador de acceso",
+          "resolucion": "3456x4285"
+        }
+      ],
+      "nota": "Categoría compartida con la Línea 1; el conteo es 32 en la página de L2 y 36 en la de L1."
+    },
+    {
+      "id": "L2-15",
+      "nombre": "San Antonio Abad",
+      "categoria_commons": "Estación San Antonio Abad (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_San_Antonio_Abad_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 5,
+      "subcategorias": 0,
+      "cobertura_orientativa": "baja",
+      "archivos_vistos": [
+        {
+          "archivo": "Línea 2 del Metro de la Ciudad de México - Metro San Antonio Abad - 09.jpg",
+          "tema": "estación elevada"
+        },
+        {
+          "archivo": "MetroSanAntonioAbad.JPG",
+          "autor": "Thelmadatter",
+          "fecha_toma": "2008-08-27",
+          "resolucion": "1600x1200"
+        }
+      ]
+    },
+    {
+      "id": "L2-16",
+      "nombre": "Chabacano",
+      "categoria_commons": "Estación Chabacano (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Chabacano_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 5,
+      "subcategorias": 3,
+      "cobertura_orientativa": "baja",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-17",
+      "nombre": "Viaducto",
+      "categoria_commons": "Estación Viaducto (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Viaducto_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 6,
+      "subcategorias": 0,
+      "cobertura_orientativa": "baja",
+      "archivos_vistos": [
+        {
+          "archivo": "Línea 2 del Metro de la Ciudad de México - Metro Viaducto - 06.jpg",
+          "tema": "andén central"
+        },
+        {
+          "archivo": "Estación Viaducto por la noche 2026 - 01.jpg",
+          "fecha_toma": "2026",
+          "tema": "exterior de noche",
+          "posterior_remodelacion_2026": true
+        }
+      ]
+    },
+    {
+      "id": "L2-18",
+      "nombre": "Xola",
+      "categoria_commons": "Estación Xola (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Xola_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": null,
+      "subcategorias": null,
+      "cobertura_orientativa": "sin conteo visto",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-19",
+      "nombre": "Villa de Cortés",
+      "categoria_commons": "Estación Villa de Cortés (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Villa_de_Cort%C3%A9s_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 9,
+      "subcategorias": 0,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": [
+        {
+          "archivo": "Línea 2 del Metro de la Ciudad de México - Metro Villa de Cortés - 03.jpg",
+          "resolucion": "6000x4000"
+        },
+        {
+          "archivo": "Estacion Villa de Cortes.JPG",
+          "resolucion": "320x240",
+          "nota": "Resolución demasiado baja para modelar."
+        }
+      ]
+    },
+    {
+      "id": "L2-20",
+      "nombre": "Nativitas",
+      "categoria_commons": "Estación Nativitas (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Nativitas_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 19,
+      "subcategorias": 0,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-21",
+      "nombre": "Portales",
+      "categoria_commons": "Estación Portales (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Portales_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 17,
+      "subcategorias": 0,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-22",
+      "nombre": "Ermita",
+      "categoria_commons": "Estación Ermita (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Ermita_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 34,
+      "subcategorias": 0,
+      "cobertura_orientativa": "alta",
+      "archivos_vistos": [
+        {
+          "archivo": "Metro Ermita L2.jpg",
+          "resolucion": "4160x3120",
+          "tamano": "3.26 MB"
+        }
+      ]
+    },
+    {
+      "id": "L2-23",
+      "nombre": "General Anaya",
+      "categoria_commons": "Estación General Anaya (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_General_Anaya_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 15,
+      "subcategorias": 0,
+      "cobertura_orientativa": "media",
+      "archivos_vistos": []
+    },
+    {
+      "id": "L2-24",
+      "nombre": "Tasqueña",
+      "categoria_commons": "Estación Tasqueña (Metro de México)",
+      "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:Estaci%C3%B3n_Tasque%C3%B1a_(Metro_de_M%C3%A9xico)",
+      "archivos_en_categoria": 51,
+      "subcategorias": 1,
+      "cobertura_orientativa": "alta",
+      "archivos_vistos": [
+        {
+          "archivo": "Metro Tasqueña 2025 03.jpg",
+          "fecha_toma": "2025",
+          "resolucion": "6000x3368",
+          "tamano": "20.3 MB"
+        },
+        {
+          "archivo": "Metro Tasqueña - Remodelación metro 2026 04.jpg",
+          "fecha_toma": "2026",
+          "resolucion": "960x1280",
+          "posterior_remodelacion_2026": true
+        },
+        {
+          "archivo": "Tren ligero y metro en la estación Tasqueña 01.jpg",
+          "resolucion": "4592x3448",
+          "tamano": "6.64 MB"
+        },
+        {
+          "archivo": "Metro Tasqueña 03.JPG",
+          "autor": "Dge",
+          "fecha_toma": "2013-06-19",
+          "tema": "letrero"
+        }
+      ]
+    }
+  ],
+  "material_rodante_nm02": {
+    "enlace_categoria": "https://commons.wikimedia.org/wiki/Category:NM-02",
+    "archivos_en_categoria": 96,
+    "datos_de_la_categoria": {
+      "velocidad_kmh": 70,
+      "capacidad_maxima": 1530,
+      "unidades_producidas": 45,
+      "nota": "Tal como los muestra Commons; no verificados aparte."
+    },
+    "archivos_vistos": [
+      {
+        "archivo": "Interior de vagón de Metro de la Ciudad de México.jpg",
+        "resolucion": "6000x4000",
+        "tamano": "4.96 MB"
+      },
+      {
+        "archivo": "Línea 2 del Metro de la Ciudad de México - Cámara de vigilancia en el vagón - 11.jpg",
+        "resolucion": "6000x4000",
+        "tamano": "25.94 MB"
+      },
+      {
+        "archivo": "Línea 2 del Metro de la Ciudad de México - Palanca de emergencia - 13.jpg",
+        "resolucion": "4000x6000",
+        "tamano": "17.47 MB"
+      },
+      {
+        "archivo": "Metro Interior.jpg",
+        "resolucion": "1780x1172",
+        "tamano": "169 KB"
+      },
+      {
+        "archivo": "Trayecto del Metro de la Ciudad de México Línea 2.webm",
+        "tema": "video de recorrido, 1 min 13 s",
+        "resolucion": "3840x2160",
+        "tamano": "219.06 MB"
+      }
+    ]
+  },
+  "huecos_conocidos": [
+    "Estaciones con 6 archivos o menos: Panteones, Cuitláhuac, Popotla, Colegio Militar, San Antonio Abad, Chabacano y Viaducto.",
+    "No pude ver el conteo de Revolución ni el de Xola.",
+    "No se confirmó que haya fotos de cada andén, de los accesos ni de los pozos de ventilación; eso solo se sabe abriendo cada categoría.",
+    "Casi todo es anterior a la remodelación de 2026."
+  ]
+}
