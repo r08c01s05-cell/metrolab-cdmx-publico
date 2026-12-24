@@ -16,6 +16,10 @@ Archivo: `dist/lineas/L2/datos_L2.json`. Se genera con `python3 -I scripts/prepa
 - Julio de 2026 no tiene días en cero en ninguna estación, pero la suma de promedios diarios es cerca de 8 % menor que en julio de 2025. No se ha investigado el motivo.
 - Pino Suárez, Bellas Artes y Chabacano ya tienen andén de L1 o L8 modelado. El de L2 es otro andén y hay que modelarlo aparte.
 
+## Referencias de fotos
+
+Archivo: `dist/lineas/L2/referencias_fotos_L2.json`. Es un índice de las categorías de Wikimedia Commons de cada estación y del NM-02, con el conteo de archivos y los pocos archivos que salieron con metadatos en la búsqueda. No contiene imágenes. Se hizo con búsqueda web porque el espacio de trabajo no tiene permiso de red para commons.wikimedia.org, así que ninguna página se abrió directamente y falta revisar la licencia de cada archivo antes de usarlo. Casi todo es anterior a la remodelación de 2026.
+
 ## Pendiente
 
 Ver `pendientes_publicos` y `pendientes_del_usuario` dentro del JSON.
