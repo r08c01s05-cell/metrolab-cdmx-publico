@@ -97,6 +97,14 @@ def run(path):
     tr[('head','rotation')]=[(T*i/8,rot_head('head',X,9+2.5*math.sin(2*math.pi*i/8))) for i in range(9)]
     tr[('spine_03','rotation')]=[(0.0,rot_head('spine_03',X,5)),(T,rot_head('spine_03',X,5))]
     emit('teclear_sentado',tr)
+    # la ropa sentada (sitfix.py) es un morph target 'sentado': el clip sentado del personal lo activa igual que sentado_celular
+    morfs=[i for i,n in enumerate(J['nodes']) if 'mesh' in n and J['meshes'][n['mesh']]['primitives'][0].get('targets')]
+    if morfs:
+        an=J['animations'][-1];tin=acc([0.0,T],'SCALAR',True)
+        for i in morfs:
+            k=len(J['meshes'][J['nodes'][i]['mesh']]['primitives'][0]['targets'])
+            an['samplers'].append({'input':tin,'output':acc([1.0]*k*2,'SCALAR'),'interpolation':'LINEAR'})
+            an['channels'].append({'sampler':len(an['samplers'])-1,'target':{'node':i,'path':'weights'}})
     # ============ explicar (de pie): brazo derecho gesticula entre dos posturas, izquierdo relajado a un lado
     T=4.0;tr=tracks_from('Idle',T)
     a1=arm('r',(.52,-.50,.55),(.25,.45,.85),(.2,.35,.9),palm=(0,.4,.9))   # abierto
