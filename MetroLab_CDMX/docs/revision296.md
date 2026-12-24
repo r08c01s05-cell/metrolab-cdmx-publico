@@ -342,3 +342,14 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Arreglo: el actor de muestra del prototipo fija `seatBlend:1` y `gripBlend:0`. Con eso las siete mujeres salen sentadas (alto de 1,37 a 1,41 m) y con la forma corregida de falda y blusa. Cambio en `dist/instanced-passengers121.js`; la versión de importación y el parámetro `?v=` suben a 329.
 - Verificación solo por software (SwiftShader): prototipos horneados dentro del simulador, siete mujeres desde dos ángulos, `sim_check` sin errores y PCC con 14 y 7 personas. No se probó en una GPU real.
 - Pendiente: en esa distancia se ven huecos pequeños en la espalda de la blusa y la malla simplificada se ve arrugada. Los hombres sentados lejanos usan el mismo código, así que también estaban afectados por este error.
+
+## 312ae: huecos en la espalda de la blusa sentada
+- Motivo: de espalda, la blusa de las mujeres sentadas mostraba huecos pequeños donde asomaban la piel o la prenda de abajo.
+- Causa: no eran caras volteadas (con el material a doble cara el aspecto no cambió). Eran triángulos muy estirados cuyos tres vértices estaban fuera del cuerpo pero cuyo interior quedaba detrás de la nalga o de la falda.
+- Arreglo: `sitfix.py` tiene ahora `reparar_perforaciones()`. Toma los triángulos estirados (arista de más de 1,35 veces su largo de reposo y más de 6 mm de estiramiento), comprueba siete puntos dentro de cada uno contra el cuerpo y las prendas de abajo, y si alguno queda adentro empuja los tres vértices hacia afuera. Después alisa lo tocado y sus vecinos (2 pasadas, factor 0,35) para que no queden astillas. Son 8 pasadas. Se apaga con `SF_PERF=0`; el suavizado se ajusta con `SF_PSM` y la fuerza con `SF_PG`.
+- Primera prueba sin suavizado: cerraba los huecos pero dejaba la tela arrugada y con astillas. Con el suavizado la espalda queda lisa.
+- Resultado: comparadas las siete mujeres y la reguladora contra 312ac, la espalda queda con muy pocos huecos (quedan un par de manchas pequeñas, por ejemplo un parche verde de falda en la blusa amarilla y uno azul en la naranja) y los costados no empeoran. La joven casi no cambia porque su top tenía solo 7 muestras adentro.
+- La cadena tarda unos 5 minutos más por esta pasada.
+- Verificación solo por software (SwiftShader): siete mujeres y personal sentados desde cinco ángulos, `sim_check` sin errores y PCC con 14 y 7 personas. No se probó en una GPU real.
+- Limitaciones que quedan: borde de la blusa algo irregular de lado, falda corta en panel plano sobre el muslo, pantalón y short sin corregir, mano apoyada que atraviesa la falda.
+- Sin hacer: tacones, botas, variante niño, variante bóxer, puños de manga larga, sonrisa real, agarre del tubo, manos de los hombres.
