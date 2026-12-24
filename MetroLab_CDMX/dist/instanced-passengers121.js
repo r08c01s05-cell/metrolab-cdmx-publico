@@ -86,7 +86,7 @@ export class InstancedPassengers121{
   const item=this.factory.create(template);
   item.root.traverse(o=>{if(o.morphTargetInfluences?.length)o.morphTargetInfluences[0]=variant;});
   applyCloth120(item,'background:plain');avatarDetail119(item,100);
-  const sample={...actor,id:'prototype:'+phase,modelType:'woman',x:0,y:0,z:0,yaw:0,grip:undefined,seatHeight:(actor.seatHeight??actor.y+.505)-actor.y};
+  const sample={...actor,id:'prototype:'+phase,modelType:'woman',x:0,y:0,z:0,yaw:0,grip:undefined,gripBlend:0,seatBlend:1,seatHeight:(actor.seatHeight??actor.y+.505)-actor.y};
   this.factory.pose(item,sample,actor.moving?phase*(template.walkDuration137||1)/(template.imported137?3:4):phase*1.4);
   item.root.updateMatrixWorld(true);item.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.update();});
   const inverse=item.root.matrixWorld.clone().invert(),parts=new Map(),v=new THREE.Vector3();

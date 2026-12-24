@@ -335,3 +335,10 @@ Se desactivó el agarre de las manos al tubo (`GRIP_ON296=false` en `elenco296.j
 - Verificación solo por software (SwiftShader): siete mujeres sentadas desde cinco ángulos, personal sentado, primeros planos dentro del simulador con la influencia en 1, `sim_check` sin errores y PCC con 14 y 7 personas. No se probó en una GPU real.
 - Limitaciones que quedan: el borde de la blusa sigue algo irregular de lado, por detrás hay huecos pequeños donde se ve el reverso de la prenda, la falda corta cae en un panel plano sobre el muslo, pantalón y short no se corrigen, la mano apoyada atraviesa la falda.
 - Sin hacer: tacones, botas, variante niño, variante bóxer, puños de manga larga, sonrisa real, agarre del tubo, manos de los hombres.
+
+## 312ad: pasajeras sentadas lejanas ya no se hornean de pie
+- Motivo: al comprobar las multitudes lejanas de 312ac, las siete plantillas de mujer salían de pie dentro del prototipo `seat` de `InstancedPassengers121`.
+- Causa: `prototype()` hornea una sola vez por plantilla y reutiliza ese resultado. Tomaba el `seatBlend` de la primera persona que lo pedía. Si esa persona estaba sentándose (por ejemplo 0,3), el cuerpo se horneaba casi de pie y todas las sentadas lejanas de esa plantilla quedaban así durante toda la sesión. En la prueba, con `seatBlend` 0 el alto era 1,63 m y con 1 era 1,37 m.
+- Arreglo: el actor de muestra del prototipo fija `seatBlend:1` y `gripBlend:0`. Con eso las siete mujeres salen sentadas (alto de 1,37 a 1,41 m) y con la forma corregida de falda y blusa. Cambio en `dist/instanced-passengers121.js`; la versión de importación y el parámetro `?v=` suben a 329.
+- Verificación solo por software (SwiftShader): prototipos horneados dentro del simulador, siete mujeres desde dos ángulos, `sim_check` sin errores y PCC con 14 y 7 personas. No se probó en una GPU real.
+- Pendiente: en esa distancia se ven huecos pequeños en la espalda de la blusa y la malla simplificada se ve arrugada. Los hombres sentados lejanos usan el mismo código, así que también estaban afectados por este error.
