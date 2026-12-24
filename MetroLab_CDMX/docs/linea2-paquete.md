@@ -1,0 +1,21 @@
+# Línea 2: paquete público preliminar
+
+Archivo: `dist/lineas/L2/datos_L2.json`. Se genera con `python3 -I scripts/preparar_linea2.py` desde la raíz del proyecto. No está conectado a `datos.json` ni al simulador, así que no cambia nada de lo que ya funciona.
+
+## Qué contiene
+
+- 24 estaciones con los mismos campos que las de L1 y L8, más `estaciones_vinculadas`, `cambios_2026` y `apertura`. Orden, nivel (14 subterráneas y 10 superficiales), transbordos y alcaldía salen de Wikipedia (en), copia del 21 de diciembre de 2026.
+- 23 interestaciones con la distancia publicada en km con un decimal (resolución de 100 m). Suman 20.8 km frente a los 20.713 km de longitud de servicio, por redondeo.
+- Afluencia de referencia de julio de 2026 por estación, calculada del CSV diario que entregó el usuario, con el mismo formato que L1 y L8. Se añade el promedio de julio de 2025 para comparar.
+- Datos de línea: NM-02 de nueve coches, taller Tasqueña, tracción de 750 V cc por barra guía y datos de la rehabilitación de 2026.
+
+## Cuidados
+
+- Ninguna estación tiene geometría. Cotas, anchos, tipo de andén, accesos, curvas y subestaciones siguen vacíos porque no hay fuente pública.
+- La rehabilitación de 2026 cambió el aspecto de varias estaciones. Cuatro se reinauguraron el 22 de junio (Tasqueña, General Anaya, Ermita y Portales). Otras cinco muestran días en cero en la afluencia desde el 9 de febrero, lo que apunta a cierre por obras pero no está confirmado. Al recibir videos hay que anotar su fecha.
+- Julio de 2026 no tiene días en cero en ninguna estación, pero la suma de promedios diarios es cerca de 8 % menor que en julio de 2025. No se ha investigado el motivo.
+- Pino Suárez, Bellas Artes y Chabacano ya tienen andén de L1 o L8 modelado. El de L2 es otro andén y hay que modelarlo aparte.
+
+## Pendiente
+
+Ver `pendientes_publicos` y `pendientes_del_usuario` dentro del JSON.
