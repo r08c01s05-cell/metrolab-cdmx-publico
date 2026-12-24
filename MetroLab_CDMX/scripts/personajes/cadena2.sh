@@ -12,7 +12,7 @@ python3 restpose.py $W/json $A $L >/dev/null
 python3 json2glb.py $W/json $W/pre0
 # pesos de la axila suavizados antes de vestir (la ropa hereda los pesos del cuerpo); la mano la rehace handfit.py al final
 for f in $W/pre0/*.glb;do n=$(basename $f);AXR=.16 AXI=30 AXA=.8 python3 skinfix.py $f $W/pre/$n >/dev/null 2>&1||echo FALLO_SKIN $n;done
-for f in $W/pre/*.glb;do n=$(basename $f);python3 swap_epp.py $f $W/t/$n >/dev/null 2>&1||echo FALLO_TOP $n;done
+for f in $W/pre/*.glb;do n=$(basename $f);S=;case $n in adulta_mayor_mujer*) S=SWF=0;; esac;env $S python3 swap_epp.py $f $W/t/$n >/dev/null 2>&1||echo FALLO_TOP $n;done   # la abuela tiene el busto pequeno y en punta: sin pegado de tela (SWF=0)
 for n in joven_mujer estudiante_mujer;do python3 swap_bolsas.py $W/t/$n.glb $W/g1/$n.glb mochila >/dev/null 2>&1||echo FALLO_BOLSA $n;done
 for f in $W/t/*.glb;do n=$(basename $f .glb);[ -f $W/g1/$n.glb ]||cp $f $W/g1/$n.glb;done
 for f in $W/g1/*.glb;do n=$(basename $f .glb);m=shell;case $n in oficinista_mujer|usuaria_mujer_a|viajera_mujer);;*)m=nada;;esac;python3 hair_shell.py $f $W/g2/$n.glb $m >/dev/null 2>&1||echo FALLO_PELO $n;done

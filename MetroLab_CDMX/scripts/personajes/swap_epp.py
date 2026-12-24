@@ -36,6 +36,31 @@ def reduce_busto():
             o=v.co;w=BW(o.z)*ss((.20-abs(o.x)/K)/.04);v.co=o+(p-o)*.6*w
     b.to_mesh(body.data);b.free();body.data.update()
 reduce_busto()
+HAPEX=float(os.environ.get('HAPEX','.30'))      # fraccion de la protuberancia del pecho que se baja en la punta (0 = igual que el cuerpo base)
+RAPEX=float(os.environ.get('RAPEX','.060'))     # radio de la zona que se redondea
+def redondear_busto():
+    """El pecho de MakeHuman termina en una punta; con la tela pegada se notaba el pezon y un piquito con pliegue. Se baja la punta hacia la pared del torso con una campana suave,
+    proporcional a cuanto sobresale cada vertice (en un pecho delgado casi no mueve nada, asi no arruga la malla)."""
+    if HAPEX<=0:return
+    b=bmesh.new();b.from_mesh(body.data);b.verts.ensure_lookup_table()
+    yn=arm.data.bones['neck_01'].head_local.y
+    reg=[v for v in b.verts if ZN-.36<v.co.z<ZN-.02 and v.co.y<yn and abs(v.co.x)<.26*K]
+    for lado in (1,-1):
+        cand=[v for v in reg if v.co.x*lado>.03*K and ZN-.30<v.co.z<ZN-.08]
+        if not cand:continue
+        ap=min(cand,key=lambda v:v.co.y).co.copy()
+        R=RAPEX*K
+        ring=[v.co.y for v in reg if .07*K<(v.co-ap).length<.10*K and abs(v.co.z-ap.z)<.03*K and v.co.x*lado>0]
+        if len(ring)<5:continue
+        ywall=sorted(ring)[len(ring)//2]
+        print('BUSTO apice',lado,[round(c,3) for c in ap],'pared y',round(ywall,3),'sobresale',round(ywall-ap.y,3))
+        for v in b.verts:
+            if v.co.x*lado<0 or v.co.y>ywall:continue
+            r=(v.co-ap).length
+            if r<R:
+                t=1-(r/R)**2;v.co.y+=(ywall-v.co.y)*HAPEX*t*t
+    b.to_mesh(body.data);b.free();body.data.update()
+redondear_busto()
 def quitar_ombligo():
     """El ombligo (hendidura de ~7 mm) hacia que el empuje de la tela contra el cuerpo plegara un triangulo y quedara un agujero oscuro en la blusa."""
     b=bmesh.new();b.from_mesh(body.data);b.verts.ensure_lookup_table()
@@ -63,6 +88,24 @@ kd2=kdtree.KDTree(len(body.data.vertices))
 for i,v in enumerate(body.data.vertices):
     if i not in BR:kd2.insert(v.co,i)
 kd2.balance()
+LATX=float(os.environ.get('LATX','.19'))
+SWF=float(os.environ.get('SWF','.85'))        # cuanto se pega la tela al cuerpo en el pecho (0 = como antes)
+PFILL=float(os.environ.get('PFILL','.85'))   # cuanto se rellenan las hendiduras del cuerpo en el proxy
+CLS=float(os.environ.get('CLS','.0035'))     # separacion tela-cuerpo en el pecho (m)
+def hacer_proxy():
+    """Cuerpo 'de sosten': el mismo torso con las hendiduras (bajo el busto, arrugado del costado) rellenas hacia afuera, sin tocar los relieves. La tela del pecho se pega a esta forma en vez de colgar sobre el hueco."""
+    b=bmesh.new();b.from_mesh(body.data);b.verts.ensure_lookup_table();b.normal_update()
+    reg=[v for v in b.verts if ZN-.46<v.co.z<ZN+.0 and v.index not in BR and v.link_edges]
+    orig={v:v.co.copy() for v in reg};nrm={v:v.normal.copy() for v in reg}
+    for _ in range(int(os.environ.get('PIT','100'))):
+        nuevo={v:(sum((e.other_vert(v).co for e in v.link_edges),Vector((0,0,0)))/len(v.link_edges))*.5+v.co*.5 for v in reg}
+        for v,pp in nuevo.items():v.co=pp
+    for v in reg:
+        o=orig[v];push=(v.co-o).dot(nrm[v])
+        v.co=o+nrm[v]*push*PFILL if push>0 else o
+    vs_=[v.co.copy() for v in b.verts];fs_=[[v.index for v in f.verts] for f in b.faces if all(v.index not in BR for v in f.verts)]
+    P_=BVHTree.FromPolygons(vs_,fs_);b.free();return P_
+PROX=hacer_proxy() if SWF>0 else None
 ZAX=arm.data.bones['upperarm_l'].head_local.z-.05
 XLIM=abs(arm.data.bones['upperarm_l'].head_local.x)-.03;ZSH=arm.data.bones['upperarm_l'].head_local.z+.005   # prenda sin mangas: el borde de la sisa se queda en el torso
 def _smooth(t):
@@ -113,6 +156,8 @@ def hull(pts):
         while len(up)>=2 and cr(up[-2],up[-1],p)<=0:up.pop()
         up.append(p)
     return lo[:-1]+up[:-1]
+CONC=float(os.environ.get('CONC','.40'))      # cuanto del hueco entre el casco convexo y el cuerpo puentea la tela (0 = pegada al cuerpo, 1 = casco completo)
+GMAX=float(os.environ.get('GMAX','.022'))     # tope del puenteo en metros: la tela nunca queda flotando mas que esto sobre el esternon
 def anillo(P,M,exp):
     h=hull(P);c=(sum(p[0] for p in h)/len(h),sum(p[1] for p in h)/len(h))
     L=sorted((math.atan2(p[1]-c[1],p[0]-c[0]),math.hypot(p[0]-c[0],p[1]-c[1])) for p in h)
@@ -123,8 +168,21 @@ def anillo(P,M,exp):
         if phi<A[0]:phi+=2*math.pi
         i=0
         while i<len(A)-2 and A[i+1]<phi:i+=1
-        t=(phi-A[i])/max(1e-9,A[i+1]-A[i]);out.append(R[i]+(R[i+1]-R[i])*t+exp)
-    return out,c
+        t=(phi-A[i])/max(1e-9,A[i+1]-A[i]);out.append(R[i]+(R[i+1]-R[i])*t)
+    # perfil radial real del cuerpo en cada angulo (maximo en +-2 casillas, sin pasar del casco)
+    Rb=[0.0]*M
+    for p in P:
+        a=math.atan2(p[1]-c[1],p[0]-c[0]);r=math.hypot(p[0]-c[0],p[1]-c[1])
+        k=int(round((a+math.pi)/(2*math.pi)*M))%M
+        for d in range(-2,3):
+            j=(k+d)%M
+            if r>Rb[j]:Rb[j]=r
+    res=[]
+    for k in range(M):
+        rb=min(Rb[k],out[k]) if Rb[k]>0 else out[k]
+        gap=out[k]-rb
+        res.append(rb+min(CONC*gap,GMAX*K)+exp)
+    return res,c
 def expf(z):
     return EASE*K+.004*K*max(0,min(1,(1.25*K-z)/(.1*K)))+.028*K*max(0,min(1,(1.0*K-z)/(.16*K)))**1.5
 
@@ -190,7 +248,7 @@ def hacer(NOM):
         for _ in range(it):R=[max(R[j],.25*R[j-1]+.5*R[j]+.25*R[(j+1)%M]) for j in range(M)]
         return R
     rings=[None if r is None else (r[0],suave_ang(r[1],3)) for r in rings]      # contorno redondeado, solo hacia afuera
-    for _ in range(18):                                                           # rellena valles verticales: sin escalones ni arrugas
+    for _ in range(int(os.environ.get('VALLE','18'))):                            # rellena valles verticales: sin escalones ni arrugas
         nuevo=[]
         for i,rg in enumerate(rings):
             if rg is None or i==0 or i==len(rings)-1 or rings[i-1] is None or rings[i+1] is None:nuevo.append(rg);continue
@@ -245,7 +303,7 @@ def hacer(NOM):
     for i,fl in enumerate(filas):
         if fl is None:continue
         for j,vi in enumerate(fl):P3[(i,j)]=Vector(V[vi])
-    for _ in range(36):
+    for _ in range(int(os.environ.get('P3IT','36'))):
         nu={}
         for (i,j),p in P3.items():
             vec=[P3.get((i,(j-1)%M)),P3.get((i,(j+1)%M)),P3.get((i-1,j)),P3.get((i+1,j))]
@@ -257,6 +315,33 @@ def hacer(NOM):
             if h[0] is not None and (q-h[0]).dot(h[1])<cl:q=h[0]+h[1]*cl
             nu[(i,j)]=q
         P3=nu
+    if PROX is not None and NOM in('blusa','top','vestido'):
+        def BW2(z):return _ss((z-(ZN-.44))/.06)*_ss(((ZN-.05)-z)/.05)
+        D={}
+        for (i,j),p in P3.items():
+            w=BW2(p.z)*_ss((LATX-abs(p.x)/K)/.04)*_ss((i-3)/6.0)*SWF
+            if w<=0.01:D[(i,j)]=Vector((0,0,0));continue
+            if rings[i] is None:D[(i,j)]=Vector((0,0,0));continue
+            c=rings[i][0];d=Vector((c[0]-p.x,c[1]-p.y,0));L=d.length
+            if L<1e-6:D[(i,j)]=Vector((0,0,0));continue
+            d=d/L
+            h=PROX.ray_cast(p,d,.10)                                              # la tela baja en horizontal hasta el cuerpo de sosten: sin bolsillos bajo el pezon
+            if h[0] is None:D[(i,j)]=Vector((0,0,0));continue
+            tg=h[0]-d*(CLS/max(.35,abs(h[1].dot(d))))
+            dv=tg-p
+            D[(i,j)]=dv*w if dv.length<.07 else Vector((0,0,0))
+        for _ in range(int(os.environ.get('SWS','10'))):                        # se alisa el desplazamiento, no la posicion: sin dientes ni rayas
+            Dn={}
+            for (i,j),d in D.items():
+                nb=[D.get((i,(j-1)%M)),D.get((i,(j+1)%M)),D.get((i-1,j)),D.get((i+1,j))]
+                nb=[q for q in nb if q is not None]
+                Dn[(i,j)]=d*.5+sum(nb,Vector((0,0,0)))/len(nb)*.5 if nb else d
+            D=Dn
+        for k_,p in list(P3.items()):
+            q=p+D[k_]
+            h=REAL.find_nearest(q)
+            if h[0] is not None and (q-h[0]).dot(h[1])<.0025:q=h[0]+h[1]*.0025
+            P3[k_]=q
     # borde superior elastico: las primeras filas se acercan al cuerpo (sin alas ni faldones que sobresalgan)
     if NOM!='falda':
         for _ in range(4):
