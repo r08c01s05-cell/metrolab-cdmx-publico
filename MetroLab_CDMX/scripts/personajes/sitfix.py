@@ -11,7 +11,7 @@ import bpy
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 CLIP=os.environ.get('SF_CLIP','sentado_celular');TIME=float(os.environ.get('SF_T','0.7'))
-MARGEN=float(os.environ.get('SF_MARGEN','.0035'));SMOOTH=int(os.environ.get('SF_SMOOTH','12'));NIT=int(os.environ.get('SF_NIT','160'));GRAV=float(os.environ.get('SF_GRAV','.0005'));LAM=float(os.environ.get('SF_LAM','.12'));SC_IT=int(os.environ.get('SF_SCIT','0'));SC_PASO=float(os.environ.get('SF_SCPASO','.003'))
+MARGEN=float(os.environ.get('SF_MARGEN','.0035'));SMOOTH=int(os.environ.get('SF_SMOOTH','12'));NIT=int(os.environ.get('SF_NIT','160'));GRAV=float(os.environ.get('SF_GRAV','.0005'));LAM=float(os.environ.get('SF_LAM','.12'));SC_IT=int(os.environ.get('SF_SCIT','0'));HEM_IT=int(os.environ.get('SF_HEMIT','8'));HEM_A=float(os.environ.get('SF_HEMA','.5'));SC_PASO=float(os.environ.get('SF_SCPASO','.003'))
 GARMENTS={'falda':(.80,.86),'vestido':(.95,1.05),'blusa':(.88,.97),'top':(.88,.97)}   # (y de reposo donde la tela deja de estar fija a la piel y donde esta fija del todo)
 ORDEN=['falda','vestido','blusa','top']
 for _g in ('blusa','top','vestido','falda'):
@@ -131,6 +131,19 @@ def resolver(m,nombre,W,colliders,seat,verbose=True):
         D=X-Xq
     # los vertices fijos a la piel tambien pueden quedar un poco dentro (los pesos de la prenda no son los del cuerpo): se sacan, con tope corto para que no salten
     for k in np.where(wp>=.999)[0]:proyecta(X,k,colliders['posed'],off[k],.02)
+    # borde libre (dobladillo): vertices de la franja libre cuya altura de reposo es casi la mas baja de la columna de tela que tienen debajo
+    arb=cKDTree(Pr[:,[0,2]]);bv=[]
+    for i_ in np.where(wp<.5)[0]:
+        vec=arb.query_ball_point(Pr[i_,[0,2]],.02)
+        if Pr[i_,1]-Pr[vec,1].min()<.012:bv.append(i_)
+    bv=np.array(bv,int);hemset=set(bv.tolist())
+    nbb=[[q for q in nb[i_] if q in hemset] for i_ in range(nu)]
+    for _ in range(HEM_IT):
+        for k in bv:
+            nn_=[q for q in nbb[k] if wp[q]<.5]
+            if len(nn_)>=2:X[k]=X[k]*(1-HEM_A)+X[nn_].mean(0)*HEM_A
+        for k in bv:proyecta(X,k,colliders['posed'],off[k])
+    if verbose:print('  borde libre:',len(bv),'vertices alisados')
     sacar_cruces(X,F,mp,colliders['posed'],verbose)
     # de vuelta a todos los vertices (los duplicados por costura de UV comparten destino)
     Xf=X[mp]
@@ -230,6 +243,9 @@ def run(path,verbose=True):
     ysit=float(Qb[asi][:,1].min());pv=W[next(k for k,n in enumerate(m.N) if n['name']=='pelvis')][:3,3]
     seat=(ysit,(float(pv[2])-.34,float(pv[2])+.10,.30))
     if verbose:print('asiento y',round(ysit,3),'pelvis',np.round(pv,3))
+    for g in ('pantalon_l','pantalon_r','short_l','short_r'):                 # prendas de pierna: no se resuelven, pero la blusa cae sobre ellas
+        if g in nombres and os.environ.get('SF_PANTS','0')!='0':
+            Qg,Mg,Pg,Fg=m.posar(g,CLIP,TIME,W);colliders['posed'].append(bvh_de(Qg,Fg))
     hechos=[];meshes=[]
     for g in ORDEN:
         if g not in nombres:continue
