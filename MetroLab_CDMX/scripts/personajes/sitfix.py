@@ -58,6 +58,54 @@ def sacar_cruces(X,F,mp,bvhs,verbose=True):
                 dd=(Vector(X[k])-h[0]).dot(h[1])
                 X[k]=np.array(h[0])+np.array(h[1])*(max(dd,.002)+SC_PASO)
     if verbose:print('  cruces: pasadas',pasos,'quedan',len(malos))
+
+PERF_IT=int(os.environ.get('SF_PERF','8'));PERF_SM=float(os.environ.get('SF_PSM','.35'));PERF_G=float(os.environ.get('SF_PG','1.0'))
+def muestras_tri():
+    """Puntos baricentricos donde se comprueba cada triangulo (centro, mitades de arista y tres puntos interiores)."""
+    return np.array([[1/3,1/3,1/3],[.5,.5,0],[0,.5,.5],[.5,0,.5],[.6,.2,.2],[.2,.6,.2],[.2,.2,.6]])
+BAR=muestras_tri()
+def reparar_perforaciones(X,f,L0e,e,act_mask,bvhs,off,nbr,verbose=True):
+    """Una arista muy estirada deja un triangulo que cruza el cuerpo o la prenda de abajo aunque sus tres vertices esten fuera.
+    Se muestrean puntos dentro de los triangulos estirados y, si alguno queda adentro, se empujan los tres vertices hacia afuera."""
+    tope=.06
+    for it in range(PERF_IT):
+        Ln=np.linalg.norm(X[e[:,1]]-X[e[:,0]],axis=1)/np.maximum(L0e,1e-6)
+        est=np.zeros(len(X));np.maximum.at(est,e[:,0],Ln);np.maximum.at(est,e[:,1],Ln)
+        Lnn=np.linalg.norm(X[e[:,1]]-X[e[:,0]],axis=1);estr=np.zeros(len(X));np.maximum.at(estr,e[:,0],np.where((Ln>1.35)&(Lnn-L0e>.006),Ln,0));np.maximum.at(estr,e[:,1],np.where((Ln>1.35)&(Lnn-L0e>.006),Ln,0))
+        cand=np.where((estr[f].max(1)>0)&(act_mask[f].any(1)))[0]
+        acc=np.zeros_like(X);cnt=np.zeros(len(X));malos=0
+        for t in cand:
+            tri=f[t];V=X[tri]
+            for w in BAR:
+                p=w@V;pv=Vector(p);hit=False;push=None
+                for bvh in bvhs[::-1]:
+                    h=bvh.find_nearest(pv)
+                    if h[0] is None:continue
+                    dist=(pv-h[0]).length
+                    if dist>tope:continue
+                    dd=(pv-h[0]).dot(h[1])
+                    if dd<.0005:
+                        push=np.array(h[1])*(.0015-dd);hit=True;break
+                if hit:
+                    malos+=1;den=(w*w).sum()
+                    for j in range(3):
+                        if act_mask[tri[j]]:acc[tri[j]]+=w[j]*push/den;cnt[tri[j]]+=1
+        if verbose:print('  perforaciones, pasada',it,'triangulos estirados',len(cand),'muestras adentro',malos)
+        if malos==0:break
+        m_=cnt>0
+        X[m_]+=acc[m_]/cnt[m_,None]*PERF_G
+        for k in np.where(m_)[0]:proyecta(X,k,bvhs,off,.02)
+        if PERF_SM>0:
+            tocados=set(np.where(m_)[0].tolist())
+            for k in list(tocados):tocados.update(nbr[k])
+            tocados=np.array(sorted(q for q in tocados if act_mask[q]),int)
+            for _ in range(2):
+                nuevo=X.copy()
+                for k in tocados:
+                    if nbr[k]:nuevo[k]=X[k]*(1-PERF_SM)+X[nbr[k]].mean(0)*PERF_SM
+                X=nuevo
+            for k in tocados:proyecta(X,k,bvhs,off,.02)
+    return X
 def resolver(m,nombre,W,colliders,seat,verbose=True):
     """Devuelve (T,Q,M,P): destino en mundo de cada vertice, posicion con la piel, matriz de piel y reposo."""
     Q,M,P,F=m.posar(nombre,CLIP,TIME,W)
@@ -144,6 +192,9 @@ def resolver(m,nombre,W,colliders,seat,verbose=True):
             if len(nn_)>=2:X[k]=X[k]*(1-HEM_A)+X[nn_].mean(0)*HEM_A
         for k in bv:proyecta(X,k,colliders['posed'],off[k])
     if verbose:print('  borde libre:',len(bv),'vertices alisados')
+    if PERF_IT>0:
+        act_mask=np.zeros(nu,bool);act_mask[act]=True
+        X=reparar_perforaciones(X,f,L0,e,act_mask,colliders['posed'],.003,nb,verbose)
     sacar_cruces(X,F,mp,colliders['posed'],verbose)
     # de vuelta a todos los vertices (los duplicados por costura de UV comparten destino)
     Xf=X[mp]
