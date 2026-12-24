@@ -5,11 +5,14 @@ Uso (desde la raíz del proyecto):
     python3 scripts/build-nm02-linea2.py --salida assets-source/nm02_linea2 [--vistas 1,2,3] [--sin-render]
 Requiere el módulo bpy (pip install bpy). Probado con bpy 5.3.
 
-Cotas públicas usadas (Wikipedia en inglés, ficha NM-02, y notas de prensa 2002):
-  tren de 9 coches, composición Mc+T+M+M+T+M+M+T+Mc, largo 150.9 m, ancho 2.5 m, alto 3.6 m,
+Cotas públicas usadas (Wikipedia en inglés, ficha NM-02; nota de Vía Libre sobre la entrega de CAF y Bombardier;
+notas de prensa 2002; Wikipedia en español para la pintura):
+  tren de 9 coches, composición Mc-R-M-M-PR-M-M-R-Mc (Wikipedia en español: M-R-N-N-PR-N-N-R-M),
+  largo 150.9 m (Vía Libre: 150 m), alto 3.6 m, ancho de caja 2.52 m (Vía Libre; Wikipedia en inglés redondea a 2.5 m),
+  piso a 1.20 m del carril, altura interior 2.14 m, puertas de 1.9 m de alto y 1.3 m de paso libre,
   810 bogies de rodadura neumática para 405 coches (dos bogies por coche).
 Todo lo demás es SUPUESTO DE MODELADO y está listado en SUPUESTOS (también se escribe en NM02_modelo.json):
-no hay cota pública por coche, de puertas, de bogie ni de equipo bajo caja.
+no hay cota pública por coche, de cantidad de puertas, de bogie ni de equipo bajo caja.
 Unidades en metros. Eje X = largo del tren (frente de la cabina en +X), Y = ancho, Z = arriba, Z=0 en el plano de rodadura.
 """
 import argparse
@@ -25,30 +28,38 @@ from mathutils import Vector  # noqa: E402
 # ---------------------------------------------------------------- cotas públicas
 LARGO_TREN = 150.9
 N_COCHES = 9
-ANCHO = 2.50
+ANCHO = 2.52
 ALTO = 3.60
-COMPOSICION = ["Mc", "T", "M", "M", "T", "M", "M", "T", "Mc"]
+COMPOSICION = ["Mc", "R", "M", "M", "PR", "M", "M", "R", "Mc"]
+HC = ANCHO / 2 - 0.007       # semiancho de la pared; las juntas de goma llegan al semiancho total
 
 # ---------------------------------------------------------------- supuestos de modelado
 P = LARGO_TREN / N_COCHES      # paso de coche: promedio, sin cota por coche
 G = 0.30                       # separación entre cajas cubierta por el fuelle
-Z_PISO = 1.00                  # altura del piso sobre el plano de rodadura
-Z_TECHO_INT = 3.05             # techo interior
+Z_PISO = 1.20                  # altura del piso sobre el plano de rodadura (Vía Libre, nota de CAF y Bombardier)
+Z_TECHO_INT = 3.34             # techo interior plano: 3.34 - 1.20 = 2.14 m, la altura interior publicada
+Z_V0, Z_V1 = 1.75, 2.65        # borde inferior y superior de ventanas
+Z_TOPE = 3.34                  # remate de la pared recta antes del arco; el prisma del techo se cierra con una cuerda a esta altura
+Z_RIEL = 3.00                  # pasamanos horizontal
 X_BOGIE = 5.70                 # distancia del centro del coche al centro de cada bogie
 R_LLANTA = 0.44                # radio de la llanta neumática
 SUPUESTOS = [
     "Largo de coche = 150.9 m / 9 (promedio); la cabina es 0.15 m más larga por el lado del frente.",
     "Separación entre cajas 0.30 m cubierta por fuelle de goma.",
-    "Piso a 1.00 m del plano de rodadura; techo interior a 3.05 m; techo exterior máximo 3.60 m.",
-    "Puertas: 4 por lado en coches M y T, 3 por lado en la cabina motriz; abertura de 1.30 m, dos hojas. Cantidad por verificar.",
-    "Color naranja exterior (la prensa lo llama color tradicional); techo gris claro; puertas del color de la caja. Tono por verificar.",
+    "Piso a 1.20 m del plano de rodadura (CAF y Bombardier); techo interior plano a 3.34 m (altura interior publicada de 2.14 m); techo exterior máximo 3.60 m.",
+    "Ancho de caja 2.52 m (CAF y Bombardier, por Vía Libre); la ficha en inglés de Wikipedia da 2.5 m.",
+    "Puertas: 4 por lado en coches M, R y PR, 3 por lado en la cabina motriz; paso libre de 1.30 m y 1.9 m de alto (publicados), dos hojas. La cantidad por coche es supuesto.",
+    "Pintura por defecto: carrocería blanca, franja naranja bajo las ventanas y faldón gris oscuro (Wikipedia en español). La posición exacta y el ancho de la franja son supuestos; otras fuentes describen el tren con la mitad superior naranja. Con --librea naranja sale todo naranja.",
+    "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho, ruedas guía y zapatas colectoras ilustrativas.",
     "Equipo bajo caja (cajas, tanques, compresor) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-    "Frente de cabina inventado en forma general (parabrisas inclinado, faros, enganche tapado); no es un calco del frente real.",
-    "Interior: bancas de acero inoxidable sin respaldo, pasamanos, piso gris, paneles marfil. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
+    "Frente de cabina: luna muy amplia, luces integradas en el carenado que cubre el anticabalgamiento y el enganche (descripción de Vía Libre); la forma exacta es inventada y no es un calco del frente real.",
+    "Interior: bancas corridas de acero inoxidable sin respaldo, pasamanos, piso gris, paneles marfil. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
     "Sin textos, logotipos ni numeración.",
 ]
 FUENTES = [
+    "https://vialibre-ffe.com/noticias.asp?not=574",
+    "https://es.wikipedia.org/wiki/NM-02",
     "https://en.wikipedia.org/wiki/NM-02_(Mexico_City_Metro)",
     "https://www.metro-magazine.com/news/bombardier-selected-by-mexico-city-for-319-million-order",
     "https://progressiverailroading.com/passenger_rail/news/Mexico-City-orders-subway-trains-from-Bombardier-CAF--10328",
@@ -57,13 +68,15 @@ FUENTES = [
 ]
 
 # perfil exterior de la caja (mitad derecha de abajo hacia arriba, luego espejo): (y, z)
-_MITAD = [(1.15, 0.78), (1.243, 0.90), (1.243, 3.05), (1.21, 3.22), (1.06, 3.38), (0.76, 3.50), (0.36, 3.555), (0.0, 3.565)]
+_MITAD = [(1.15, 0.78), (HC, 0.90), (HC, Z_TOPE), (1.21, 3.40), (1.06, 3.49), (0.76, 3.555), (0.36, 3.585), (0.0, 3.59)]
 PERFIL = _MITAD + [(-y, z) for (y, z) in reversed(_MITAD[:-1])]
 N_PERF = len(PERFIL)  # 15
 
 # ---------------------------------------------------------------- materiales
 MATERIALES = {
     "Pintura naranja exterior": ((0.85, 0.11, 0.010, 1.0), 0.10, 0.38, None),
+    "Pintura blanca exterior": ((0.80, 0.80, 0.78, 1.0), 0.10, 0.38, None),
+    "Faldón gris oscuro": ((0.10, 0.10, 0.11, 1.0), 0.10, 0.55, None),
     "Techo gris claro": ((0.50, 0.51, 0.53, 1.0), 0.10, 0.55, None),
     "Cristal azul gris transparente": ((0.04, 0.07, 0.09, 0.62), 0.0, 0.05, None),
     "Bastidor y equipos gris carbón": ((0.05, 0.05, 0.055, 1.0), 0.2, 0.60, None),
@@ -229,6 +242,10 @@ class Malla:
 
 # ---------------------------------------------------------------- piezas del coche
 NARANJA = "Pintura naranja exterior"
+BLANCA = "Pintura blanca exterior"
+FALDON = "Faldón gris oscuro"
+# bandas de la pintura (z inferior, z superior, material); se rebasa hacia arriba con la última banda
+BANDAS = [(0.78, 1.10, "FALDON"), (1.10, 1.42, "BLANCA"), (1.42, 1.68, "NARANJA"), (1.68, 9.0, "BLANCA")]
 MARFIL = "Panel interior marfil"
 ACERO = "Acero inoxidable cepillado"
 GOMA = "Goma y juntas"
@@ -242,10 +259,18 @@ LUZ_R = "Luz roja"
 LUZ_I = "Luz interior"
 
 
+def capa(m, x0, x1, y0, y1, z0, z1):
+    """Caja de pintura exterior partida según las bandas de la librea."""
+    for (b0, b1, nom) in BANDAS:
+        a, b = max(z0, b0), min(z1, b1)
+        if b - a > 1e-6:
+            m.box(globals()[nom], x0, x1, y0, y1, a, b)
+
+
 def muro(m, x0, x1, z0, z1):
     for s in (1, -1):
-        m.box(NARANJA, x0, x1, s * 1.213, s * 1.243, z0, z1)
-        m.box(MARFIL, x0, x1, s * 1.19, s * 1.213, z0, z1)
+        capa(m, x0, x1, *sorted((s * (HC - 0.03), s * HC)), z0, z1)
+        m.box(MARFIL, x0, x1, *sorted((s * 1.19, s * (HC - 0.03))), z0, z1)
 
 
 def vidrio(m, x0, x1, z0, z1, y):
@@ -261,22 +286,22 @@ def ventanas_bahia(m, x0, x1):
     largo = x1 - x0
     if largo < 0.3:
         return
-    muro(m, x0, x1, 0.78, 1.55)
-    muro(m, x0, x1, 2.45, 3.05)
+    muro(m, x0, x1, 0.78, Z_V0)
+    muro(m, x0, x1, Z_V1, Z_TOPE)
     huecos = [(x0, x1)]
     if largo > 2.0:
         c = (x0 + x1) / 2
-        muro(m, c - 0.06, c + 0.06, 1.55, 2.45)
+        muro(m, c - 0.06, c + 0.06, Z_V0, Z_V1)
         huecos = [(x0, c - 0.06), (c + 0.06, x1)]
     for (a, b) in huecos:
         for s in (1, -1):
-            vidrio(m, a + 0.02, b - 0.02, 1.55, 2.45, s * 1.235)
-            marco_hueco(m, a + 0.02, b - 0.02, 1.55, 2.45, s)
+            vidrio(m, a + 0.02, b - 0.02, Z_V0, Z_V1, s * 1.235)
+            marco_hueco(m, a + 0.02, b - 0.02, Z_V0, Z_V1, s)
 
 
 def marco_hueco(m, x0, x1, z0, z1, s, g=0.03):
     """Junta de goma alrededor de un hueco, apenas saliente de la pared."""
-    y0, y1 = sorted((s * 1.243, s * 1.25))
+    y0, y1 = sorted((s * HC, s * ANCHO / 2))
     m.box(GOMA, x0 - g, x1 + g, y0, y1, z0 - g, z0)
     m.box(GOMA, x0 - g, x1 + g, y0, y1, z1, z1 + g)
     m.box(GOMA, x0 - g, x0, y0, y1, z0, z1)
@@ -284,23 +309,24 @@ def marco_hueco(m, x0, x1, z0, z1, s, g=0.03):
 
 
 def puerta(m, xc):
-    muro(m, xc - 0.65, xc + 0.65, 0.78, 0.95)
-    muro(m, xc - 0.65, xc + 0.65, 2.80, 3.05)
-    m.box(ACERO, xc - 0.65, xc + 0.65, -1.243, 1.243, 0.93, 0.97)  # umbral
+    z_um, z_top = Z_PISO + 0.01, Z_PISO + 1.91  # umbral y borde superior (puerta de 1.9 m)
+    muro(m, xc - 0.65, xc + 0.65, 0.78, z_um - 0.04)
+    muro(m, xc - 0.65, xc + 0.65, z_top + 0.01, Z_TOPE)
+    m.box(ACERO, xc - 0.65, xc + 0.65, -HC, HC, z_um - 0.04, z_um)  # umbral
     for s in (1, -1):
-        y0, y1 = sorted((s * 1.20, s * 1.24))
+        y0, y1 = sorted((s * (HC - 0.043), s * (HC - 0.003)))
         for (a, b) in ((xc - 0.635, xc - 0.01), (xc + 0.01, xc + 0.635)):
-            m.box(NARANJA, a, b, y0, y1, 0.97, 1.65)
-            m.box(NARANJA, a, b, y0, y1, 2.45, 2.80)
-            m.box(NARANJA, a, a + 0.07, y0, y1, 1.65, 2.45)
-            m.box(NARANJA, b - 0.07, b, y0, y1, 1.65, 2.45)
-            vidrio(m, a + 0.07, b - 0.07, 1.65, 2.45, s * 1.225)
-            marco_hueco(m, a + 0.07, b - 0.07, 1.65, 2.45, s, g=0.02)
-        m.box(GOMA, xc - 0.01, xc + 0.01, *sorted((s * 1.2, s * 1.243)), 0.97, 2.80)
-        yy0, yy1 = sorted((s * 1.243, s * 1.25))
-        m.box(GOMA, xc - 0.68, xc - 0.65, yy0, yy1, 0.95, 2.83)
-        m.box(GOMA, xc + 0.65, xc + 0.68, yy0, yy1, 0.95, 2.83)
-        m.box(GOMA, xc - 0.68, xc + 0.68, yy0, yy1, 2.80, 2.83)
+            capa(m, a, b, y0, y1, z_um, Z_V0)
+            capa(m, a, b, y0, y1, Z_V1, z_top)
+            capa(m, a, a + 0.07, y0, y1, Z_V0, Z_V1)
+            capa(m, b - 0.07, b, y0, y1, Z_V0, Z_V1)
+            vidrio(m, a + 0.07, b - 0.07, Z_V0, Z_V1, s * 1.225)
+            marco_hueco(m, a + 0.07, b - 0.07, Z_V0, Z_V1, s, g=0.02)
+        m.box(GOMA, xc - 0.01, xc + 0.01, *sorted((s * 1.2, s * HC)), z_um, z_top)
+        yy0, yy1 = sorted((s * HC, s * ANCHO / 2))
+        m.box(GOMA, xc - 0.68, xc - 0.65, yy0, yy1, z_um - 0.02, z_top + 0.03)
+        m.box(GOMA, xc + 0.65, xc + 0.68, yy0, yy1, z_um - 0.02, z_top + 0.03)
+        m.box(GOMA, xc - 0.68, xc + 0.68, yy0, yy1, z_top, z_top + 0.03)
 
 
 def bogie(m, xc):
@@ -314,7 +340,7 @@ def bogie(m, xc):
         m.cil(BASTIDOR, (xc + ax, 0.0, R_LLANTA), 0.07, 2.04, "y", 12)
     for s in (1, -1):
         m.box(BASTIDOR, xc - 1.70, xc + 1.70, *sorted((s * 0.50, s * 0.64)), 0.52, 0.74)
-        m.cil(GOMA, (xc, s * 0.78, 0.81), 0.16, 0.18, "z", 18)
+        m.cil(GOMA, (xc, s * 0.78, 0.95), 0.16, 0.30, "z", 18)
         for ex in (-1.62, 1.62):
             m.box(BASTIDOR, xc + ex - 0.06, xc + ex + 0.06, *sorted((s * 0.60, s * 1.12)), 0.40, 0.46)
             m.cil(BASTIDOR, (xc + ex, s * 1.115, 0.43), 0.13, 0.12, "z", 14)
@@ -322,41 +348,47 @@ def bogie(m, xc):
         m.box(BASTIDOR, xc - 1.88, xc - 1.74, *sorted((s * 1.08, s * 1.22)), 0.28, 0.34)
     for ax in (-1.0, 1.0):
         m.box(BASTIDOR, xc + ax - 0.09, xc + ax + 0.09, -0.62, 0.62, 0.60, 0.72)
-    m.box(BASTIDOR, xc - 0.55, xc + 0.55, -0.50, 0.50, 0.66, 0.82)
+    m.box(BASTIDOR, xc - 0.55, xc + 0.55, -0.50, 0.50, 0.66, 1.00)
 
 
 def fuelle(m, x_extremo, d):
     """Mitad de fuelle (0.15 m) hacia el lado d (+1/-1) a partir del extremo de la caja."""
     xa, xb = (x_extremo, x_extremo + d * G / 2)
-    m.box(GOMA, xa, xb, -1.19, 1.19, 2.98, 3.02)
-    m.box(GOMA, xa, xb, -1.19, 1.19, 0.95, 0.99)
+    m.box(GOMA, xa, xb, -1.19, 1.19, Z_TOPE - 0.03, Z_TOPE + 0.01)
+    m.box(GOMA, xa, xb, -1.19, 1.19, Z_PISO - 0.03, Z_PISO + 0.01)
     for s in (1, -1):
-        m.box(GOMA, xa, xb, *sorted((s * 1.15, s * 1.19)), 0.99, 2.98)
+        m.box(GOMA, xa, xb, *sorted((s * 1.15, s * 1.19)), Z_PISO + 0.01, Z_TOPE - 0.03)
 
 
 def equipo_bajo_caja(m, tipo):
+    zt = Z_PISO - 0.11  # cara inferior del bastidor
     if tipo == "M":
-        m.box(BASTIDOR, -3.9, -1.1, -0.60, 0.60, 0.50, 0.89)
-        m.box(BASTIDOR, 1.1, 3.9, -0.60, 0.60, 0.50, 0.89)
-        m.cil(BASTIDOR, (0.0, 0.85, 0.72), 0.15, 1.7, "x", 14)
-        m.cil(BASTIDOR, (0.0, -0.85, 0.72), 0.15, 1.7, "x", 14)
-    elif tipo == "T":
-        m.box(BASTIDOR, -3.2, -0.6, 0.05, 0.95, 0.52, 0.89)
-        m.box(BASTIDOR, 0.6, 3.2, -0.95, -0.05, 0.52, 0.89)
-        m.box(BASTIDOR, -0.4, 0.4, -0.45, 0.45, 0.55, 0.89)
-        m.cil(BASTIDOR, (0.0, 0.85, 0.72), 0.14, 1.9, "x", 14)
+        m.box(BASTIDOR, -3.9, -1.1, -0.60, 0.60, 0.50, zt)
+        m.box(BASTIDOR, 1.1, 3.9, -0.60, 0.60, 0.50, zt)
+        m.cil(BASTIDOR, (0.0, 0.85, 0.82), 0.15, 1.7, "x", 14)
+        m.cil(BASTIDOR, (0.0, -0.85, 0.82), 0.15, 1.7, "x", 14)
+    elif tipo == "R":
+        m.box(BASTIDOR, -3.2, -0.6, 0.05, 0.95, 0.52, zt)
+        m.box(BASTIDOR, 0.6, 3.2, -0.95, -0.05, 0.52, zt)
+        m.box(BASTIDOR, -0.4, 0.4, -0.45, 0.45, 0.55, zt)
+        m.cil(BASTIDOR, (0.0, 0.85, 0.82), 0.14, 1.9, "x", 14)
+    elif tipo == "PR":  # ilustrativo: las fuentes no dicen qué equipo lleva
+        m.box(BASTIDOR, -3.6, -1.4, -0.70, 0.70, 0.50, zt)
+        m.box(BASTIDOR, 1.2, 3.4, -0.95, -0.05, 0.52, zt)
+        m.box(BASTIDOR, 1.2, 3.4, 0.05, 0.95, 0.60, zt)
+        m.cil(BASTIDOR, (-0.2, 0.0, 0.80), 0.22, 1.4, "y", 16)
     else:  # Mc
-        m.box(BASTIDOR, -3.9, -1.3, -0.60, 0.60, 0.50, 0.89)
-        m.box(BASTIDOR, 1.3, 3.5, 0.05, 0.95, 0.52, 0.89)
-        m.cil(BASTIDOR, (0.0, -0.85, 0.72), 0.15, 1.7, "x", 14)
+        m.box(BASTIDOR, -3.9, -1.3, -0.60, 0.60, 0.50, zt)
+        m.box(BASTIDOR, 1.3, 3.5, 0.05, 0.95, 0.52, zt)
+        m.cil(BASTIDOR, (0.0, -0.85, 0.82), 0.15, 1.7, "x", 14)
 
 
 def interior_bahia(m, x0, x1):
     if x1 - x0 < 0.7:
         return
     for s in (1, -1):
-        m.box(BASTIDOR, x0 + 0.08, x1 - 0.08, *sorted((s * 0.80, s * 1.19)), Z_PISO, 1.38)
-        m.box(ACERO, x0 + 0.08, x1 - 0.08, *sorted((s * 0.74, s * 1.19)), 1.38, 1.42)
+        m.box(BASTIDOR, x0 + 0.08, x1 - 0.08, *sorted((s * 0.80, s * 1.19)), Z_PISO, Z_PISO + 0.38)
+        m.box(ACERO, x0 + 0.08, x1 - 0.08, *sorted((s * 0.74, s * 1.19)), Z_PISO + 0.38, Z_PISO + 0.42)
 
 
 def anillo_perfil(x, sy, ztop, zbot=0.78):
@@ -388,33 +420,33 @@ def construir_coche(tipo, materiales, col):
     for d in puertas:
         puerta(m, d)
         for s in (1, -1):
-            m.cil(ACERO, (d, s * 0.55, (Z_PISO + 2.75) / 2), 0.02, 2.75 - Z_PISO, "z", 10)
+            m.cil(ACERO, (d, s * 0.55, (Z_PISO + Z_RIEL) / 2), 0.02, Z_RIEL - Z_PISO, "z", 10)
     for s in (1, -1):
-        m.cil(ACERO, ((x_r + x_fin_pas) / 2, s * 0.55, 2.75), 0.02, (x_fin_pas - x_r) - 0.6, "x", 10)
+        m.cil(ACERO, ((x_r + x_fin_pas) / 2, s * 0.55, Z_RIEL), 0.02, (x_fin_pas - x_r) - 0.6, "x", 10)
 
     # zona de cabina
     if cab:
-        muro(m, x_mamp, x_nariz, 0.78, 1.55)
-        muro(m, x_mamp, x_nariz, 2.45, 3.05)
-        muro(m, x_mamp, x_mamp + 0.45, 1.55, 2.45)
-        muro(m, x_nariz - 0.30, x_nariz, 1.55, 2.45)
+        muro(m, x_mamp, x_nariz, 0.78, Z_V0)
+        muro(m, x_mamp, x_nariz, Z_V1, Z_TOPE)
+        muro(m, x_mamp, x_mamp + 0.45, Z_V0, Z_V1)
+        muro(m, x_nariz - 0.30, x_nariz, Z_V0, Z_V1)
         for s in (1, -1):
-            vidrio(m, x_mamp + 0.47, x_nariz - 0.32, 1.55, 2.45, s * 1.235)
+            vidrio(m, x_mamp + 0.47, x_nariz - 0.32, Z_V0, Z_V1, s * 1.235)
         # mampara con puerta de paso
         m.box(MARFIL, x_mamp, x_mamp + 0.05, -1.19, -0.45, Z_PISO, Z_TECHO_INT)
         m.box(MARFIL, x_mamp, x_mamp + 0.05, 0.20, 1.19, Z_PISO, Z_TECHO_INT)
-        m.box(MARFIL, x_mamp, x_mamp + 0.05, -0.45, 0.20, 2.45, Z_TECHO_INT)
-        m.box(PISO, x_mamp, x_f - 0.35, -1.19, 1.19, 0.92, Z_PISO)
-        m.box(OSCURA, x_f - 1.45, x_f - 1.05, -0.85, 0.85, Z_PISO, 1.40)
-        m.box(OSCURA, x_f - 2.7, x_f - 2.2, -0.45, 0.05, Z_PISO, 1.55)
+        m.box(MARFIL, x_mamp, x_mamp + 0.05, -0.45, 0.20, Z_V1, Z_TECHO_INT)
+        m.box(PISO, x_mamp, x_f - 0.35, -1.19, 1.19, Z_PISO - 0.08, Z_PISO)
+        m.box(OSCURA, x_f - 1.45, x_f - 1.05, -0.85, 0.85, Z_PISO, Z_PISO + 0.40)
+        m.box(OSCURA, x_f - 2.7, x_f - 2.2, -0.45, 0.05, Z_PISO, Z_PISO + 0.55)
 
     for sg in (1, -1):
-        m.box(BASTIDOR, x_r, x_caja_f, *sorted((sg * 1.235, sg * 1.243)), 0.78, 0.86)
+        m.box(BASTIDOR, x_r, x_caja_f, *sorted((sg * (HC - 0.008), sg * HC)), 0.78, 0.86)
     # piso, bastidor, techo interior
-    m.box(PISO, x_r, x_fin_pas, -1.19, 1.19, 0.92, Z_PISO)
-    m.box(BASTIDOR, x_r, x_caja_f, -1.10, 1.10, 0.89, 0.92)
-    m.box(MARFIL, x_r, x_fin_pas, -1.19, 1.19, 3.03, Z_TECHO_INT)
-    m.box(LUZ_I, x_r + 0.6, x_fin_pas - 0.6, -0.12, 0.12, 3.02, 3.03)
+    m.box(PISO, x_r, x_fin_pas, -1.19, 1.19, Z_PISO - 0.08, Z_PISO)
+    m.box(BASTIDOR, x_r, x_caja_f, -1.10, 1.10, Z_PISO - 0.11, Z_PISO - 0.08)
+    m.box(MARFIL, x_r, x_fin_pas, -1.19, 1.19, Z_TECHO_INT - 0.03, Z_TECHO_INT)
+    m.box(LUZ_I, x_r + 0.6, x_fin_pas - 0.6, -0.12, 0.12, Z_TECHO_INT - 0.04, Z_TECHO_INT - 0.03)
 
     # techo (prisma entre el techo interior y el arco)
     arco = PERFIL[2:13]
@@ -433,24 +465,24 @@ def construir_coche(tipo, materiales, col):
 
     if cab:
         r1 = anillo_perfil(x_nariz, 1.00, PERFIL[7][1])
-        r2 = anillo_perfil(x_f - 0.9, 0.96, 3.00)
+        r2 = anillo_perfil(x_f - 0.9, 0.96, 3.30)
         x_cara = x_f - 0.12  # la cara del frente queda 12 cm atrás: faros y defensa sobresalen sin superficies coplanares
-        r3 = anillo_perfil(x_cara, 0.88, 1.95)
+        r3 = anillo_perfil(x_cara, 0.88, 2.15)
 
         def mat_visera(i):
-            return TECHO if 3 <= i <= 11 else NARANJA
+            return TECHO if 3 <= i <= 11 else BLANCA
 
         def mat_parab(i):
             if 4 <= i <= 9:
                 return CRISTAL
-            return TECHO if i in (3, 10) else NARANJA
+            return TECHO if i in (3, 10) else BLANCA
 
         m.anillo_a_anillo(r1, r2, mat_visera)
         m.anillo_a_anillo(r2, r3, mat_parab)
         # forro oscuro interior para que el parabrisas no deje ver el reverso naranja
         i1 = anillo_perfil(x_nariz, 0.97, PERFIL[7][1] - 0.06, 0.84)
-        i2 = anillo_perfil(x_f - 0.9, 0.93, 2.94, 0.84)
-        i3 = anillo_perfil(x_cara - 0.05, 0.85, 1.90, 0.84)
+        i2 = anillo_perfil(x_f - 0.9, 0.93, 3.24, 0.84)
+        i3 = anillo_perfil(x_cara - 0.05, 0.85, 2.10, 0.84)
         m.anillo_a_anillo(i1, i2, lambda i: OSCURA)
         m.anillo_a_anillo(i2, i3, lambda i: OSCURA)
         # tapa del frente
@@ -458,14 +490,14 @@ def construir_coche(tipo, materiales, col):
         cz = sum(p[2] for p in r3) / N_PERF
         for i in range(N_PERF):
             j = (i + 1) % N_PERF
-            m.poly(NARANJA, ((x_cara, cx, cz), r3[i], r3[j]))
+            m.poly(BLANCA, ((x_cara, cx, cz), r3[i], r3[j]))
         # faros, luces de posición, defensa y enganche tapado
         for s in (1, -1):
-            m.cil(LUZ_B, (x_f - 0.06, s * 0.78, 1.30), 0.11, 0.12, "x", 16)
-            m.cil(LUZ_R, (x_f - 0.06, s * 0.98, 1.30), 0.05, 0.12, "x", 12)
+            m.cil(LUZ_B, (x_f - 0.06, s * 0.78, 1.45), 0.11, 0.12, "x", 16)
+            m.cil(LUZ_R, (x_f - 0.06, s * 0.98, 1.45), 0.05, 0.12, "x", 12)
         m.box(BASTIDOR, x_f - 0.20, x_f, -0.85, 0.85, 0.80, 0.92)
         m.box(BASTIDOR, x_f - 0.22, x_f, -0.30, 0.30, 0.92, 1.12)
-        m.box(OSCURA, x_f - 0.16, x_f, -0.75, 0.75, 1.55, 1.75)
+        m.box(OSCURA, x_f - 0.16, x_f, -0.75, 0.75, 1.75, 1.95)
 
     return m
 
@@ -478,7 +510,7 @@ def limpiar():
 def colecciones():
     escena = bpy.context.scene.collection
     res = {}
-    for n in ("NM02_Mc", "NM02_M", "NM02_T", "NM02_tren_9_coches", "Entorno_render"):
+    for n in ("NM02_Mc", "NM02_M", "NM02_R", "NM02_PR", "NM02_tren_9_coches", "Entorno_render"):
         c = bpy.data.collections.new(n)
         escena.children.link(c)
         res[n] = c
@@ -643,14 +675,15 @@ def luz_area(nombre, loc, energia, tam):
 
 
 VISTAS = {
-    1: ("01_frente_cabina_motriz", dict(loc=(P * 4 + 8.4 + 7.5, -7.0, 2.1), obj=(P * 4 + 2.0, 0.0, 1.9), lente=32, res=(1400, 800))),
+    1: ("01_frente_cabina_motriz", dict(loc=(P * 4 + 8.4 + 7.5, -7.0, 2.1), obj=(P * 4 + 2.0, 0.0, 2.0), lente=32, res=(1400, 800))),
     2: ("02_tren_completo_costado", dict(loc=(0.0, -90.0, 1.8), obj=(0.0, 0.0, 1.8), ortho=158.0, res=(3600, 260))),
     3: ("03_coche_Mc_costado", dict(loc=(P * 4, -40.0, 1.8), obj=(P * 4, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
     4: ("04_coche_M_costado", dict(loc=(P * 2, -40.0, 1.8), obj=(P * 2, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
-    5: ("05_coche_T_costado", dict(loc=(P * 3, -40.0, 1.8), obj=(P * 3, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
-    6: ("06_interior_coche_M", dict(loc=(P * 2 - 7.6, 0.0, 1.85), obj=(P * 2 + 6.0, 0.0, 1.65), lente=22, res=(1400, 800))),
-    7: ("07_bogie", dict(loc=(P * 2 - X_BOGIE + 3.2, -3.6, 1.3), obj=(P * 2 - X_BOGIE, -0.9, 0.5), lente=45, res=(1400, 800))),
-    8: ("08_tres_cuartos_trasero", dict(loc=(P * 2 - 14.0, -9.5, 2.6), obj=(P * 2 + 2.0, 0.0, 1.8), lente=30, res=(1400, 800))),
+    5: ("05_coche_R_costado", dict(loc=(P * 3, -40.0, 1.8), obj=(P * 3, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
+    9: ("09_coche_PR_costado", dict(loc=(0.0, -40.0, 1.8), obj=(0.0, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
+    6: ("06_interior_coche_M", dict(loc=(P * 2 - 7.6, 0.0, 2.75), obj=(P * 2 + 6.0, 0.0, 2.50), lente=22, res=(1400, 800))),
+    7: ("07_bogie", dict(loc=(P * 2 - X_BOGIE + 3.2, -3.6, 1.4), obj=(P * 2 - X_BOGIE, -0.9, 0.7), lente=45, res=(1400, 800))),
+    8: ("08_tres_cuartos_trasero", dict(loc=(P * 2 - 14.0, -9.5, 2.8), obj=(P * 2 + 2.0, 0.0, 1.9), lente=30, res=(1400, 800))),
 }
 
 
@@ -666,7 +699,7 @@ def renderizar(salida, vistas, muestras):
         sc.cycles.samples = muestras
         extra = None
         if k == 6:
-            extra = luz_area("Relleno_interior", (P * 2, 0.0, 2.95), 600, 2.0)
+            extra = luz_area("Relleno_interior", (P * 2, 0.0, 3.25), 600, 2.0)
         sc.render.filepath = os.path.abspath(os.path.join(salida, "renders", nombre + ".png"))
         bpy.ops.render.render(write_still=True)
         print("render", nombre, flush=True)
@@ -678,19 +711,24 @@ def renderizar(salida, vistas, muestras):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default="assets-source/nm02_linea2")
-    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8")
+    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9")
     ap.add_argument("--muestras", type=int, default=48)
+    ap.add_argument("--librea", choices=("blanca", "naranja"), default="blanca",
+                    help="blanca: carrocería blanca, franja naranja y faldón gris (Wikipedia en español); naranja: todo naranja")
     ap.add_argument("--sin-render", action="store_true")
     ap.add_argument("--sin-blend", action="store_true")
     a = ap.parse_args()
     os.makedirs(a.salida, exist_ok=True)
+    if a.librea == "naranja":
+        global BLANCA, FALDON
+        BLANCA = FALDON = NARANJA
 
     limpiar()
     materiales = crear_materiales()
     cols = colecciones()
 
     objs_por_tipo = {}
-    for tipo in ("Mc", "M", "T"):
+    for tipo in ("Mc", "M", "R", "PR"):
         m = construir_coche(tipo, materiales, cols[f"NM02_{tipo}"])
         objs_por_tipo[tipo] = m.volcar(f"NM02_{tipo}", materiales, cols[f"NM02_{tipo}"])
         for ob in objs_por_tipo[tipo]:
@@ -703,7 +741,9 @@ def main():
         "generador": "scripts/build-nm02-linea2.py con bpy " + bpy.app.version_string,
         "unidades": "metros; X = largo (frente de cabina en +X), Y = ancho, Z = arriba; GLB con Y arriba",
         "cotas_publicas": {"largo_tren_m": LARGO_TREN, "ancho_m": ANCHO, "alto_m": ALTO, "coches": N_COCHES,
-                           "composicion": "+".join(COMPOSICION), "bogies_por_coche": 2},
+                           "composicion": "+".join(COMPOSICION), "bogies_por_coche": 2,
+                           "altura_piso_m": Z_PISO, "altura_interior_m": 2.14, "puerta_alto_m": 1.9, "puerta_paso_libre_m": 1.3,
+                           "librea_modelo": a.librea},
         "supuestos_de_modelado": SUPUESTOS,
         "fuentes": FUENTES,
         "coches": {},
@@ -715,7 +755,7 @@ def main():
         "largo": round(mx.x - mn.x, 3), "ancho": round(mx.y - mn.y, 3), "alto": round(mx.z - mn.z, 3),
         "z_minimo": round(mn.z, 3), "triangulos": triangulos(todos_tren),
     }
-    for tipo in ("Mc", "M", "T"):
+    for tipo in ("Mc", "M", "R", "PR"):
         mn1, mx1 = caja_mundo(objs_por_tipo[tipo])
         resumen["coches"][tipo] = {
             "largo_m": round(mx1.x - mn1.x, 3), "ancho_m": round(mx1.y - mn1.y, 3), "alto_m": round(mx1.z - mn1.z, 3),
@@ -724,17 +764,17 @@ def main():
     print(json.dumps(resumen["medidas_modelo_tren_m"], indent=1), flush=True)
 
     # exportaciones: un GLB por tipo de coche y uno del tren completo
-    for tipo in ("Mc", "M", "T"):
+    for tipo in ("Mc", "M", "R", "PR"):
         exportar(os.path.abspath(os.path.join(a.salida, f"NM02_{tipo}.glb")), objs_por_tipo[tipo])
     exportar(os.path.abspath(os.path.join(a.salida, "NM02_tren_9_coches.glb")), todos_tren)
-    for nm in ("NM02_Mc", "NM02_M", "NM02_T", "NM02_tren_9_coches"):
+    for nm in ("NM02_Mc", "NM02_M", "NM02_R", "NM02_PR", "NM02_tren_9_coches"):
         resumen.setdefault("archivos", []).append(nm + ".glb")
     with open(os.path.join(a.salida, "NM02_modelo.json"), "w", encoding="utf-8") as f:
         json.dump(resumen, f, ensure_ascii=False, indent=1)
         f.write("\n")
 
     # biblioteca de tipos de coche: fila aparte (y = +12, +16, +20 m) para que no se solape con el tren armado
-    for k, tipo in enumerate(("Mc", "M", "T")):
+    for k, tipo in enumerate(("Mc", "M", "R", "PR")):
         for ob in objs_por_tipo[tipo]:
             ob.location.y = 12.0 + 4.0 * k
             ob.hide_render = True
