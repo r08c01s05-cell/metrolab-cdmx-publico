@@ -21,7 +21,13 @@ mkdir -p $W/j2 $W/rt $W/rts;rm -rf $W/j2/* $W/rt/* $W/rts/*
 python3 glb2json.py $W/glb $W/j2 >/dev/null
 python3 handfit.py $W/j2
 python3 rigclips.py $W/j2 >/dev/null
-mkdir -p $W/j2s;rm -rf $W/j2s/*;cp $W/j2/* $W/j2s/;python3 staffclips.py $W/j2s >/dev/null 2>&1
+python3 rigidos.py $W/j2 >/dev/null      # bolsas y maleta rigidas (no heredan pesos de muslo ni dedos)
+# ropa al sentarse: la tela se calcula sobre el cuerpo sentado y se guarda como morph target 'sentado' (ver sitfix.py); dos mitades en paralelo
+python3 sitfix.py $W/j2 usuaria_mujer_b adulta_mayor_mujer viajera_mujer oficinista_mujer >$W/sf1.log 2>&1 &
+python3 sitfix.py $W/j2 usuaria_mujer_a estudiante_mujer joven_mujer >$W/sf2.log 2>&1 &
+wait
+grep -l Traceback $W/sf1.log $W/sf2.log && echo FALLO_SITFIX
+mkdir -p $W/j2s;rm -rf $W/j2s/*;cp $W/j2/* $W/j2s/;python3 staffclips.py $W/j2s >/dev/null
 python3 prep.py $W/j2 $W/rt >/dev/null 2>&1;python3 prep.py $W/j2s $W/rts >/dev/null 2>&1
 ls $W/rt|wc -l;ls $W/glb
 

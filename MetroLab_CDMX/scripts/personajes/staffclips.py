@@ -26,6 +26,7 @@ def run(path):
     def read_pose(clipname):
         alias={'Idle':['parado'],'sentado':['sentado_celular']};a=[x for x in J['animations'] if x['name']==clipname] or [x for al in alias.get(clipname,[]) for x in J['animations'] if x['name']==al];a=a[0];out={}
         for c in a['channels']:
+            if c['target']['path']=='weights':continue          # el morph de la ropa sentada (sitfix.py) no es pose de hueso
             sm=a['samplers'][c['sampler']];ac=J['accessors'][sm['output']];bv=J['bufferViews'][ac['bufferView']]
             n={'VEC3':3,'VEC4':4}[ac['type']];arr=np.frombuffer(bytes(B),np.float32,ac['count']*n,bv.get('byteOffset',0)+ac.get('byteOffset',0)).reshape(-1,n)
             out[(nodes[c['target']['node']]['name'],c['target']['path'])]=arr[0].astype(float)
