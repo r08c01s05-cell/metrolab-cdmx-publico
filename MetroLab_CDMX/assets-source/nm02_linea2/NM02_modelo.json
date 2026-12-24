@@ -1,0 +1,68 @@
+{
+ "modelo": "NM-02 (Línea 2, Metro CDMX), modelo educativo",
+ "generador": "scripts/build-nm02-linea2.py con bpy 5.3.0",
+ "unidades": "metros; X = largo (frente de cabina en +X), Y = ancho, Z = arriba; GLB con Y arriba",
+ "cotas_publicas": {
+  "largo_tren_m": 150.9,
+  "ancho_m": 2.5,
+  "alto_m": 3.6,
+  "coches": 9,
+  "composicion": "Mc+T+M+M+T+M+M+T+Mc",
+  "bogies_por_coche": 2
+ },
+ "supuestos_de_modelado": [
+  "Largo de coche = 150.9 m / 9 (promedio); la cabina es 0.15 m más larga por el lado del frente.",
+  "Separación entre cajas 0.30 m cubierta por fuelle de goma.",
+  "Piso a 1.00 m del plano de rodadura; techo interior a 3.05 m; techo exterior máximo 3.60 m.",
+  "Puertas: 4 por lado en coches M y T, 3 por lado en la cabina motriz; abertura de 1.30 m, dos hojas. Cantidad por verificar.",
+  "Color naranja exterior (la prensa lo llama color tradicional); techo gris claro; puertas del color de la caja. Tono por verificar.",
+  "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho, ruedas guía y zapatas colectoras ilustrativas.",
+  "Equipo bajo caja (cajas, tanques, compresor) ilustrativo y distinto por tipo de coche; no es el reparto real.",
+  "Frente de cabina inventado en forma general (parabrisas inclinado, faros, enganche tapado); no es un calco del frente real.",
+  "Interior: bancas de acero inoxidable sin respaldo, pasamanos, piso gris, paneles marfil. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
+  "Sin textos, logotipos ni numeración."
+ ],
+ "fuentes": [
+  "https://en.wikipedia.org/wiki/NM-02_(Mexico_City_Metro)",
+  "https://www.metro-magazine.com/news/bombardier-selected-by-mexico-city-for-319-million-order",
+  "https://progressiverailroading.com/passenger_rail/news/Mexico-City-orders-subway-trains-from-Bombardier-CAF--10328",
+  "https://www.elimparcial.com/mexico/2026/05/30/durante-mas-de-20-anos-millones-de-usuarios-se-resbalaron-en-estas-bancas-del-metro-de-cdmx-ahora-por-fin-comenzaron-a-cambiarlas/",
+  "https://www.xataka.com.mx/automovil/despues-casi-20-anos-metro-cdmx-finalmente-respondio-sus-mayores-quejas-poner-asientos-respaldos-a-trenes"
+ ],
+ "coches": {
+  "Mc": {
+   "largo_m": 16.767,
+   "ancho_m": 2.5,
+   "alto_m": 3.6,
+   "triangulos": 7983,
+   "objetos": 12
+  },
+  "M": {
+   "largo_m": 16.767,
+   "ancho_m": 2.5,
+   "alto_m": 3.6,
+   "triangulos": 8496,
+   "objetos": 9
+  },
+  "T": {
+   "largo_m": 16.767,
+   "ancho_m": 2.5,
+   "alto_m": 3.6,
+   "triangulos": 8456,
+   "objetos": 9
+  }
+ },
+ "medidas_modelo_tren_m": {
+  "largo": 150.9,
+  "ancho": 2.5,
+  "alto": 3.6,
+  "z_minimo": 0.0,
+  "triangulos": 75318
+ },
+ "archivos": [
+  "NM02_Mc.glb",
+  "NM02_M.glb",
+  "NM02_T.glb",
+  "NM02_tren_9_coches.glb"
+ ]
+}

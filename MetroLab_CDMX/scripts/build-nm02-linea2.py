@@ -1,0 +1,750 @@
+#!/usr/bin/env python3
+"""Modelo 3D educativo del tren NM-02 (Línea 2 del Metro CDMX) en Blender.
+
+Uso (desde la raíz del proyecto):
+    python3 scripts/build-nm02-linea2.py --salida assets-source/nm02_linea2 [--vistas 1,2,3] [--sin-render]
+Requiere el módulo bpy (pip install bpy). Probado con bpy 5.3.
+
+Cotas públicas usadas (Wikipedia en inglés, ficha NM-02, y notas de prensa 2002):
+  tren de 9 coches, composición Mc+T+M+M+T+M+M+T+Mc, largo 150.9 m, ancho 2.5 m, alto 3.6 m,
+  810 bogies de rodadura neumática para 405 coches (dos bogies por coche).
+Todo lo demás es SUPUESTO DE MODELADO y está listado en SUPUESTOS (también se escribe en NM02_modelo.json):
+no hay cota pública por coche, de puertas, de bogie ni de equipo bajo caja.
+Unidades en metros. Eje X = largo del tren (frente de la cabina en +X), Y = ancho, Z = arriba, Z=0 en el plano de rodadura.
+"""
+import argparse
+import json
+import math
+import os
+import sys
+
+import bpy  # debe ir primero: añade bmesh y mathutils a sys.path
+import bmesh  # noqa: E402
+from mathutils import Vector  # noqa: E402
+
+# ---------------------------------------------------------------- cotas públicas
+LARGO_TREN = 150.9
+N_COCHES = 9
+ANCHO = 2.50
+ALTO = 3.60
+COMPOSICION = ["Mc", "T", "M", "M", "T", "M", "M", "T", "Mc"]
+
+# ---------------------------------------------------------------- supuestos de modelado
+P = LARGO_TREN / N_COCHES      # paso de coche: promedio, sin cota por coche
+G = 0.30                       # separación entre cajas cubierta por el fuelle
+Z_PISO = 1.00                  # altura del piso sobre el plano de rodadura
+Z_TECHO_INT = 3.05             # techo interior
+X_BOGIE = 5.70                 # distancia del centro del coche al centro de cada bogie
+R_LLANTA = 0.44                # radio de la llanta neumática
+SUPUESTOS = [
+    "Largo de coche = 150.9 m / 9 (promedio); la cabina es 0.15 m más larga por el lado del frente.",
+    "Separación entre cajas 0.30 m cubierta por fuelle de goma.",
+    "Piso a 1.00 m del plano de rodadura; techo interior a 3.05 m; techo exterior máximo 3.60 m.",
+    "Puertas: 4 por lado en coches M y T, 3 por lado en la cabina motriz; abertura de 1.30 m, dos hojas. Cantidad por verificar.",
+    "Color naranja exterior (la prensa lo llama color tradicional); techo gris claro; puertas del color de la caja. Tono por verificar.",
+    "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho, ruedas guía y zapatas colectoras ilustrativas.",
+    "Equipo bajo caja (cajas, tanques, compresor) ilustrativo y distinto por tipo de coche; no es el reparto real.",
+    "Frente de cabina inventado en forma general (parabrisas inclinado, faros, enganche tapado); no es un calco del frente real.",
+    "Interior: bancas de acero inoxidable sin respaldo, pasamanos, piso gris, paneles marfil. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
+    "Sin textos, logotipos ni numeración.",
+]
+FUENTES = [
+    "https://en.wikipedia.org/wiki/NM-02_(Mexico_City_Metro)",
+    "https://www.metro-magazine.com/news/bombardier-selected-by-mexico-city-for-319-million-order",
+    "https://progressiverailroading.com/passenger_rail/news/Mexico-City-orders-subway-trains-from-Bombardier-CAF--10328",
+    "https://www.elimparcial.com/mexico/2026/05/30/durante-mas-de-20-anos-millones-de-usuarios-se-resbalaron-en-estas-bancas-del-metro-de-cdmx-ahora-por-fin-comenzaron-a-cambiarlas/",
+    "https://www.xataka.com.mx/automovil/despues-casi-20-anos-metro-cdmx-finalmente-respondio-sus-mayores-quejas-poner-asientos-respaldos-a-trenes",
+]
+
+# perfil exterior de la caja (mitad derecha de abajo hacia arriba, luego espejo): (y, z)
+_MITAD = [(1.15, 0.78), (1.243, 0.90), (1.243, 3.05), (1.21, 3.22), (1.06, 3.38), (0.76, 3.50), (0.36, 3.555), (0.0, 3.565)]
+PERFIL = _MITAD + [(-y, z) for (y, z) in reversed(_MITAD[:-1])]
+N_PERF = len(PERFIL)  # 15
+
+# ---------------------------------------------------------------- materiales
+MATERIALES = {
+    "Pintura naranja exterior": ((0.85, 0.11, 0.010, 1.0), 0.10, 0.38, None),
+    "Techo gris claro": ((0.50, 0.51, 0.53, 1.0), 0.10, 0.55, None),
+    "Cristal azul gris transparente": ((0.04, 0.07, 0.09, 0.62), 0.0, 0.05, None),
+    "Bastidor y equipos gris carbón": ((0.05, 0.05, 0.055, 1.0), 0.2, 0.60, None),
+    "Goma y juntas": ((0.015, 0.015, 0.015, 1.0), 0.0, 0.80, None),
+    "Acero inoxidable cepillado": ((0.62, 0.63, 0.64, 1.0), 0.95, 0.32, None),
+    "Luz blanca cálida": ((1.0, 0.90, 0.70, 1.0), 0.0, 0.3, ((1.0, 0.88, 0.60), 8.0)),
+    "Luz roja": ((0.7, 0.02, 0.02, 1.0), 0.0, 0.4, ((1.0, 0.05, 0.05), 4.0)),
+    "Luz interior": ((1.0, 0.97, 0.90, 1.0), 0.0, 0.5, ((1.0, 0.95, 0.85), 4.0)),
+    "Piso gris antideslizante": ((0.12, 0.12, 0.13, 1.0), 0.0, 0.85, None),
+    "Panel interior marfil": ((0.62, 0.58, 0.48, 1.0), 0.0, 0.60, None),
+    "Cabina oscura": ((0.03, 0.03, 0.035, 1.0), 0.0, 0.70, None),
+}
+
+
+def crear_materiales():
+    out = {}
+    for nombre, (col, met, rug, emi) in MATERIALES.items():
+        m = bpy.data.materials.new(nombre)
+        m.use_nodes = True
+        b = m.node_tree.nodes["Principled BSDF"]
+        b.inputs["Base Color"].default_value = col
+        b.inputs["Metallic"].default_value = met
+        b.inputs["Roughness"].default_value = rug
+        if col[3] < 1.0:
+            b.inputs["Alpha"].default_value = col[3]
+            for attr, val in (("surface_render_method", "BLENDED"), ("blend_method", "BLEND")):
+                try:
+                    setattr(m, attr, val)
+                except (AttributeError, TypeError):
+                    pass
+            m.use_backface_culling = False
+        if emi:
+            b.inputs["Emission Color"].default_value = (*emi[0], 1.0)
+            b.inputs["Emission Strength"].default_value = emi[1]
+        out[nombre] = m
+    return out
+
+
+# ---------------------------------------------------------------- acumulador de geometría
+class Malla:
+    """Acumula caras por material y las vuelca en un objeto por material."""
+
+    def __init__(self):
+        self.bm = {}
+
+    def _b(self, mat):
+        if mat not in self.bm:
+            self.bm[mat] = bmesh.new()
+        return self.bm[mat]
+
+    def poly(self, mat, pts, suave=False):
+        b = self._b(mat)
+        vs = [b.verts.new(p) for p in pts]
+        try:
+            f = b.faces.new(vs)
+            f.smooth = suave
+            return f
+        except ValueError:
+            return None
+
+    def quad(self, mat, p0, p1, p2, p3):
+        return self.poly(mat, (p0, p1, p2, p3))
+
+    def box(self, mat, x0, x1, y0, y1, z0, z1):
+        if x0 > x1:
+            x0, x1 = x1, x0
+        if y0 > y1:
+            y0, y1 = y1, y0
+        if z0 > z1:
+            z0, z1 = z1, z0
+        q = self.quad
+        q(mat, (x1, y0, z0), (x1, y1, z0), (x1, y1, z1), (x1, y0, z1))
+        q(mat, (x0, y0, z0), (x0, y0, z1), (x0, y1, z1), (x0, y1, z0))
+        q(mat, (x0, y1, z0), (x0, y1, z1), (x1, y1, z1), (x1, y1, z0))
+        q(mat, (x0, y0, z0), (x1, y0, z0), (x1, y0, z1), (x0, y0, z1))
+        q(mat, (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))
+        q(mat, (x0, y0, z0), (x0, y1, z0), (x1, y1, z0), (x1, y0, z0))
+
+    def cil(self, mat, centro, radio, largo, eje="y", segs=24, tapas=True, radio2=None):
+        """Cilindro con eje x, y o z, centrado en `centro`."""
+        cx, cy, cz = centro
+        r2 = radio if radio2 is None else radio2
+        h = largo / 2.0
+        b = self._b(mat)
+
+        def punto(a, r, t):
+            u, v = math.cos(a) * r, math.sin(a) * r
+            if eje == "y":
+                return (cx + u, cy + t, cz + v)
+            if eje == "x":
+                return (cx + t, cy + u, cz + v)
+            return (cx + u, cy + v, cz + t)
+
+        ang = [2 * math.pi * i / segs for i in range(segs)]
+        v0 = [b.verts.new(punto(a, radio, -h)) for a in ang]
+        v1 = [b.verts.new(punto(a, r2, h)) for a in ang]
+        creadas = []
+        for i in range(segs):
+            j = (i + 1) % segs
+            try:
+                f = b.faces.new((v0[i], v0[j], v1[j], v1[i]))
+                f.smooth = True
+                creadas.append(f)
+            except ValueError:
+                pass
+        if tapas:
+            for vs, rev in ((v0, True), (v1, False)):
+                pts = [v.co.copy() for v in vs]
+                if rev:
+                    pts = pts[::-1]
+                f = self.poly(mat, pts)
+                if f is not None:
+                    creadas.append(f)
+        c = Vector(centro)
+        for f in creadas:  # cada cara debe mirar hacia afuera del cilindro
+            f.normal_update()
+            if f.normal.dot(f.calc_center_median() - c) < 0:
+                f.normal_flip()
+
+    def prisma_x(self, mat, perfil, x0, x1, tapas=True, mats_borde=None):
+        """Extruye un polígono (y, z) antihorario a lo largo de x. mats_borde: {i: material} por arista."""
+        area = sum(perfil[i][0] * perfil[(i + 1) % len(perfil)][1] - perfil[(i + 1) % len(perfil)][0] * perfil[i][1]
+                   for i in range(len(perfil)))
+        if area < 0:
+            perfil = perfil[::-1]
+        n = len(perfil)
+        for i in range(n):
+            j = (i + 1) % n
+            (ya, za), (yb, zb) = perfil[i], perfil[j]
+            m = (mats_borde or {}).get(i, mat)
+            self.quad(m, (x0, ya, za), (x0, yb, zb), (x1, yb, zb), (x1, ya, za))
+        if tapas:
+            cx = sum(p[0] for p in perfil) / n
+            cz = sum(p[1] for p in perfil) / n
+            for i in range(n):
+                j = (i + 1) % n
+                self.poly(mat, ((x1, cx, cz), (x1, perfil[i][0], perfil[i][1]), (x1, perfil[j][0], perfil[j][1])))
+                self.poly(mat, ((x0, cx, cz), (x0, perfil[j][0], perfil[j][1]), (x0, perfil[i][0], perfil[i][1])))
+
+    def anillo_a_anillo(self, anillo_a, anillo_b, mat_de_arista):
+        """Une dos anillos de puntos 3D con el mismo número de vértices (a más atrás, b más adelante)."""
+        n = len(anillo_a)
+        for i in range(n):
+            j = (i + 1) % n
+            self.quad(mat_de_arista(i), anillo_a[i], anillo_a[j], anillo_b[j], anillo_b[i])
+
+    def volcar(self, prefijo, materiales, coleccion):
+        objs = []
+        for mat, b in self.bm.items():
+            if not b.faces:
+                b.free()
+                continue
+            me = bpy.data.meshes.new(f"{prefijo}__{mat}")
+            b.to_mesh(me)
+            b.free()
+            me.materials.append(materiales[mat])
+            ob = bpy.data.objects.new(f"{prefijo}__{mat}", me)
+            coleccion.objects.link(ob)
+            objs.append(ob)
+        self.bm = {}
+        return objs
+
+
+# ---------------------------------------------------------------- piezas del coche
+NARANJA = "Pintura naranja exterior"
+MARFIL = "Panel interior marfil"
+ACERO = "Acero inoxidable cepillado"
+GOMA = "Goma y juntas"
+BASTIDOR = "Bastidor y equipos gris carbón"
+CRISTAL = "Cristal azul gris transparente"
+TECHO = "Techo gris claro"
+PISO = "Piso gris antideslizante"
+OSCURA = "Cabina oscura"
+LUZ_B = "Luz blanca cálida"
+LUZ_R = "Luz roja"
+LUZ_I = "Luz interior"
+
+
+def muro(m, x0, x1, z0, z1):
+    for s in (1, -1):
+        m.box(NARANJA, x0, x1, s * 1.213, s * 1.243, z0, z1)
+        m.box(MARFIL, x0, x1, s * 1.19, s * 1.213, z0, z1)
+
+
+def vidrio(m, x0, x1, z0, z1, y):
+    s = 1 if y > 0 else -1
+    if s > 0:
+        m.quad(CRISTAL, (x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0))
+    else:
+        m.quad(CRISTAL, (x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))
+
+
+def ventanas_bahia(m, x0, x1):
+    """Pared con ventanas entre dos puertas (o entre puerta y extremo)."""
+    largo = x1 - x0
+    if largo < 0.3:
+        return
+    muro(m, x0, x1, 0.78, 1.55)
+    muro(m, x0, x1, 2.45, 3.05)
+    huecos = [(x0, x1)]
+    if largo > 2.0:
+        c = (x0 + x1) / 2
+        muro(m, c - 0.06, c + 0.06, 1.55, 2.45)
+        huecos = [(x0, c - 0.06), (c + 0.06, x1)]
+    for (a, b) in huecos:
+        for s in (1, -1):
+            vidrio(m, a + 0.02, b - 0.02, 1.55, 2.45, s * 1.235)
+            marco_hueco(m, a + 0.02, b - 0.02, 1.55, 2.45, s)
+
+
+def marco_hueco(m, x0, x1, z0, z1, s, g=0.03):
+    """Junta de goma alrededor de un hueco, apenas saliente de la pared."""
+    y0, y1 = sorted((s * 1.243, s * 1.25))
+    m.box(GOMA, x0 - g, x1 + g, y0, y1, z0 - g, z0)
+    m.box(GOMA, x0 - g, x1 + g, y0, y1, z1, z1 + g)
+    m.box(GOMA, x0 - g, x0, y0, y1, z0, z1)
+    m.box(GOMA, x1, x1 + g, y0, y1, z0, z1)
+
+
+def puerta(m, xc):
+    muro(m, xc - 0.65, xc + 0.65, 0.78, 0.95)
+    muro(m, xc - 0.65, xc + 0.65, 2.80, 3.05)
+    m.box(ACERO, xc - 0.65, xc + 0.65, -1.243, 1.243, 0.93, 0.97)  # umbral
+    for s in (1, -1):
+        y0, y1 = sorted((s * 1.20, s * 1.24))
+        for (a, b) in ((xc - 0.635, xc - 0.01), (xc + 0.01, xc + 0.635)):
+            m.box(NARANJA, a, b, y0, y1, 0.97, 1.65)
+            m.box(NARANJA, a, b, y0, y1, 2.45, 2.80)
+            m.box(NARANJA, a, a + 0.07, y0, y1, 1.65, 2.45)
+            m.box(NARANJA, b - 0.07, b, y0, y1, 1.65, 2.45)
+            vidrio(m, a + 0.07, b - 0.07, 1.65, 2.45, s * 1.225)
+            marco_hueco(m, a + 0.07, b - 0.07, 1.65, 2.45, s, g=0.02)
+        m.box(GOMA, xc - 0.01, xc + 0.01, *sorted((s * 1.2, s * 1.243)), 0.97, 2.80)
+        yy0, yy1 = sorted((s * 1.243, s * 1.25))
+        m.box(GOMA, xc - 0.68, xc - 0.65, yy0, yy1, 0.95, 2.83)
+        m.box(GOMA, xc + 0.65, xc + 0.68, yy0, yy1, 0.95, 2.83)
+        m.box(GOMA, xc - 0.68, xc + 0.68, yy0, yy1, 2.80, 2.83)
+
+
+def bogie(m, xc):
+    # llantas neumáticas, cubos, ruedas de acero interiores, ejes, bastidor, guías y zapatas
+    for ax in (-1.0, 1.0):
+        for s in (1, -1):
+            m.cil(GOMA, (xc + ax, s * 1.02, R_LLANTA), R_LLANTA, 0.215, "y", 28)
+            m.cil(ACERO, (xc + ax, s * 1.02, R_LLANTA), 0.23, 0.235, "y", 16)
+            m.cil(BASTIDOR, (xc + ax, s * 0.7175, 0.36), 0.33, 0.12, "y", 20)
+            m.cil(BASTIDOR, (xc + ax, s * 0.66, 0.36), 0.36, 0.02, "y", 20)
+        m.cil(BASTIDOR, (xc + ax, 0.0, R_LLANTA), 0.07, 2.04, "y", 12)
+    for s in (1, -1):
+        m.box(BASTIDOR, xc - 1.70, xc + 1.70, *sorted((s * 0.50, s * 0.64)), 0.52, 0.74)
+        m.cil(GOMA, (xc, s * 0.78, 0.81), 0.16, 0.18, "z", 18)
+        for ex in (-1.62, 1.62):
+            m.box(BASTIDOR, xc + ex - 0.06, xc + ex + 0.06, *sorted((s * 0.60, s * 1.12)), 0.40, 0.46)
+            m.cil(BASTIDOR, (xc + ex, s * 1.115, 0.43), 0.13, 0.12, "z", 14)
+        m.box(BASTIDOR, xc + 1.74, xc + 1.88, *sorted((s * 1.08, s * 1.22)), 0.28, 0.34)
+        m.box(BASTIDOR, xc - 1.88, xc - 1.74, *sorted((s * 1.08, s * 1.22)), 0.28, 0.34)
+    for ax in (-1.0, 1.0):
+        m.box(BASTIDOR, xc + ax - 0.09, xc + ax + 0.09, -0.62, 0.62, 0.60, 0.72)
+    m.box(BASTIDOR, xc - 0.55, xc + 0.55, -0.50, 0.50, 0.66, 0.82)
+
+
+def fuelle(m, x_extremo, d):
+    """Mitad de fuelle (0.15 m) hacia el lado d (+1/-1) a partir del extremo de la caja."""
+    xa, xb = (x_extremo, x_extremo + d * G / 2)
+    m.box(GOMA, xa, xb, -1.19, 1.19, 2.98, 3.02)
+    m.box(GOMA, xa, xb, -1.19, 1.19, 0.95, 0.99)
+    for s in (1, -1):
+        m.box(GOMA, xa, xb, *sorted((s * 1.15, s * 1.19)), 0.99, 2.98)
+
+
+def equipo_bajo_caja(m, tipo):
+    if tipo == "M":
+        m.box(BASTIDOR, -3.9, -1.1, -0.60, 0.60, 0.50, 0.89)
+        m.box(BASTIDOR, 1.1, 3.9, -0.60, 0.60, 0.50, 0.89)
+        m.cil(BASTIDOR, (0.0, 0.85, 0.72), 0.15, 1.7, "x", 14)
+        m.cil(BASTIDOR, (0.0, -0.85, 0.72), 0.15, 1.7, "x", 14)
+    elif tipo == "T":
+        m.box(BASTIDOR, -3.2, -0.6, 0.05, 0.95, 0.52, 0.89)
+        m.box(BASTIDOR, 0.6, 3.2, -0.95, -0.05, 0.52, 0.89)
+        m.box(BASTIDOR, -0.4, 0.4, -0.45, 0.45, 0.55, 0.89)
+        m.cil(BASTIDOR, (0.0, 0.85, 0.72), 0.14, 1.9, "x", 14)
+    else:  # Mc
+        m.box(BASTIDOR, -3.9, -1.3, -0.60, 0.60, 0.50, 0.89)
+        m.box(BASTIDOR, 1.3, 3.5, 0.05, 0.95, 0.52, 0.89)
+        m.cil(BASTIDOR, (0.0, -0.85, 0.72), 0.15, 1.7, "x", 14)
+
+
+def interior_bahia(m, x0, x1):
+    if x1 - x0 < 0.7:
+        return
+    for s in (1, -1):
+        m.box(BASTIDOR, x0 + 0.08, x1 - 0.08, *sorted((s * 0.80, s * 1.19)), Z_PISO, 1.38)
+        m.box(ACERO, x0 + 0.08, x1 - 0.08, *sorted((s * 0.74, s * 1.19)), 1.38, 1.42)
+
+
+def anillo_perfil(x, sy, ztop, zbot=0.78):
+    zmax = PERFIL[7][1]
+    k = (ztop - zbot) / (zmax - zbot)
+    return [(x, y * sy, zbot + (z - zbot) * k) for (y, z) in PERFIL]
+
+
+def construir_coche(tipo, materiales, col):
+    cab = tipo == "Mc"
+    m = Malla()
+    x_r = -(P / 2 - G / 2)
+    x_f = P / 2 if cab else (P / 2 - G / 2)
+    x_nariz = x_f - 1.8
+    x_mamp = 3.75  # mampara de la cabina
+    puertas = [-6.0, -2.0, 2.0] if cab else [-6.0, -2.0, 2.0, 6.0]
+    x_fin_pas = x_mamp if cab else x_f
+    x_caja_f = x_nariz if cab else x_f
+
+    # límites de bahías
+    lim = [x_r]
+    for d in puertas:
+        lim += [d - 0.65, d + 0.65]
+    lim.append(x_fin_pas)
+    bahias = [(lim[i], lim[i + 1]) for i in range(0, len(lim), 2)]
+    for (a, b) in bahias:
+        ventanas_bahia(m, a, b)
+        interior_bahia(m, a, b)
+    for d in puertas:
+        puerta(m, d)
+        for s in (1, -1):
+            m.cil(ACERO, (d, s * 0.55, (Z_PISO + 2.75) / 2), 0.02, 2.75 - Z_PISO, "z", 10)
+    for s in (1, -1):
+        m.cil(ACERO, ((x_r + x_fin_pas) / 2, s * 0.55, 2.75), 0.02, (x_fin_pas - x_r) - 0.6, "x", 10)
+
+    # zona de cabina
+    if cab:
+        muro(m, x_mamp, x_nariz, 0.78, 1.55)
+        muro(m, x_mamp, x_nariz, 2.45, 3.05)
+        muro(m, x_mamp, x_mamp + 0.45, 1.55, 2.45)
+        muro(m, x_nariz - 0.30, x_nariz, 1.55, 2.45)
+        for s in (1, -1):
+            vidrio(m, x_mamp + 0.47, x_nariz - 0.32, 1.55, 2.45, s * 1.235)
+        # mampara con puerta de paso
+        m.box(MARFIL, x_mamp, x_mamp + 0.05, -1.19, -0.45, Z_PISO, Z_TECHO_INT)
+        m.box(MARFIL, x_mamp, x_mamp + 0.05, 0.20, 1.19, Z_PISO, Z_TECHO_INT)
+        m.box(MARFIL, x_mamp, x_mamp + 0.05, -0.45, 0.20, 2.45, Z_TECHO_INT)
+        m.box(PISO, x_mamp, x_f - 0.35, -1.19, 1.19, 0.92, Z_PISO)
+        m.box(OSCURA, x_f - 1.45, x_f - 1.05, -0.85, 0.85, Z_PISO, 1.40)
+        m.box(OSCURA, x_f - 2.7, x_f - 2.2, -0.45, 0.05, Z_PISO, 1.55)
+
+    for sg in (1, -1):
+        m.box(BASTIDOR, x_r, x_caja_f, *sorted((sg * 1.235, sg * 1.243)), 0.78, 0.86)
+    # piso, bastidor, techo interior
+    m.box(PISO, x_r, x_fin_pas, -1.19, 1.19, 0.92, Z_PISO)
+    m.box(BASTIDOR, x_r, x_caja_f, -1.10, 1.10, 0.89, 0.92)
+    m.box(MARFIL, x_r, x_fin_pas, -1.19, 1.19, 3.03, Z_TECHO_INT)
+    m.box(LUZ_I, x_r + 0.6, x_fin_pas - 0.6, -0.12, 0.12, 3.02, 3.03)
+
+    # techo (prisma entre el techo interior y el arco)
+    arco = PERFIL[2:13]
+    techo_perfil = [(y, z) for (y, z) in arco]
+    m.prisma_x(TECHO, techo_perfil, x_r, x_caja_f)
+    m.box(TECHO, x_r + 1.0, x_caja_f - 1.0, -0.5, 0.5, PERFIL[7][1], ALTO)
+
+    equipo_bajo_caja(m, tipo)
+    for xb in (-X_BOGIE, X_BOGIE):
+        bogie(m, xb)
+
+    # fuelles en los extremos con pasillo
+    fuelle(m, x_r, -1)
+    if not cab:
+        fuelle(m, x_f, +1)
+
+    if cab:
+        r1 = anillo_perfil(x_nariz, 1.00, PERFIL[7][1])
+        r2 = anillo_perfil(x_f - 0.9, 0.96, 3.00)
+        x_cara = x_f - 0.12  # la cara del frente queda 12 cm atrás: faros y defensa sobresalen sin superficies coplanares
+        r3 = anillo_perfil(x_cara, 0.88, 1.95)
+
+        def mat_visera(i):
+            return TECHO if 3 <= i <= 11 else NARANJA
+
+        def mat_parab(i):
+            if 4 <= i <= 9:
+                return CRISTAL
+            return TECHO if i in (3, 10) else NARANJA
+
+        m.anillo_a_anillo(r1, r2, mat_visera)
+        m.anillo_a_anillo(r2, r3, mat_parab)
+        # forro oscuro interior para que el parabrisas no deje ver el reverso naranja
+        i1 = anillo_perfil(x_nariz, 0.97, PERFIL[7][1] - 0.06, 0.84)
+        i2 = anillo_perfil(x_f - 0.9, 0.93, 2.94, 0.84)
+        i3 = anillo_perfil(x_cara - 0.05, 0.85, 1.90, 0.84)
+        m.anillo_a_anillo(i1, i2, lambda i: OSCURA)
+        m.anillo_a_anillo(i2, i3, lambda i: OSCURA)
+        # tapa del frente
+        cx = sum(p[1] for p in r3) / N_PERF
+        cz = sum(p[2] for p in r3) / N_PERF
+        for i in range(N_PERF):
+            j = (i + 1) % N_PERF
+            m.poly(NARANJA, ((x_cara, cx, cz), r3[i], r3[j]))
+        # faros, luces de posición, defensa y enganche tapado
+        for s in (1, -1):
+            m.cil(LUZ_B, (x_f - 0.06, s * 0.78, 1.30), 0.11, 0.12, "x", 16)
+            m.cil(LUZ_R, (x_f - 0.06, s * 0.98, 1.30), 0.05, 0.12, "x", 12)
+        m.box(BASTIDOR, x_f - 0.20, x_f, -0.85, 0.85, 0.80, 0.92)
+        m.box(BASTIDOR, x_f - 0.22, x_f, -0.30, 0.30, 0.92, 1.12)
+        m.box(OSCURA, x_f - 0.16, x_f, -0.75, 0.75, 1.55, 1.75)
+
+    return m
+
+
+# ---------------------------------------------------------------- escena
+def limpiar():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+
+
+def colecciones():
+    escena = bpy.context.scene.collection
+    res = {}
+    for n in ("NM02_Mc", "NM02_M", "NM02_T", "NM02_tren_9_coches", "Entorno_render"):
+        c = bpy.data.collections.new(n)
+        escena.children.link(c)
+        res[n] = c
+    return res
+
+
+def armar_tren(cols, objs_por_tipo):
+    padre_total = bpy.data.objects.new("NM02_tren", None)
+    cols["NM02_tren_9_coches"].objects.link(padre_total)
+    huecos = []
+    for i, tipo in enumerate(COMPOSICION):
+        xc = (4 - i) * P
+        e = bpy.data.objects.new(f"Coche_{i + 1}_{tipo}", None)
+        e["nm02_tipo_coche"] = tipo
+        e["nm02_numero_en_tren"] = i + 1
+        cols["NM02_tren_9_coches"].objects.link(e)
+        e.parent = padre_total
+        e.location = (xc, 0.0, 0.0)
+        if i == N_COCHES - 1:
+            e.rotation_euler = (0.0, 0.0, math.pi)  # cabina trasera mira hacia atrás
+        for ob in objs_por_tipo[tipo]:
+            c = ob.copy()  # comparte la malla
+            c.name = f"{e.name}__{ob.name.split('__', 1)[1]}"
+            cols["NM02_tren_9_coches"].objects.link(c)
+            c.parent = e
+        huecos.append(e)
+    return padre_total
+
+
+def caja_mundo(objs):
+    mn = Vector((1e9, 1e9, 1e9))
+    mx = Vector((-1e9, -1e9, -1e9))
+    dg = bpy.context.evaluated_depsgraph_get()
+    for ob in objs:
+        if ob.type != "MESH":
+            continue
+        for v in ob.bound_box:
+            w = ob.matrix_world @ Vector(v)
+            mn = Vector((min(mn[k], w[k]) for k in range(3)))
+            mx = Vector((max(mx[k], w[k]) for k in range(3)))
+    return mn, mx
+
+
+def triangulos(objs):
+    t = 0
+    for ob in objs:
+        if ob.type == "MESH":
+            t += sum(max(len(p.vertices) - 2, 0) for p in ob.data.polygons)
+    return t
+
+
+def exportar(ruta, objs):
+    import addon_utils
+    try:
+        addon_utils.enable("io_scene_gltf2")
+    except Exception:
+        pass
+    bpy.ops.object.select_all(action="DESELECT")
+    for ob in objs:
+        ob.select_set(True)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.export_scene.gltf(
+        filepath=ruta, export_format="GLB", use_selection=True, export_yup=True,
+        export_apply=True, export_materials="EXPORT", export_cameras=False, export_lights=False,
+        export_extras=True,
+    )
+
+
+# ---------------------------------------------------------------- entorno y renders
+def entorno(cols, materiales):
+    m = Malla()
+    # suelo, rieles, caminos de rodadura y barras guía en la longitud del tren
+    L = 200.0
+    m.box("Piso gris antideslizante", -L, L, -6.0, 6.0, -0.40, -0.12)
+    for s in (1, -1):
+        m.box("Acero inoxidable cepillado", -L, L, *sorted((s * 0.70, s * 0.745)), -0.12, -0.0)
+        m.box("Techo gris claro", -L, L, *sorted((s * 0.86, s * 1.18)), -0.12, 0.0)
+        if s > 0:  # solo del lado lejano a las cámaras: contexto de render, no va en los GLB
+            m.box("Bastidor y equipos gris carbón", -L, L, *sorted((s * 1.26, s * 1.30)), 0.15, 0.50)
+    objs = m.volcar("Entorno", materiales, cols["Entorno_render"])
+    return objs
+
+
+def preparar_render(res=(1280, 720), muestras=48):
+    sc = bpy.context.scene
+    sc.render.engine = "CYCLES"
+    sc.cycles.device = "CPU"
+    sc.cycles.samples = muestras
+    sc.cycles.use_denoising = True
+    try:
+        sc.cycles.denoiser = "OPENIMAGEDENOISE"
+    except Exception:
+        pass
+    sc.render.resolution_x, sc.render.resolution_y = res
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = "PNG"
+    sc.cycles.max_bounces = 6
+    sc.cycles.transparent_max_bounces = 8
+    try:
+        sc.view_settings.view_transform = "AgX"
+        sc.view_settings.exposure = -0.7
+    except Exception:
+        pass
+    w = bpy.data.worlds.new("Cielo")
+    sc.world = w
+    w.use_nodes = True
+    nt = w.node_tree
+    fondo = nt.nodes["Background"]
+    try:
+        sky = nt.nodes.new("ShaderNodeTexSky")
+        for tipo in ("MULTIPLE_SCATTERING", "SINGLE_SCATTERING", "NISHITA"):
+            try:
+                sky.sky_type = tipo
+                break
+            except TypeError:
+                continue
+        sky.sun_elevation = math.radians(38)
+        sky.sun_rotation = math.radians(130)
+        nt.links.new(sky.outputs["Color"], fondo.inputs["Color"])
+        try:
+            sky.sun_disc = False
+        except Exception:
+            pass
+        fondo.inputs["Strength"].default_value = 0.45
+    except Exception:
+        fondo.inputs["Color"].default_value = (0.55, 0.65, 0.8, 1)
+        fondo.inputs["Strength"].default_value = 1.2
+    sol = bpy.data.lights.new("Sol", "SUN")
+    sol.energy = 3.0
+    sol.angle = math.radians(2.0)
+    so = bpy.data.objects.new("Sol", sol)
+    bpy.context.scene.collection.objects.link(so)
+    so.rotation_euler = (math.radians(55), 0, math.radians(20))
+    return sc
+
+
+def camara(nombre, loc, objetivo, lente=35.0, ortho=None):
+    cam = bpy.data.cameras.new(nombre)
+    if ortho:
+        cam.type = "ORTHO"
+        cam.ortho_scale = ortho
+    else:
+        cam.lens = lente
+    cam.clip_end = 500.0
+    co = bpy.data.objects.new(nombre, cam)
+    bpy.context.scene.collection.objects.link(co)
+    co.location = Vector(loc)
+    d = Vector(objetivo) - Vector(loc)
+    co.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
+    return co
+
+
+def luz_area(nombre, loc, energia, tam):
+    l = bpy.data.lights.new(nombre, "AREA")
+    l.energy = energia
+    l.size = tam
+    o = bpy.data.objects.new(nombre, l)
+    bpy.context.scene.collection.objects.link(o)
+    o.location = Vector(loc)
+    o.rotation_euler = (0, 0, 0)
+    return o
+
+
+VISTAS = {
+    1: ("01_frente_cabina_motriz", dict(loc=(P * 4 + 8.4 + 7.5, -7.0, 2.1), obj=(P * 4 + 2.0, 0.0, 1.9), lente=32, res=(1400, 800))),
+    2: ("02_tren_completo_costado", dict(loc=(0.0, -90.0, 1.8), obj=(0.0, 0.0, 1.8), ortho=158.0, res=(3600, 260))),
+    3: ("03_coche_Mc_costado", dict(loc=(P * 4, -40.0, 1.8), obj=(P * 4, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
+    4: ("04_coche_M_costado", dict(loc=(P * 2, -40.0, 1.8), obj=(P * 2, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
+    5: ("05_coche_T_costado", dict(loc=(P * 3, -40.0, 1.8), obj=(P * 3, 0.0, 1.8), ortho=19.0, res=(1900, 420))),
+    6: ("06_interior_coche_M", dict(loc=(P * 2 - 7.6, 0.0, 1.85), obj=(P * 2 + 6.0, 0.0, 1.65), lente=22, res=(1400, 800))),
+    7: ("07_bogie", dict(loc=(P * 2 - X_BOGIE + 3.2, -3.6, 1.3), obj=(P * 2 - X_BOGIE, -0.9, 0.5), lente=45, res=(1400, 800))),
+    8: ("08_tres_cuartos_trasero", dict(loc=(P * 2 - 14.0, -9.5, 2.6), obj=(P * 2 + 2.0, 0.0, 1.8), lente=30, res=(1400, 800))),
+}
+
+
+def renderizar(salida, vistas, muestras):
+    os.makedirs(os.path.join(salida, "renders"), exist_ok=True)
+    sc = bpy.context.scene
+    for k in vistas:
+        nombre, cfg = VISTAS[k]
+        # las vistas de costado exigen quitar el sol rasante: luz de relleno suave
+        co = camara(nombre, cfg["loc"], cfg["obj"], cfg.get("lente", 35.0), cfg.get("ortho"))
+        sc.camera = co
+        sc.render.resolution_x, sc.render.resolution_y = cfg["res"]
+        sc.cycles.samples = muestras
+        extra = None
+        if k == 6:
+            extra = luz_area("Relleno_interior", (P * 2, 0.0, 2.95), 600, 2.0)
+        sc.render.filepath = os.path.abspath(os.path.join(salida, "renders", nombre + ".png"))
+        bpy.ops.render.render(write_still=True)
+        print("render", nombre, flush=True)
+        if extra:
+            bpy.data.objects.remove(extra)
+
+
+# ---------------------------------------------------------------- principal
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--salida", default="assets-source/nm02_linea2")
+    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8")
+    ap.add_argument("--muestras", type=int, default=48)
+    ap.add_argument("--sin-render", action="store_true")
+    ap.add_argument("--sin-blend", action="store_true")
+    a = ap.parse_args()
+    os.makedirs(a.salida, exist_ok=True)
+
+    limpiar()
+    materiales = crear_materiales()
+    cols = colecciones()
+
+    objs_por_tipo = {}
+    for tipo in ("Mc", "M", "T"):
+        m = construir_coche(tipo, materiales, cols[f"NM02_{tipo}"])
+        objs_por_tipo[tipo] = m.volcar(f"NM02_{tipo}", materiales, cols[f"NM02_{tipo}"])
+        for ob in objs_por_tipo[tipo]:
+            ob["nm02_tipo_coche"] = tipo
+    padre = armar_tren(cols, objs_por_tipo)
+    bpy.context.view_layer.update()
+
+    resumen = {
+        "modelo": "NM-02 (Línea 2, Metro CDMX), modelo educativo",
+        "generador": "scripts/build-nm02-linea2.py con bpy " + bpy.app.version_string,
+        "unidades": "metros; X = largo (frente de cabina en +X), Y = ancho, Z = arriba; GLB con Y arriba",
+        "cotas_publicas": {"largo_tren_m": LARGO_TREN, "ancho_m": ANCHO, "alto_m": ALTO, "coches": N_COCHES,
+                           "composicion": "+".join(COMPOSICION), "bogies_por_coche": 2},
+        "supuestos_de_modelado": SUPUESTOS,
+        "fuentes": FUENTES,
+        "coches": {},
+    }
+    # medidas
+    todos_tren = [o for o in cols["NM02_tren_9_coches"].all_objects]
+    mn, mx = caja_mundo(todos_tren)
+    resumen["medidas_modelo_tren_m"] = {
+        "largo": round(mx.x - mn.x, 3), "ancho": round(mx.y - mn.y, 3), "alto": round(mx.z - mn.z, 3),
+        "z_minimo": round(mn.z, 3), "triangulos": triangulos(todos_tren),
+    }
+    for tipo in ("Mc", "M", "T"):
+        mn1, mx1 = caja_mundo(objs_por_tipo[tipo])
+        resumen["coches"][tipo] = {
+            "largo_m": round(mx1.x - mn1.x, 3), "ancho_m": round(mx1.y - mn1.y, 3), "alto_m": round(mx1.z - mn1.z, 3),
+            "triangulos": triangulos(objs_por_tipo[tipo]), "objetos": len(objs_por_tipo[tipo]),
+        }
+    print(json.dumps(resumen["medidas_modelo_tren_m"], indent=1), flush=True)
+
+    # exportaciones: un GLB por tipo de coche y uno del tren completo
+    for tipo in ("Mc", "M", "T"):
+        exportar(os.path.abspath(os.path.join(a.salida, f"NM02_{tipo}.glb")), objs_por_tipo[tipo])
+    exportar(os.path.abspath(os.path.join(a.salida, "NM02_tren_9_coches.glb")), todos_tren)
+    for nm in ("NM02_Mc", "NM02_M", "NM02_T", "NM02_tren_9_coches"):
+        resumen.setdefault("archivos", []).append(nm + ".glb")
+    with open(os.path.join(a.salida, "NM02_modelo.json"), "w", encoding="utf-8") as f:
+        json.dump(resumen, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+
+    # biblioteca de tipos de coche: fila aparte (y = +12, +16, +20 m) para que no se solape con el tren armado
+    for k, tipo in enumerate(("Mc", "M", "T")):
+        for ob in objs_por_tipo[tipo]:
+            ob.location.y = 12.0 + 4.0 * k
+            ob.hide_render = True
+    if not a.sin_render:
+        entorno(cols, materiales)
+        preparar_render(muestras=a.muestras)
+        renderizar(a.salida, [int(x) for x in a.vistas.split(",") if x], a.muestras)
+    if not a.sin_blend:
+        bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(a.salida, "NM02_linea2.blend")))
+
+
+if __name__ == "__main__":
+    main()
