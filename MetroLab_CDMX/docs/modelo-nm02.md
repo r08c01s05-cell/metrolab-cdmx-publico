@@ -19,7 +19,7 @@ El NM-02 se arma con 9 coches. La fuente de CAF y Bombardier lo escribe Mc-R-M-M
 | `NM02_linea2.blend` | Escena de Blender con colecciones por tipo, el tren armado y una fila aparte con los cuatro coches sueltos |
 | `texturas/` | Mapas procedurales que usan los GLB: normales de acero cepillado y piso antideslizante, tres pinturas (color, metal-rugosidad) con una normal de ondulación compartida, y la matriz de puntos de la pantalla de destino |
 | `NM02_modelo.json` | Medidas del modelo, supuestos y fuentes |
-| `renders/` | 29 imágenes: exterior, costados, interior, bogie, detalle del frente, seis vistas de control cercanas (techo desde arriba, puerta de cabina, unión entre coches, trasera del tren, parte baja del frente y cabina vista por la luna), cuatro despieces, el interior del Mc, la ventana y la puerta de cerca, la calcomanía del piso y, desde la décima pasada, cuatro vistas del bogie (costado, desde arriba, llanta con rin, motor con cardán) y dos de las paredes (faldón exterior e interior) |
+| `renders/` | 33 imágenes: exterior, costados, interior, bogie, detalle del frente, seis vistas de control cercanas (techo desde arriba, puerta de cabina, unión entre coches, trasera del tren, parte baja del frente y cabina vista por la luna), cuatro despieces, el interior del Mc, la ventana y la puerta de cerca, la calcomanía del piso y, desde la décima pasada, cuatro vistas del bogie (costado, desde arriba, llanta con rin, motor con cardán) dos de las paredes (faldón exterior e interior) y, desde la undécima pasada, tres de la cabina del conductor por dentro (tablero y butaca, extintor y botiquín, gabinete eléctrico) y una de la puerta vista desde el salón |
 
 Los trenes anteriores de la línea (MP-68, NM-73, NM-79, MP-82 y NC-82) se retiraron entre 2005 y 2007 según la ficha de la Línea 2 en Wikipedia. No se modelaron. El proyecto ya tiene sus propios GLB de NM-79 y MP-82.
 
@@ -79,7 +79,7 @@ Se revisaron los GLB de NM-79, NM-22 y MP-82 del simulador (cada coche tiene ent
 - Interior: bancas de acero pulido con tina y respaldo naranjas por plaza, pasamanos con soportes y postes, paneles de ventilación naranjas, lámparas laterales, piso claro con calcomanías circulares.
 - Texturas: mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las tres pinturas, todos generados por el propio script con numpy. Ninguno sale de fotos ni de modelos de terceros. El simulador usa más juegos de texturas PBR, así que aquí siguen siendo pocos.
 
-Resultado (décima pasada): unos 193 mil triángulos para el coche con cabina, entre 190 mil y 191 mil para los demás y 1.72 millones para el tren de nueve coches, dentro del rango de 164 mil a 190 mil por coche de los trenes del simulador. Casi la cuarta parte de cada coche son los dos bogies (unos 53 mil triángulos cada uno). Sigue habiendo menos detalle que en ellos en otras zonas (por ejemplo, el interior de la cabina es una maqueta y los equipos del techo son simples).
+Resultado (undécima pasada): unos 201 mil triángulos para el coche con cabina, entre 194 mil y 196 mil para los demás y 1.77 millones para el tren de nueve coches, en el rango alto de los 164 mil a 190 mil por coche de los trenes del simulador. Más de la cuarta parte de cada coche son los dos bogies (unos 53 mil triángulos cada uno). Sigue habiendo menos detalle que en ellos en otras zonas (por ejemplo, los equipos del techo son simples).
 
 ## Acabados y brillo
 
@@ -107,6 +107,9 @@ La quinta pasada pulió el frente y los acabados y subió el brillo.
 - Bogie (décima pasada): se rehizo entero. La llanta es un sólido de revolución con flancos en relieve, hombros, bandas de rodadura con una acanaladura central fina y 40 tacos por banda (material `Neumático`). El rin lleva faldón oscuro, plato, cubo, tapa abombada, diez tuercas hexagonales con arandela y válvula con tapón. Detrás va la rueda de seguridad de acero con pestaña (radio de 0.44 m, igual que la llanta) y nervaduras. El freno tiene disco, campana, pinza con pistones, purgador y manguera. El eje lleva cajas de rodamiento y soportes, el diferencial es un sólido de revolución con aros de enfriamiento y los reductores tienen tapa de inspección con tornillos, respiradero, tapón de drenaje y mirilla de aceite. El motor lleva 14 aletas, escudos, tapas de rodamiento con tornillos, ejes cortos, cardán corto hacia cada reductor, patas atornilladas, caja de bornes con tapa, prensaestopas, dos cables y caja de sensor. Los largueros son perfiles en doble T con nervaduras, los cuatro resortes neumáticos tienen dos convoluciones con placas, anillo central y manguera, y hay amortiguadores inclinados, barra estabilizadora con soportes, ruedas guía con neumático y zapatas colectoras con aislador cerámico, placa de desgaste y cable. Para no pasar de unos 53 mil triángulos por bogie, las piezas pequeñas (tornillos, arandelas, bridas, aletas, nervaduras y tubos) van sin biselar, con los materiales `Tornillería` y `Fundicion lisa`. La distribución de motor, reductores y cardán es una decisión de modelado ilustrativa, no un plano del bogie real. Se ve en las vistas 7 y 24 a 27.
 - Paredes (décima pasada): junta oscura de 2.8 mm entre paneles cada 1.3333 m por fuera, y por dentro una tira de cubrejunta metálica de 3 cm con dos tornillos en cada una. En el faldón hay dos cordones horizontales (z 0.855 y 0.925), un borde inferior de acero y una canaleta blanca bajo el techo con su junta. Por dentro hay un zócalo protector de 22 cm sobre el piso. En cada bahía de rejillas hay dos tapas de servicio de 0.40 x 0.13 m con pestillo y cuatro tornillos, y cada jamba lleva sus propios tornillos. Todo cabe dentro de los 7 mm que los marcos ya sobresalen de la pared, así que el coche sigue midiendo 2.52 m de ancho. Las tapas, las juntas y el zócalo son decisiones de modelado, no datos publicados. Se ve en las vistas 22, 28 y 29.
 
+- Cabina del conductor (undécima pasada): era una maqueta de 252 triángulos y ahora tiene unos 5 mil. El tablero lleva dos pantallas con marco y fila de pulsadores, una botonera de puertas a la derecha del conductor, dos filas de interruptores con luces a la izquierda, un controlador de marcha con palanca y empuñadura, una seta de emergencia y una moldura de acero en el borde. Por el lado del conductor el tablero tiene dos paneles de servicio con tornillos y un zócalo. Bajo la luna hay una rejilla del desempañador de 41 lamas y una cortinilla enrollada con sus soportes. La butaca tiene pedestal, cojín y respaldo con alas y apoyacabezas de bordes redondeados, reposabrazos y un pedal de hombre muerto. Las paredes laterales (que se abren de 0.89 a 1.15 m de la luna a la mampara) llevan un gabinete de interruptores con cinco franjas y cuarenta interruptores, un extintor con soporte, correas, manguera y válvula, y un botiquín con cruz verde, y se cerró el hueco triangular que quedaba bajo su borde inclinado. La mampara tiene marco en la puerta de paso, un gabinete con persiana, una cartelera sin texto y un poste, y el techo lleva un altavoz y una rejilla. Se ve en las vistas 16, 30, 31 y 32.
+- Interiores de pasajeros (undécima pasada): sobre cada puerta, por dentro, una pantalla de aviso de 1.12 m con una matriz de 24 puntos ámbar sin texto y dos lámparas rojas de cierre; una línea amarilla de seguridad de 5.5 cm en el piso a lo largo de cada hueco de puerta y dos altavoces redondos en el techo por puerta. Se ve en las vistas 6, 21 y 33.
+
 Lo que las fotos muestran y el modelo no lleva a propósito: texto y número de línea en la pantalla de destino, el logotipo del Metro en el costado y la numeración del coche. Son marcas y datos que el modelo deja fuera.
 
 El brillo de los renders sale de esa iluminación. El GLB solo guarda rugosidad, metal y barniz, así que cómo se vea en el simulador depende de su luz y de su mapa de entorno, y no se probó allí.
@@ -114,11 +117,11 @@ El brillo de los renders sale de esa iluminación. El GLB solo guarda rugosidad,
 ## Límites
 
 - Los renders son de Cycles en CPU, en un entorno sin GPU. No se probó el GLB en WebGL ni en un visor con GPU.
-- No es fotorrealista ni se promete que lo sea. Tiene detalle alto para un modelo hecho con un script (1.72 millones de triángulos el tren completo), pero menos que los trenes del simulador y menos que las fotos de referencia.
+- No es fotorrealista ni se promete que lo sea. Tiene detalle alto para un modelo hecho con un script (1.77 millones de triángulos el tren completo), pero menos que los trenes del simulador y menos que las fotos de referencia.
 - El suelo, los rieles y la barra guía de las imágenes son contexto de render, no van en los GLB.
 - Las imágenes del repositorio están en JPG calidad 90. El script las escribe en PNG.
-- Pesos de los archivos tras la décima pasada: cada coche en GLB pesa unos 6.6 a 7.0 MB, el tren de nueve coches 23.8 MB y la escena de Blender 9.1 MB. Si se carga el tren completo en el simulador conviene usar un solo bogie compartido o instancias, porque cada coche lleva dos bogies de unos 53 mil triángulos.
-- La distribución del motor, los reductores y el cardán del bogie, las tapas de servicio, las juntas de panel y el zócalo interior no salen de planos ni de fotos: son decisiones de modelado.
+- Pesos de los archivos tras la undécima pasada: cada coche en GLB pesa entre 6.8 y 7.4 MB (el Mc es el más pesado), el tren de nueve coches 24.7 MB y la escena de Blender 9.3 MB. Si se carga el tren completo en el simulador conviene usar un solo bogie compartido o instancias, porque cada coche lleva dos bogies de unos 53 mil triángulos.
+- La distribución del motor, los reductores y el cardán del bogie, las tapas de servicio, las juntas de panel, el zócalo interior, todo lo que lleva la cabina del conductor por dentro y las pantallas de aviso, la línea amarilla y los altavoces del salón no salen de planos ni de fotos: son decisiones de modelado.
 - El color de los renders depende del aspecto de color de Blender (Khronos PBR Neutral con exposición reducida, porque AgX desteñía el naranja). El GLB solo guarda el color base de cada material, así que en el simulador el tono final dependerá de la iluminación de allí. El naranja, el gris plata y el gris de las puertas se ajustaron a ojo.
 - Los nombres y la estructura siguen el patrón del simulador, pero el modelo no está integrado ni probado dentro de él: falta ajustar rutas, escala de carga y animación de puertas cuando se integre la Línea 2.
 
@@ -130,7 +133,7 @@ Hace falta `bpy` instalado como módulo de Python. No se debe usar `python -I`, 
 python3 scripts/build-nm02-linea2.py --salida assets-source/nm02_linea2 --muestras 32
 ```
 
-Opciones: `--vistas 1,3,6` para elegir imágenes (hay 29; la 23 solo se hace si se pide con `--vistas 23`), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las veintinueve juntas pasan de la hora, así que conviene repartirlas en tandas de tres o cuatro (los interiores, el despiece y las vistas del bogie son los más lentos). La exportación de GLB y del .blend con la primera tanda tarda unos cuatro minutos.
+Opciones: `--vistas 1,3,6` para elegir imágenes (hay 33; la 23 solo se hace si se pide con `--vistas 23`), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las treinta y tres juntas pasan de la hora, así que conviene repartirlas en tandas de tres o cuatro (los interiores, el despiece y las vistas del bogie son los más lentos). La exportación de GLB y del .blend con la primera tanda tarda unos cuatro minutos.
 
 ## Despiece
 
@@ -141,13 +144,13 @@ Piezas del coche con cabina (Mc). Los triángulos son de las mallas de cada piez
 | N.º | Pieza | Grupos del coche | Mallas | Triángulos | Desplazamiento (x, y, z) |
 | --- | --- | --- | --- | --- | --- |
 | 01 | Techo | `roof` | 1 | 1 244 | 0, 0, +2.7 |
-| 02 | Cielo interior | `techoInterior` | 4 | 2 172 | 0, 0, +1.5 |
+| 02 | Cielo interior | `techoInterior` | 6 | 2 988 | 0, 0, +1.5 |
 | 03 | Pasamanos y postes | `pasamanos` | 1 | 8 092 | 0, 0, +0.8 |
 | 04 | Asientos | `asientos` | 2 | 13 476 | 0, 0, +0.35 |
-| 05 | Piso interior | `interior` | 4 | 3 168 | 0, 0, 0 |
-| 06 | Cabina del conductor | `cabinaInterior` | 10 | 252 | 0, 0, +1 |
-| 07 | Pared lateral (+Y) | `wallPos` | 10 | 5 871 | 0, +2.2, 0 |
-| 08 | Pared lateral (-Y) | `wallNeg` | 10 | 5 871 | 0, -2.2, 0 |
+| 05 | Piso interior | `interior` | 5 | 3 240 | 0, 0, 0 |
+| 06 | Cabina del conductor | `cabinaInterior` | 20 | 5 072 | 0, 0, +1 |
+| 07 | Pared lateral (+Y) | `wallPos` | 13 | 7 083 | 0, +2.2, 0 |
+| 08 | Pared lateral (-Y) | `wallNeg` | 13 | 7 083 | 0, -2.2, 0 |
 | 09 | Rejillas de ventilación (+Y) | `rejillasPos` | 4 | 1 152 | 0, +2.8, 0 |
 | 10 | Rejillas de ventilación (-Y) | `rejillasNeg` | 4 | 1 152 | 0, -2.8, 0 |
 | 11 | Marcos de puerta (+Y) | `marcosPuertaPos` | 2 | 2 240 | 0, +3.4, 0 |
