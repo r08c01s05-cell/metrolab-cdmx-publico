@@ -2,7 +2,7 @@
 
 Modelo educativo del único tren de pasajeros que hoy circula por la Línea 2, hecho en Blender con un script y exportado a GLB. No está conectado al simulador: es material de partida para cuando se integre la Línea 2.
 
-Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera, la actual, se rehízo mirando fotos y capturas de pantalla que aportó la persona que lleva el proyecto: frente redondeado, parabrisas negro, faros circulares, mentón naranja que sube por el costado, banda naranja en la zona de ventanas, parte baja plata con rejillas y puertas grises.
+Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera se rehízo con fotos y capturas que aportó la persona que lleva el proyecto, pero el reparto de ventanas y puertas, los colores y el frente seguían sin coincidir y el modelo era de bloques, sin el nivel de detalle de los trenes del simulador. La cuarta, la actual, corrige el reparto con medidas tomadas sobre las fotos y se construye con el mismo método que los trenes NM-22, NM-79 y MP-82 del simulador (ver "Método de modelado").
 
 ## Qué se modeló
 
@@ -16,8 +16,9 @@ El NM-02 se arma con 9 coches. La fuente de CAF y Bombardier lo escribe Mc-R-M-M
 | `NM02_PR.glb` | Remolque del centro del tren (coche 5) |
 | `NM02_tren_9_coches.glb` | Los 9 coches armados, con el coche trasero girado 180 grados |
 | `NM02_linea2.blend` | Escena de Blender con colecciones por tipo, el tren armado y una fila aparte con los cuatro coches sueltos |
+| `texturas/` | Dos mapas de normales procedurales (acero cepillado y piso antideslizante) que usan los GLB |
 | `NM02_modelo.json` | Medidas del modelo, supuestos y fuentes |
-| `renders/` | 9 imágenes (exterior, costados, interior, bogie) |
+| `renders/` | 10 imágenes (exterior, costados, interior, bogie, detalle del frente) |
 
 Los trenes anteriores de la línea (MP-68, NM-73, NM-79, MP-82 y NC-82) se retiraron entre 2005 y 2007 según la ficha de la Línea 2 en Wikipedia. No se modelaron. El proyecto ya tiene sus propios GLB de NM-79 y MP-82.
 
@@ -41,9 +42,11 @@ Vía Libre es una nota de prensa ferroviaria de la época de la entrega de los t
 
 La persona que lleva el proyecto pasó cinco capturas de pantalla: dos de resultados de Google Imágenes con fotos del NM-02 (una de ellas en Tasqueña, de frente y de costado), una de un modelo 3D de SketchUp 3D Warehouse y dos de un modelo 3D que se vende en Free3D. Se usaron solo para ver forma y colores. No se copió geometría ni texturas de ninguna de ellas, y las imágenes no están en el repositorio. Lo que se tomó de ahí:
 
-- Pintura: cabina blanca, mentón naranja bajo el frente que sube en diagonal por el costado y se une a una banda naranja que cubre la zona de ventanas hasta el techo, parte baja gris plata y faldón gris oscuro.
-- Frente: nariz redondeada, parabrisas negro amplio e inclinado unos 16 grados, pantalla de destino roja arriba, dos faros circulares grandes y defensa oscura con enganche.
-- Costado: puerta de cabina de una hoja detrás del frente, puertas de pasajeros grises de dos hojas, rejillas de ventilación bajas y altas entre puertas.
+- Reparto del costado: puerta doble, una ventana, puerta doble, una ventana. Entre dos puertas hay una sola ventana fija de poco más de un metro, con el alféizar a unos 2.05 m del piso de la vía. Las hojas de puerta llevan una ventana alta y angosta. Antes el modelo tenía dos ventanas por tramo y las puertas mal repartidas en la cabina.
+- Pintura: cabina blanca, mentón naranja bajo el frente que sube en diagonal por el costado y se une a una banda naranja desde el alféizar hasta el techo. Debajo de esa banda el costado es gris plata hasta el alféizar (antes se había cortado demasiado abajo). Puertas gris oscuro, faldón gris oscuro.
+- Rejillas: dos grupos de lamas bajo cada ventana y dos arriba, cerca del techo.
+- Frente: nariz redondeada y cabina corta, máscara negra con parabrisas amplio y pantalla de destino roja, dos limpiaparabrisas, dos óvalos blancos con dos faros redondos cada uno, placa blanca, mentón naranja, defensa oscura con rejillas grandes, enganche con triángulo amarillo y mangueras de aire.
+- Costado de la cabina: puerta de cabina de una hoja detrás del frente y una franja naranja entre esa puerta y la primera puerta de pasajeros.
 
 Todas las proporciones se midieron a ojo sobre esas imágenes, sin cotas ni escala. Por eso quedan en la lista de suposiciones.
 
@@ -53,21 +56,36 @@ Estos puntos no salieron de una cota publicada y están marcados en `NM02_modelo
 
 - Pintura: la ficha de Wikipedia en español describe el tren blanco con franja naranja, y esa variante queda como `--librea blanca`. Con `--librea naranja` el script saca el tren todo naranja. Una nota de prensa de 2026 dice que un tren NM-02 "dejó de ser anaranjado" al estrenar la imagen de Quetzalcóatl, lo que coincide con las fotos. El tono exacto del naranja y del gris plata es aproximado.
 - Largo por coche: 150.9 / 9, igual para todos, con 0.30 m de fuelle entre cajas.
-- Cantidad de puertas: 4 por lado en M, R y PR, 3 por lado en la cabina motriz más la puerta de cabina. En las fotos se ven puertas dobles y una puerta angosta de cabina, pero no se pudo contar cuántas hay por coche.
+- Cantidad de puertas: 4 por lado en M, R y PR, 3 por lado en la cabina motriz más la puerta de cabina. En las fotos se ven puertas dobles y una puerta angosta de cabina, pero no se pudo contar cuántas hay por coche. Tampoco se sabe cuántas ventanas tiene el tramo trasero largo de la cabina motriz (el modelo pone dos).
 - Posición de la puerta de cabina y forma exacta de la franja naranja en el costado de la cabina.
 - Equipo bajo caja y bogies (separación de 11.4 m, base de ejes de 2.0 m, llanta de 0.88 m). El equipo del PR es ilustrativo: las fuentes no dicen qué lleva.
-- Forma del frente: radios de las esquinas, inclinación, tamaño del parabrisas y de los faros. Sin numeración.
+- Forma del frente: radios de las esquinas, inclinación (unos 9 grados), largo de la cabina (unos 2.7 m), tamaño del parabrisas, de los faros y de las rejillas de la defensa. Sin numeración.
 - Interior con bancas corridas de acero inoxidable sin respaldo, pasamanos, piso gris y paneles blanco crema (así lo describe la ficha en español). Las bancas suman unas 36 plazas por coche M, R y PR, que es la cifra publicada, a 0.45 m por plaza (ancho supuesto); la cabina lleva menos. No incluye la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.
 - Sin textos, logotipos ni numeración.
 - Una tesis de la UNAM sobre el MP-82 habla de 4 puertas por lado y 3 ventanas por coche, pero son datos de ese tren y no se aplicaron al NM-02.
 
+## Método de modelado
+
+Se revisaron los GLB de NM-79, NM-22 y MP-82 del simulador (cada coche tiene entre 164 mil y 190 mil triángulos, unos 70 materiales, texturas PBR y alrededor de 2000 nodos) y el script `scripts/build-rolling147.py`. Del NM-02 se tomó la misma forma de trabajar, no la geometría:
+
+- Estructura de nodos: un nodo raíz por coche (`NM02_Coche_con_cabina_Mc`, `NM02_Coche_motriz_M`, `NM02_Coche_remolque_R`, `NM02_Coche_remolque_PR`) con hijos `grupo__Material`, y grupos `exterior`, `wallPos`, `wallNeg`, `roof`, `interior` y `mecanica`.
+- Puertas como nodos animables: `Puerta_S{1|-1}_{n}_Hoja_{1|-1}`, con el origen en el centro de cada hoja, y una malla hija por material (acero, cristal, goma, puerta gris). La puerta de cabina es `Puerta_cabina_S{1|-1}`. Marco, umbral y jambas quedan fijos en la caja.
+- Materiales con nombres en español como los del simulador (`Pintura naranja exterior`, `Acero inoxidable cepillado`, `Cristal azul gris transparente`, `Goma y juntas`, `Bastidor y equipos gris carbón`).
+- Piezas duras con bisel por ángulo y normales ponderadas, y superficies curvas con sombreado suave, en vez de cajas de aristas vivas.
+- Mecánica más completa: llantas torneadas con rin y tornillos, discos y pinzas de freno, eje con diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía, zapatas, mangueras y cables, fuelles con pliegues, cajas de equipo con lamas y tanques.
+- Interior: una cubeta de acero por plaza, pasamanos con soportes, difusores de ventilación, piso con botones.
+- Texturas: dos mapas de normales (acero cepillado y piso antideslizante) que genera el propio script con numpy. A diferencia del simulador, no hay mapas de color ni de rugosidad, y ninguno sale de fotos ni de modelos de terceros.
+
+Resultado: unos 129 mil triángulos para el coche con cabina, entre 120 mil y 124 mil para los demás y 1.1 millones para el tren de nueve coches, contra los 164 mil a 190 mil por coche de los trenes del simulador. Sigue habiendo menos detalle que en ellos (por ejemplo, el interior de la cabina y los equipos del techo son simples).
+
 ## Límites
 
 - Los renders son de Cycles en CPU, en un entorno sin GPU. No se probó el GLB en WebGL ni en un visor con GPU.
-- No es fotorrealista ni se promete que lo sea. Es un modelo de bloques con detalle moderado (unos 116 mil triángulos el tren completo). Las fotos de referencia muestran más detalle del que tiene el modelo.
+- No es fotorrealista ni se promete que lo sea. Tiene detalle alto para un modelo hecho con un script (1.1 millones de triángulos el tren completo), pero menos que los trenes del simulador y menos que las fotos de referencia.
 - El suelo, los rieles y la barra guía de las imágenes son contexto de render, no van en los GLB.
 - Las imágenes del repositorio están en JPG calidad 90. El script las escribe en PNG.
-- El color de los renders depende del aspecto de color de Blender (AgX con más contraste). El GLB solo guarda el color base de cada material, así que en el simulador el tono final dependerá de la iluminación de allí.
+- El color de los renders depende del aspecto de color de Blender (Khronos PBR Neutral con exposición reducida, porque AgX desteñía el naranja). El GLB solo guarda el color base de cada material, así que en el simulador el tono final dependerá de la iluminación de allí. El naranja, el gris plata y el gris de las puertas se ajustaron a ojo.
+- Los nombres y la estructura siguen el patrón del simulador, pero el modelo no está integrado ni probado dentro de él: falta ajustar rutas, escala de carga y animación de puertas cuando se integre la Línea 2.
 
 ## Cómo regenerarlo
 
@@ -77,7 +95,7 @@ Hace falta `bpy` instalado como módulo de Python. No se debe usar `python -I`, 
 python3 scripts/build-nm02-linea2.py --salida assets-source/nm02_linea2 --muestras 32
 ```
 
-Opciones: `--vistas 1,3,6` para elegir imágenes (hay 9), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda cerca de un minuto.
+Opciones: `--vistas 1,3,6` para elegir imágenes (hay 10), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las diez juntas pasan de los diez minutos, así que conviene repartirlas en dos tandas.
 
 ## Qué ayudaría para afinar el modelo
 
