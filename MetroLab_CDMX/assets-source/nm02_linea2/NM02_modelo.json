@@ -21,16 +21,17 @@
   "Piso a 1.20 m del plano de rodadura (CAF y Bombardier); techo interior plano a 3.34 m (altura interior publicada de 2.14 m); techo exterior máximo 3.60 m.",
   "Ancho de caja 2.52 m (CAF y Bombardier, por Vía Libre); la ficha en inglés de Wikipedia da 2.5 m.",
   "Puertas: 4 por lado en coches M, R y PR y 3 por lado en el Mc (más la puerta de cabina de una hoja); paso libre de 1.30 m y 1.9 m de alto (publicados), dos hojas deslizantes que son nodos propios (Puerta_S±1_n_Hoja_±1, origen en el centro de la hoja). La cantidad por coche y su reparto son supuestos.",
-  "Ventanas: una fija de 1.20 m de ancho por tramo entre puertas, con marco gris plata de 5 cm, esquinas interiores redondeadas y vidrio tintado semitransparente (las fotos las muestran así), rejillas de ventilación altas pintadas de naranja (dos en el tramo trasero largo del Mc), con alféizar a 2.05 m y borde alto a 2.90 m; ventana de las hojas de puerta de 1.80 a 3.02 m. Reparto medido a ojo sobre las fotos que aportó la persona usuaria (alternan puerta, ventana, puerta), sin cotas.",
+  "Ventanas: una fija de 1.20 m de ancho por tramo entre puertas, con marco gris claro de 4.5 cm de esquinas redondeadas por fuera y por dentro, un travesaño a un 42 % de la altura contado desde arriba, junta de goma oscura por fuera, moldura oscura por dentro y cristal tintado semitransparente hundido 1.8 cm (las fotos las muestran así), rejillas de ventilación altas pintadas de naranja (dos en el tramo trasero largo del Mc), con alféizar a 2.05 m y borde alto a 2.90 m; ventana de las hojas de puerta de 1.80 a 3.02 m, con esquinas redondeadas y junta de goma. Reparto medido a ojo sobre las fotos que aportó la persona usuaria (alternan puerta, ventana, puerta), sin cotas.",
   "Pintura por defecto (--librea referencia), tomada de las fotos y capturas aportadas: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la banda de ventanas, parte baja gris plata hasta el alféizar (z = 2.0 m), banda naranja desde ahí hasta el techo, puertas gris oscuro, faldón gris oscuro. Los tonos y proporciones se midieron a ojo; la ficha en español de Wikipedia describe otra pintura (blanca con franja naranja), que queda como --librea blanca. Con --librea naranja sale todo naranja. Los colores base del naranja (251, 122, 5 en la foto mejor iluminada), el gris plata (186, 191, 196) y el blanco se ajustaron midiendo las fotos aportadas; la iluminación de estudio de los renders no es la de las fotos, así que los tonos no coinciden píxel a píxel.",
   "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
   "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
   "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
   "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, un labio gris plata saliente (dos óvalos unidos por la franja baja, con ranura oscura alrededor, como en las fotos) con dos faros por óvalo (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), sin placa de número, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y brida atornillada, topes de goma, triángulo amarillo con borde negro, mangueras de aire con cabeza y cable eléctrico, borde negro serigrafiado en la luna, juntas bajo los óvalos y boquillas del lavaparabrisas. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
-  "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
+  "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable, tono distinto por tramo de chapa de 1.33 m, ondulación con más amplitud que en la versión anterior). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
   "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
-  "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas, pulsadores, palanca y butaca del conductor, todo ilustrativo y sin cotas. Interior de pasajeros: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
-  "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las pinturas. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros.",
+  "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas, pulsadores, palanca y butaca del conductor, todo ilustrativo y sin cotas. Interior de pasajeros, tomado de las fotos del interior renovado que aportó la persona usuaria (solo forma y color): bancas de acero pulido con una tina y un respaldo naranjas por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), tubos curvos de acero en los extremos de cada banca, pasamanos con soportes, un poste central y dos laterales junto a cada puerta, topes naranjas al pie de las jambas, asideros empotrados, piso claro con una calcomanía circular por puerta (dibujo propio, no copia ningún diseño real), paneles de ventilación naranjas con difusor de anillos en el techo, dos lámparas largas a los lados y paredes blanco crema. Posiciones y medidas a ojo. Sin el tren con imagen de Quetzalcóatl.",
+  "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las pinturas. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros. Los grupos nuevos para el despiece (ventanasPos/Neg, rejillasPos/Neg, marcosPuertaPos/Neg, umbrales, techoInterior, asientos, pasamanos, cabinaInterior, bastidor, equipoBajoCaja, bogieTrasero/Delantero, fuelleTrasero/Delantero, frenteCabina) también se exportan en los GLB normales.",
+  "Despiece (NM02_Mc_despiece.glb y NM02_M_despiece.glb): copias de las piezas del coche agrupadas en nodos Pieza_<id>, cada uno con su desplazamiento de explosión (techo y cielo hacia arriba, paredes, rejillas, marcos, ventanas y hojas de puerta hacia los lados, bastidor, equipo y bogies hacia abajo, nariz y fuelles a lo largo). Los desplazamientos son una decisión de presentación, no una cota; con los nodos en cero el coche queda armado. La lista de piezas (nombre, grupos, triángulos, materiales, desplazamiento) está en NM02_modelo.json.",
   "Sin textos, logotipos ni numeración."
  ],
  "fuentes": [
@@ -47,29 +48,29 @@
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 133932,
-   "objetos": 137
+   "triangulos": 159740,
+   "objetos": 171
   },
   "M": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 123464,
-   "objetos": 120
+   "triangulos": 157352,
+   "objetos": 147
   },
   "R": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 122548,
-   "objetos": 120
+   "triangulos": 156436,
+   "objetos": 147
   },
   "PR": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 125632,
-   "objetos": 119
+   "triangulos": 159520,
+   "objetos": 146
   }
  },
  "medidas_modelo_tren_m": {
@@ -77,13 +78,966 @@
   "ancho": 2.52,
   "alto": 3.6,
   "z_minimo": 0.0,
-  "triangulos": 1132448
+  "triangulos": 1421280
  },
  "archivos": [
   "NM02_Mc.glb",
   "NM02_M.glb",
   "NM02_R.glb",
   "NM02_PR.glb",
-  "NM02_tren_9_coches.glb"
- ]
+  "NM02_tren_9_coches.glb",
+  "NM02_Mc_despiece.glb",
+  "NM02_M_despiece.glb"
+ ],
+ "despiece": {
+  "nota": "Vista explotada: cada pieza es un nodo Pieza_<id> con su desplazamiento en metros (sistema de Blender: X largo, Y ancho, Z arriba); en el GLB el eje vertical es Y. Con los desplazamientos en cero el coche queda armado.",
+  "coches": {
+   "Mc": [
+    {
+     "id": "01_techo",
+     "nombre": "Techo",
+     "descripcion": "Prisma del techo con las dos nervaduras de canaleta",
+     "grupos": [
+      "roof"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      2.7
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 1244,
+     "materiales": [
+      "Techo gris claro"
+     ]
+    },
+    {
+     "id": "02_cielo_interior",
+     "nombre": "Cielo interior",
+     "descripcion": "Panel del techo interior, lámparas a los lados y paneles naranjas de ventilación",
+     "grupos": [
+      "techoInterior"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      1.5
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 2172,
+     "materiales": [
+      "Luz interior",
+      "Panel de ventilación naranja",
+      "Panel interior marfil",
+      "Rejilla naranja"
+     ]
+    },
+    {
+     "id": "03_pasamanos",
+     "nombre": "Pasamanos y postes",
+     "descripcion": "Pasamanos longitudinales, soportes, postes de puerta y tubos curvos de las bancas",
+     "grupos": [
+      "pasamanos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      0.8
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 8092,
+     "materiales": [
+      "Pasamanos acero pulido"
+     ]
+    },
+    {
+     "id": "04_asientos",
+     "nombre": "Asientos",
+     "descripcion": "Bancas de acero pulido con tina y respaldo naranjas por plaza",
+     "grupos": [
+      "asientos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      0.35
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 13476,
+     "materiales": [
+      "Asiento naranja",
+      "Pasamanos acero pulido"
+     ]
+    },
+    {
+     "id": "05_piso_interior",
+     "nombre": "Piso interior",
+     "descripcion": "Piso claro, calcomanías circulares, topes naranjas y asideros de las puertas",
+     "grupos": [
+      "interior"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 3168,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Asiento naranja",
+      "Calcomanía de piso",
+      "Piso interior claro"
+     ]
+    },
+    {
+     "id": "06_cabina_interior",
+     "nombre": "Cabina del conductor",
+     "descripcion": "Revestimiento, mampara, tablero con consola y pantallas, y butaca",
+     "grupos": [
+      "cabinaInterior"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "objetos_de_malla": 10,
+     "triangulos": 252,
+     "materiales": [
+      "Acero mecanico",
+      "Butaca cabina",
+      "Consola cabina",
+      "Goma y juntas",
+      "Luz blanca cálida",
+      "Luz interior",
+      "Luz roja / pulsador",
+      "Panel interior marfil",
+      "Pantalla de cabina",
+      "Piso gris antideslizante"
+     ]
+    },
+    {
+     "id": "07_pared_pos",
+     "nombre": "Pared lateral (+Y)",
+     "descripcion": "Pared de dos capas con la pintura de la librea y el panel marfil interior",
+     "grupos": [
+      "wallPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      2.2,
+      0.0
+     ],
+     "objetos_de_malla": 5,
+     "triangulos": 1497,
+     "materiales": [
+      "Faldón gris oscuro",
+      "Panel interior marfil",
+      "Pintura blanca exterior",
+      "Pintura naranja exterior",
+      "Pintura plata exterior"
+     ]
+    },
+    {
+     "id": "08_pared_neg",
+     "nombre": "Pared lateral (-Y)",
+     "descripcion": "Pared de dos capas con la pintura de la librea y el panel marfil interior",
+     "grupos": [
+      "wallNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -2.2,
+      0.0
+     ],
+     "objetos_de_malla": 5,
+     "triangulos": 1497,
+     "materiales": [
+      "Faldón gris oscuro",
+      "Panel interior marfil",
+      "Pintura blanca exterior",
+      "Pintura naranja exterior",
+      "Pintura plata exterior"
+     ]
+    },
+    {
+     "id": "09_rejillas_pos",
+     "nombre": "Rejillas de ventilación (+Y)",
+     "descripcion": "Rejillas bajas y altas con lamas",
+     "grupos": [
+      "rejillasPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      2.8,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 1152,
+     "materiales": [
+      "Goma y juntas",
+      "Pintura naranja exterior",
+      "Pintura plata exterior",
+      "Rejilla naranja"
+     ]
+    },
+    {
+     "id": "10_rejillas_neg",
+     "nombre": "Rejillas de ventilación (-Y)",
+     "descripcion": "Rejillas bajas y altas con lamas",
+     "grupos": [
+      "rejillasNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -2.8,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 1152,
+     "materiales": [
+      "Goma y juntas",
+      "Pintura naranja exterior",
+      "Pintura plata exterior",
+      "Rejilla naranja"
+     ]
+    },
+    {
+     "id": "11_marcos_puerta_pos",
+     "nombre": "Marcos de puerta (+Y)",
+     "descripcion": "Jambas, dintel, juntas y caja de la guía",
+     "grupos": [
+      "marcosPuertaPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      3.4,
+      0.0
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 2240,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "12_marcos_puerta_neg",
+     "nombre": "Marcos de puerta (-Y)",
+     "descripcion": "Jambas, dintel, juntas y caja de la guía",
+     "grupos": [
+      "marcosPuertaNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -3.4,
+      0.0
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 2240,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "13_ventanas_pos",
+     "nombre": "Ventanas (+Y)",
+     "descripcion": "Cristal, marco con travesaño, junta, moldura interior y alféizar",
+     "grupos": [
+      "ventanasPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "objetos_de_malla": 5,
+     "triangulos": 3176,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Marco de ventana",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "14_ventanas_neg",
+     "nombre": "Ventanas (-Y)",
+     "descripcion": "Cristal, marco con travesaño, junta, moldura interior y alféizar",
+     "grupos": [
+      "ventanasNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -4.0,
+      0.0
+     ],
+     "objetos_de_malla": 5,
+     "triangulos": 3176,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Marco de ventana",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "15_hojas_puerta_pos",
+     "nombre": "Hojas de puerta (+Y)",
+     "descripcion": "Hojas deslizantes con su ventana; cada hoja es un nodo propio",
+     "grupos": [
+      "hojasPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      4.7,
+      0.0
+     ],
+     "objetos_de_malla": 29,
+     "triangulos": 5862,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Pasamanos acero pulido",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "16_hojas_puerta_neg",
+     "nombre": "Hojas de puerta (-Y)",
+     "descripcion": "Hojas deslizantes con su ventana; cada hoja es un nodo propio",
+     "grupos": [
+      "hojasNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -4.7,
+      0.0
+     ],
+     "objetos_de_malla": 29,
+     "triangulos": 5862,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Pasamanos acero pulido",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "17_umbrales",
+     "nombre": "Umbrales",
+     "descripcion": "Umbrales de acero de las puertas",
+     "grupos": [
+      "umbrales"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      -0.35
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 864,
+     "materiales": [
+      "Acero inoxidable cepillado"
+     ]
+    },
+    {
+     "id": "18_bastidor",
+     "nombre": "Bastidor",
+     "descripcion": "Plataforma bajo el piso",
+     "grupos": [
+      "bastidor"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      -0.7
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 108,
+     "materiales": [
+      "Bastidor y equipos gris carbón"
+     ]
+    },
+    {
+     "id": "19_equipo_bajo_caja",
+     "nombre": "Equipo bajo caja",
+     "descripcion": "Cajas con lamas, tanques, tuberías y cables (ilustrativo)",
+     "grupos": [
+      "equipoBajoCaja"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      -1.3
+     ],
+     "objetos_de_malla": 6,
+     "triangulos": 18824,
+     "materiales": [
+      "Acero mecanico",
+      "Bastidor y equipos gris carbón",
+      "Cable gris",
+      "Conexiones laton",
+      "Etiquetas precaucion",
+      "Fundicion oscura"
+     ]
+    },
+    {
+     "id": "20_bogie_trasero",
+     "nombre": "Bogie trasero",
+     "descripcion": "Bogie de rodadura neumática del lado opuesto al frente",
+     "grupos": [
+      "bogieTrasero"
+     ],
+     "desplazamiento_m": [
+      -2.2,
+      0.0,
+      -2.1
+     ],
+     "objetos_de_malla": 6,
+     "triangulos": 34236,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Acero mecanico",
+      "Caucho mangueras",
+      "Etiquetas precaucion",
+      "Fundicion oscura",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "21_bogie_delantero",
+     "nombre": "Bogie delantero",
+     "descripcion": "Bogie de rodadura neumática del lado del frente",
+     "grupos": [
+      "bogieDelantero"
+     ],
+     "desplazamiento_m": [
+      2.2,
+      0.0,
+      -2.1
+     ],
+     "objetos_de_malla": 6,
+     "triangulos": 34236,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Acero mecanico",
+      "Caucho mangueras",
+      "Etiquetas precaucion",
+      "Fundicion oscura",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "22_fuelle_trasero",
+     "nombre": "Fuelle trasero",
+     "descripcion": "Media sección de fuelle del extremo trasero",
+     "grupos": [
+      "fuelleTrasero"
+     ],
+     "desplazamiento_m": [
+      -2.0,
+      0.0,
+      0.0
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 120,
+     "materiales": [
+      "Caucho mangueras",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "24_frente_cabina",
+     "nombre": "Nariz y frente de cabina",
+     "descripcion": "Nariz, cara del frente con parabrisas y pantalla de destino, faros, defensa y enganche",
+     "grupos": [
+      "frenteCabina"
+     ],
+     "desplazamiento_m": [
+      2.6,
+      0.0,
+      0.0
+     ],
+     "objetos_de_malla": 22,
+     "triangulos": 15094,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Acero mecanico",
+      "Cabina oscura",
+      "Cable gris",
+      "Caucho mangueras",
+      "Conexiones laton",
+      "Faldón gris oscuro",
+      "Faro apagado",
+      "Fundicion oscura",
+      "Goma y juntas",
+      "Pantalla de destino",
+      "Parabrisas oscuro",
+      "Pintura blanca exterior",
+      "Pintura naranja exterior",
+      "Pintura plata exterior",
+      "Puerta gris",
+      "Señal amarilla"
+     ]
+    }
+   ],
+   "M": [
+    {
+     "id": "01_techo",
+     "nombre": "Techo",
+     "descripcion": "Prisma del techo con las dos nervaduras de canaleta",
+     "grupos": [
+      "roof"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      2.7
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 1244,
+     "materiales": [
+      "Techo gris claro"
+     ]
+    },
+    {
+     "id": "02_cielo_interior",
+     "nombre": "Cielo interior",
+     "descripcion": "Panel del techo interior, lámparas a los lados y paneles naranjas de ventilación",
+     "grupos": [
+      "techoInterior"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      1.5
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 2172,
+     "materiales": [
+      "Luz interior",
+      "Panel de ventilación naranja",
+      "Panel interior marfil",
+      "Rejilla naranja"
+     ]
+    },
+    {
+     "id": "03_pasamanos",
+     "nombre": "Pasamanos y postes",
+     "descripcion": "Pasamanos longitudinales, soportes, postes de puerta y tubos curvos de las bancas",
+     "grupos": [
+      "pasamanos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      0.8
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 11616,
+     "materiales": [
+      "Pasamanos acero pulido"
+     ]
+    },
+    {
+     "id": "04_asientos",
+     "nombre": "Asientos",
+     "descripcion": "Bancas de acero pulido con tina y respaldo naranjas por plaza",
+     "grupos": [
+      "asientos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      0.35
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 20396,
+     "materiales": [
+      "Asiento naranja",
+      "Pasamanos acero pulido"
+     ]
+    },
+    {
+     "id": "05_piso_interior",
+     "nombre": "Piso interior",
+     "descripcion": "Piso claro, calcomanías circulares, topes naranjas y asideros de las puertas",
+     "grupos": [
+      "interior"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 4220,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Asiento naranja",
+      "Calcomanía de piso",
+      "Piso interior claro"
+     ]
+    },
+    {
+     "id": "07_pared_pos",
+     "nombre": "Pared lateral (+Y)",
+     "descripcion": "Pared de dos capas con la pintura de la librea y el panel marfil interior",
+     "grupos": [
+      "wallPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      2.2,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 840,
+     "materiales": [
+      "Faldón gris oscuro",
+      "Panel interior marfil",
+      "Pintura naranja exterior",
+      "Pintura plata exterior"
+     ]
+    },
+    {
+     "id": "08_pared_neg",
+     "nombre": "Pared lateral (-Y)",
+     "descripcion": "Pared de dos capas con la pintura de la librea y el panel marfil interior",
+     "grupos": [
+      "wallNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -2.2,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 840,
+     "materiales": [
+      "Faldón gris oscuro",
+      "Panel interior marfil",
+      "Pintura naranja exterior",
+      "Pintura plata exterior"
+     ]
+    },
+    {
+     "id": "09_rejillas_pos",
+     "nombre": "Rejillas de ventilación (+Y)",
+     "descripcion": "Rejillas bajas y altas con lamas",
+     "grupos": [
+      "rejillasPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      2.8,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 864,
+     "materiales": [
+      "Goma y juntas",
+      "Pintura naranja exterior",
+      "Pintura plata exterior",
+      "Rejilla naranja"
+     ]
+    },
+    {
+     "id": "10_rejillas_neg",
+     "nombre": "Rejillas de ventilación (-Y)",
+     "descripcion": "Rejillas bajas y altas con lamas",
+     "grupos": [
+      "rejillasNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -2.8,
+      0.0
+     ],
+     "objetos_de_malla": 4,
+     "triangulos": 864,
+     "materiales": [
+      "Goma y juntas",
+      "Pintura naranja exterior",
+      "Pintura plata exterior",
+      "Rejilla naranja"
+     ]
+    },
+    {
+     "id": "11_marcos_puerta_pos",
+     "nombre": "Marcos de puerta (+Y)",
+     "descripcion": "Jambas, dintel, juntas y caja de la guía",
+     "grupos": [
+      "marcosPuertaPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      3.4,
+      0.0
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 2240,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "12_marcos_puerta_neg",
+     "nombre": "Marcos de puerta (-Y)",
+     "descripcion": "Jambas, dintel, juntas y caja de la guía",
+     "grupos": [
+      "marcosPuertaNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -3.4,
+      0.0
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 2240,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "13_ventanas_pos",
+     "nombre": "Ventanas (+Y)",
+     "descripcion": "Cristal, marco con travesaño, junta, moldura interior y alféizar",
+     "grupos": [
+      "ventanasPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      4.0,
+      0.0
+     ],
+     "objetos_de_malla": 5,
+     "triangulos": 2382,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Marco de ventana",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "14_ventanas_neg",
+     "nombre": "Ventanas (-Y)",
+     "descripcion": "Cristal, marco con travesaño, junta, moldura interior y alféizar",
+     "grupos": [
+      "ventanasNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -4.0,
+      0.0
+     ],
+     "objetos_de_malla": 5,
+     "triangulos": 2382,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Marco de ventana",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "15_hojas_puerta_pos",
+     "nombre": "Hojas de puerta (+Y)",
+     "descripcion": "Hojas deslizantes con su ventana; cada hoja es un nodo propio",
+     "grupos": [
+      "hojasPos"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      4.7,
+      0.0
+     ],
+     "objetos_de_malla": 32,
+     "triangulos": 6672,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "16_hojas_puerta_neg",
+     "nombre": "Hojas de puerta (-Y)",
+     "descripcion": "Hojas deslizantes con su ventana; cada hoja es un nodo propio",
+     "grupos": [
+      "hojasNeg"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      -4.7,
+      0.0
+     ],
+     "objetos_de_malla": 32,
+     "triangulos": 6672,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Cristal de ventana",
+      "Goma y juntas",
+      "Puerta gris"
+     ]
+    },
+    {
+     "id": "17_umbrales",
+     "nombre": "Umbrales",
+     "descripcion": "Umbrales de acero de las puertas",
+     "grupos": [
+      "umbrales"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      -0.35
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 864,
+     "materiales": [
+      "Acero inoxidable cepillado"
+     ]
+    },
+    {
+     "id": "18_bastidor",
+     "nombre": "Bastidor",
+     "descripcion": "Plataforma bajo el piso",
+     "grupos": [
+      "bastidor"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      -0.7
+     ],
+     "objetos_de_malla": 1,
+     "triangulos": 108,
+     "materiales": [
+      "Bastidor y equipos gris carbón"
+     ]
+    },
+    {
+     "id": "19_equipo_bajo_caja",
+     "nombre": "Equipo bajo caja",
+     "descripcion": "Cajas con lamas, tanques, tuberías y cables (ilustrativo)",
+     "grupos": [
+      "equipoBajoCaja"
+     ],
+     "desplazamiento_m": [
+      0.0,
+      0.0,
+      -1.3
+     ],
+     "objetos_de_malla": 6,
+     "triangulos": 22024,
+     "materiales": [
+      "Acero mecanico",
+      "Bastidor y equipos gris carbón",
+      "Cable gris",
+      "Conexiones laton",
+      "Etiquetas precaucion",
+      "Fundicion oscura"
+     ]
+    },
+    {
+     "id": "20_bogie_trasero",
+     "nombre": "Bogie trasero",
+     "descripcion": "Bogie de rodadura neumática del lado opuesto al frente",
+     "grupos": [
+      "bogieTrasero"
+     ],
+     "desplazamiento_m": [
+      -2.2,
+      0.0,
+      -2.1
+     ],
+     "objetos_de_malla": 6,
+     "triangulos": 34236,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Acero mecanico",
+      "Caucho mangueras",
+      "Etiquetas precaucion",
+      "Fundicion oscura",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "21_bogie_delantero",
+     "nombre": "Bogie delantero",
+     "descripcion": "Bogie de rodadura neumática del lado del frente",
+     "grupos": [
+      "bogieDelantero"
+     ],
+     "desplazamiento_m": [
+      2.2,
+      0.0,
+      -2.1
+     ],
+     "objetos_de_malla": 6,
+     "triangulos": 34236,
+     "materiales": [
+      "Acero inoxidable cepillado",
+      "Acero mecanico",
+      "Caucho mangueras",
+      "Etiquetas precaucion",
+      "Fundicion oscura",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "22_fuelle_trasero",
+     "nombre": "Fuelle trasero",
+     "descripcion": "Media sección de fuelle del extremo trasero",
+     "grupos": [
+      "fuelleTrasero"
+     ],
+     "desplazamiento_m": [
+      -2.0,
+      0.0,
+      0.0
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 120,
+     "materiales": [
+      "Caucho mangueras",
+      "Goma y juntas"
+     ]
+    },
+    {
+     "id": "23_fuelle_delantero",
+     "nombre": "Fuelle delantero",
+     "descripcion": "Media sección de fuelle del extremo delantero (coches sin cabina)",
+     "grupos": [
+      "fuelleDelantero"
+     ],
+     "desplazamiento_m": [
+      2.0,
+      0.0,
+      0.0
+     ],
+     "objetos_de_malla": 2,
+     "triangulos": 120,
+     "materiales": [
+      "Caucho mangueras",
+      "Goma y juntas"
+     ]
+    }
+   ]
+  }
+ }
 }
