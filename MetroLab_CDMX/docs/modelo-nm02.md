@@ -2,7 +2,7 @@
 
 Modelo educativo del único tren de pasajeros que hoy circula por la Línea 2, hecho en Blender con un script y exportado a GLB. No está conectado al simulador: es material de partida para cuando se integre la Línea 2.
 
-Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera se rehízo con fotos y capturas que aportó la persona que lleva el proyecto, pero el reparto de ventanas y puertas, los colores y el frente seguían sin coincidir y el modelo era de bloques, sin el nivel de detalle de los trenes del simulador. La cuarta corrige el reparto con medidas tomadas sobre las fotos y se construye con el mismo método que los trenes NM-22, NM-79 y MP-82 del simulador (ver "Método de modelado"). La quinta, la actual, pule el frente y los acabados y sube el brillo (ver "Acabados y brillo").
+Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera se rehízo con fotos y capturas que aportó la persona que lleva el proyecto, pero el reparto de ventanas y puertas, los colores y el frente seguían sin coincidir y el modelo era de bloques, sin el nivel de detalle de los trenes del simulador. La cuarta corrige el reparto con medidas tomadas sobre las fotos y se construye con el mismo método que los trenes NM-22, NM-79 y MP-82 del simulador (ver "Método de modelado"). La quinta pule el frente y los acabados y sube el brillo (ver "Acabados y brillo"). La sexta, la actual, revisa de cerca con cinco vistas nuevas y corrige lo que salió mal: los faros quedaban hundidos en los óvalos, el gris plata salía casi blanco y los blancos se teñían de azul por la luz del cielo.
 
 ## Qué se modeló
 
@@ -18,7 +18,7 @@ El NM-02 se arma con 9 coches. La fuente de CAF y Bombardier lo escribe Mc-R-M-M
 | `NM02_linea2.blend` | Escena de Blender con colecciones por tipo, el tren armado y una fila aparte con los cuatro coches sueltos |
 | `texturas/` | Dos mapas de normales procedurales (acero cepillado y piso antideslizante) que usan los GLB |
 | `NM02_modelo.json` | Medidas del modelo, supuestos y fuentes |
-| `renders/` | 10 imágenes (exterior, costados, interior, bogie, detalle del frente) |
+| `renders/` | 15 imágenes: exterior, costados, interior, bogie, detalle del frente y cinco vistas de control cercanas (techo desde arriba, puerta de cabina, unión entre coches, trasera del tren y parte baja del frente) |
 
 Los trenes anteriores de la línea (MP-68, NM-73, NM-79, MP-82 y NC-82) se retiraron entre 2005 y 2007 según la ficha de la Línea 2 en Wikipedia. No se modelaron. El proyecto ya tiene sus propios GLB de NM-79 y MP-82.
 
@@ -83,8 +83,10 @@ Resultado: unos 138 mil triángulos para el coche con cabina, entre 122 mil y 12
 La quinta pasada pulió el frente y los acabados y subió el brillo.
 
 - Frente: faros con bisel de acero, aro oscuro, lente abombada y reflector (los grandes con ocho puntos LED); óvalos blancos salientes que bajan hasta el mentón; marco gris saliente alrededor de la luna y de la pantalla de destino; limpiaparabrisas en 3D con pivote, brazo de acero y escobilla de goma; placa con marco y tornillos; defensa con tornillería, funda del enganche acanalada y orejas de remolque.
-- Costado: caja de guía de acero sobre cada puerta, asideros verticales y manija en la puerta de cabina, dos nervaduras de canaleta en el techo. Todo cabe en los 2.52 m de ancho publicados (las manijas van embutidas).
+- Costado: caja de guía de acero sobre cada puerta, manija embutida en la hoja de la puerta de cabina, dos nervaduras de canaleta en el techo. Todo cabe en los 2.52 m de ancho publicados.
 - Brillo: la pintura lleva barniz de 0.5 a 0.65 con rugosidad base de 0.30 y capa casi espejo, el acero pasó de 0.32 a 0.24 de rugosidad, los pasamanos a 0.14 y los cristales y la lente de los faros quedaron casi lisos. Los trenes del simulador usan barniz de 0.26 con rugosidad de 0.32, así que este modelo queda más brillante que ellos. Si en el simulador se ve demasiado, basta bajar `clearcoatFactor` en esos materiales.
+- Faros (sexta pasada): se arman sobre el óvalo y se inclinan con la cara del frente. Antes quedaban casi hundidos y solo asomaba la punta de la lente.
+- Color (sexta pasada): la luz difusa del cielo se desatura para que blanco y plata no salgan azulados (la cámara sigue viendo el cielo azul), el gris plata se oscureció de 0.70 a 0.50 y la exposición bajó a -1.15 para acercarse a las fotos.
 - Render: el cielo liso no mostraba ningún brillo, así que el script añade cajas de luz de estudio (invisibles a la cámara, solo para los renders) y hace que los rayos de reflejo vean un cielo más oscuro que los de iluminación. Sin eso el barniz velaba el naranja.
 
 El brillo de los renders sale de esa iluminación. El GLB solo guarda rugosidad, metal y barniz, así que cómo se vea en el simulador depende de su luz y de su mapa de entorno, y no se probó allí.
@@ -106,7 +108,7 @@ Hace falta `bpy` instalado como módulo de Python. No se debe usar `python -I`, 
 python3 scripts/build-nm02-linea2.py --salida assets-source/nm02_linea2 --muestras 32
 ```
 
-Opciones: `--vistas 1,3,6` para elegir imágenes (hay 10), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las diez juntas pasan de los diez minutos, así que conviene repartirlas en dos tandas.
+Opciones: `--vistas 1,3,6` para elegir imágenes (hay 15), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las quince juntas pasan de los quince minutos, así que conviene repartirlas en tres tandas de cinco.
 
 ## Qué ayudaría para afinar el modelo
 

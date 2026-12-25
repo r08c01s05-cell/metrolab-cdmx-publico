@@ -56,7 +56,7 @@ SUPUESTOS = [
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
     "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
     "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, dos óvalos blancos salientes con dos faros cada uno (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), placa blanca sin cifras con marco y tornillos, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y triángulo amarillo, mangueras de aire. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
-    "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, asideros verticales y manija en la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
+    "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
     "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
     "Interior: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
     "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros.",
@@ -81,13 +81,13 @@ N_PERF = len(PERFIL)  # 15
 MATERIALES = {
     "Pintura naranja exterior": ((0.93, 0.14, 0.0, 1.0), 0.10, 0.30, None, 0.50, 0.05),
     "Pintura blanca exterior": ((0.80, 0.80, 0.78, 1.0), 0.10, 0.30, None, 0.50, 0.05),
-    "Pintura plata exterior": ((0.70, 0.71, 0.72, 1.0), 0.35, 0.26, None, 0.45, 0.05),
+    "Pintura plata exterior": ((0.50, 0.51, 0.53, 1.0), 0.35, 0.26, None, 0.45, 0.05),
     "Puerta gris": ((0.26, 0.27, 0.29, 1.0), 0.45, 0.32, None, 0.40, 0.08),
     "Parabrisas oscuro": ((0.012, 0.016, 0.022, 1.0), 0.0, 0.03, None, 0.30, 0.02),
     "Pantalla de destino": ((0.10, 0.01, 0.01, 1.0), 0.0, 0.4, ((1.0, 0.08, 0.04), 3.0)),
     "Faldón gris oscuro": ((0.10, 0.10, 0.11, 1.0), 0.10, 0.42, None, 0.25, 0.12),
     "Techo gris claro": ((0.66, 0.67, 0.69, 1.0), 0.10, 0.55, None),
-    "Faro apagado": ((0.62, 0.66, 0.68, 1.0), 0.10, 0.06, None, 0.30, 0.02),
+    "Faro apagado": ((0.80, 0.84, 0.86, 1.0), 0.10, 0.06, None, 0.30, 0.02),
     "Señal amarilla": ((0.90, 0.68, 0.0, 1.0), 0.0, 0.5, None),
     "Cristal azul gris transparente": ((0.012, 0.022, 0.03, 0.90), 0.0, 0.02, None),
     "Bastidor y equipos gris carbón": ((0.05, 0.05, 0.055, 1.0), 0.2, 0.60, None),
@@ -973,22 +973,30 @@ def barra_cara(m, mat, cara, n_f, a, b, ancho, d0, d1):
     poly_hacia(m, mat, tope, n_f)
 
 
-def faro_redondo(m, cara, xc_fn, s_, yy, zz, rr, grande):
-    """Faro con bisel de acero, lente abombada, reflector interior y (en los grandes) corona de ocho puntos LED."""
-    xc = xc_fn(zz)
-    m.revolver(FUNDICION, (xc + 0.004, s_ * yy, zz), "x",
-               [(0.0, 0.0), (rr + 0.034, 0.0), (rr + 0.034, 0.010), (rr + 0.024, 0.014), (0.0, 0.014)], 28)
-    m.revolver(ACERO, (xc + 0.004, s_ * yy, zz), "x",
-               [(0.0, 0.004), (rr + 0.016, 0.004), (rr + 0.016, 0.014), (rr + 0.010, 0.018), (0.0, 0.018)], 28)
-    m.revolver(FARO, (xc + 0.004, s_ * yy, zz), "x",
-               [(0.0, 0.012), (rr, 0.012), (rr * 0.92, 0.021), (rr * 0.60, 0.029), (0.0, 0.032)], 28)
-    m.revolver(ACERO, (xc + 0.004, s_ * yy, zz), "x",
-               [(0.0, 0.028), (rr * 0.44, 0.026), (rr * 0.40, 0.034), (0.0, 0.036)], 18)
+def faro_redondo(m, xc_fn, s_, yy, zz, rr, grande):
+    """Faro con bisel de acero, aro oscuro, lente abombada, reflector interior y (en los grandes) corona de ocho puntos LED.
+    Se arma con el eje en X sobre el óvalo y luego se inclina con la cara del frente (TAN_RAKE) para que apoye parejo."""
+    mats = (FUNDICION, ACERO, FARO, GOMA)
+    marca = {mt: len(m._b(mt).verts) for mt in mats}
+    x0 = xc_fn(zz) + 0.026  # apoyo: 4 mm dentro del óvalo, que sobresale 3 cm de la cara
+    c = (x0, s_ * yy, zz)
+    m.revolver(FUNDICION, c, "x", [(0.0, 0.0), (rr + 0.034, 0.0), (rr + 0.034, 0.010), (rr + 0.024, 0.014), (0.0, 0.014)], 28)
+    m.revolver(ACERO, c, "x", [(0.0, 0.004), (rr + 0.016, 0.004), (rr + 0.016, 0.014), (rr + 0.010, 0.018), (0.0, 0.018)], 28)
+    m.revolver(FARO, c, "x", [(0.0, 0.012), (rr, 0.012), (rr * 0.92, 0.021), (rr * 0.60, 0.029), (0.0, 0.032)], 28)
+    m.revolver(ACERO, c, "x", [(0.0, 0.028), (rr * 0.44, 0.026), (rr * 0.40, 0.034), (0.0, 0.036)], 18)
     if grande:
         for k in range(8):
             a = 2 * math.pi * k / 8
-            m.cil(GOMA, (xc + 0.004 + 0.027, s_ * yy + rr * 0.72 * math.cos(a), zz + rr * 0.72 * math.sin(a)), 0.0065, 0.006, "x", 10)
-
+            m.cil(GOMA, (x0 + 0.027, s_ * yy + rr * 0.72 * math.cos(a), zz + rr * 0.72 * math.sin(a)), 0.0065, 0.006, "x", 10)
+    ang = math.atan(TAN_RAKE)
+    ca, sa = math.cos(ang), math.sin(ang)
+    for mt in mats:
+        b = m._b(mt)
+        b.verts.ensure_lookup_table()
+        for v in b.verts[marca[mt]:]:
+            dx, dz = v.co.x - c[0], v.co.z - c[2]
+            v.co.x = c[0] + dx * ca - dz * sa
+            v.co.z = c[2] + dx * sa + dz * ca
 
 
 def construir_coche(tipo, materiales):
@@ -1036,10 +1044,6 @@ def construir_coche(tipo, materiales):
         x_pc = x_f - 1.83  # puerta de la cabina, de una hoja; a unos 1.8 m del frente en las fotos (posición aproximada)
         flanco_cabina(m, x_fin_muro, x_nariz, x_pc - 0.38, x_pc + 0.38, x_fin_muro)
         marco_puerta(m, x_pc, 0.38, con_muro=False)
-        for s in (1, -1):  # asideros verticales a ambos lados de la puerta de cabina, embutidos en el ancho publicado
-            with m.ctx(LADO[s], "b"):
-                for dx in (0.55, -0.55):
-                    m.cil(PASAMANOS, (x_pc + dx, s * (HC - 0.006), Z_PISO + 0.95), 0.012, 0.80, "z", 10)
         for s in (1, -1):
             hojas.append((f"Puerta_cabina_S{s}", x_pc, hoja_puerta(s, 0.745, 0, tiene_sello=False)))
         with m.ctx("interior"):
@@ -1155,8 +1159,8 @@ def construir_coche(tipo, materiales):
 
         for s_ in (1, -1):
             extrusion_cara(m, FRENTE, [(s_ * y, z) for (y, z) in (molde if s_ > 0 else molde[::-1])], cara, n_f, 0.004, 0.030, 0.010)
-            faro_redondo(m, cara, x_cara_en, s_, 0.79, 1.58, 0.055, False)
-            faro_redondo(m, cara, x_cara_en, s_, 0.58, 1.37, 0.082, True)
+            faro_redondo(m, x_cara_en, s_, 0.79, 1.58, 0.055, False)
+            faro_redondo(m, x_cara_en, s_, 0.58, 1.37, 0.082, True)
         # placa de número (sin cifras: el modelo no lleva textos) con marco gris, tornillos y fondo blanco
         extrusion_cara(m, PUERTA, rect_redondeado(-0.32, 0.32, 1.165, 1.435, 0.02, 2), cara, n_f, 0.004, 0.016, 0.003)
         poly_hacia(m, FRENTE, [cara(y, z, 0.0165) for (y, z) in rect_redondeado(-0.29, 0.29, 1.19, 1.41, 0.018, 2)], n_f)
@@ -1346,7 +1350,7 @@ def preparar_render(res=(1280, 720), muestras=48):
             continue
     print("transformación de vista:", elegido)
     try:
-        sc.view_settings.exposure = -1.0 if elegido == "Khronos PBR Neutral" else -0.35
+        sc.view_settings.exposure = -1.15 if elegido == "Khronos PBR Neutral" else -0.35
         if elegido == "AgX":
             for look in ("AgX - Punchy", "Punchy", "AgX - High Contrast"):
                 try:
@@ -1375,16 +1379,23 @@ def preparar_render(res=(1280, 720), muestras=48):
         # los rayos de reflejo ven un cielo más oscuro que los de iluminación: la pintura brillante conserva el color
         # (con el cielo completo, el barniz vela el naranja) y los reflejos fuertes los dan las cajas de luz
         ray = nt.nodes.new("ShaderNodeLightPath")
+        neutro = nt.nodes.new("ShaderNodeHueSaturation")  # la luz del cielo azul teñía de azul el blanco y la plata
+        neutro.inputs["Saturation"].default_value = 0.45
+        nt.links.new(sky.outputs["Color"], neutro.inputs["Color"])
         osc = nt.nodes.new("ShaderNodeMixRGB")
         osc.blend_type = "MULTIPLY"
         osc.inputs["Fac"].default_value = 1.0
         osc.inputs["Color2"].default_value = (0.35, 0.35, 0.35, 1.0)
-        nt.links.new(sky.outputs["Color"], osc.inputs["Color1"])
+        nt.links.new(neutro.outputs["Color"], osc.inputs["Color1"])
         mez = nt.nodes.new("ShaderNodeMixRGB")
         nt.links.new(ray.outputs["Is Glossy Ray"], mez.inputs["Fac"])
-        nt.links.new(sky.outputs["Color"], mez.inputs["Color1"])
+        nt.links.new(neutro.outputs["Color"], mez.inputs["Color1"])
         nt.links.new(osc.outputs["Color"], mez.inputs["Color2"])
-        nt.links.new(mez.outputs["Color"], fondo.inputs["Color"])
+        vis = nt.nodes.new("ShaderNodeMixRGB")  # lo que ve la cámara directamente sigue siendo el cielo azul
+        nt.links.new(ray.outputs["Is Camera Ray"], vis.inputs["Fac"])
+        nt.links.new(mez.outputs["Color"], vis.inputs["Color1"])
+        nt.links.new(sky.outputs["Color"], vis.inputs["Color2"])
+        nt.links.new(vis.outputs["Color"], fondo.inputs["Color"])
         try:
             sky.sun_disc = False
         except Exception:
@@ -1424,7 +1435,7 @@ def luces_estudio():
 
     caja("Caja_techo", (0.0, 0.0, 12.0), (0, 0, 0), 800, 170.0, 3.0)
     for k in range(-5, 6):  # cajas verticales frente a la cara de las cámaras: reflejos rectangulares en los costados
-        caja(f"Caja_lado_{k}", (k * 14.0, -16.0, 2.6), (math.pi / 2, 0, 0), 220, 5.0, 3.2)
+        caja(f"Caja_lado_{k}", (k * 14.0, -16.0, 2.6), (math.pi / 2, 0, 0), 150, 5.0, 3.2)
     caja("Caja_frente", (95.0, -4.0, 3.2), (0, math.radians(-90), 0), 450, 3.0, 6.0)
 
 
@@ -1466,6 +1477,11 @@ VISTAS = {
     7: ("07_bogie", dict(loc=(P * 2 - X_BOGIE + 3.2, -3.6, 1.4), obj=(P * 2 - X_BOGIE, -0.9, 0.7), lente=45, res=(1400, 800))),
     8: ("08_tres_cuartos_trasero", dict(loc=(P * 2 - 14.0, -9.5, 2.8), obj=(P * 2 + 2.0, 0.0, 1.9), lente=30, res=(1400, 800))),
     10: ("10_frente_detalle", dict(loc=(P * 4 + 8.38 + 4.8, -3.6, 1.5), obj=(P * 4 + 6.4, 0.1, 1.95), lente=35, res=(1100, 1000))),
+    11: ("11_techo_aereo", dict(loc=(P * 4 + 3.0, -10.0, 9.5), obj=(P * 4 + 2.0, 0.0, 3.3), lente=30, res=(1400, 800))),
+    12: ("12_puerta_cabina", dict(loc=(P * 4 + 10.4, -4.6, 2.0), obj=(P * 4 + 6.5, 0.0, 2.0), lente=40, res=(1400, 800))),
+    13: ("13_union_entre_coches", dict(loc=(P * 3.5 + 3.4, -5.2, 2.0), obj=(P * 3.5, 0.0, 2.0), lente=40, res=(1400, 800))),
+    14: ("14_trasera_tren", dict(loc=(-P * 4 - 8.38 - 4.8, 3.6, 1.5), obj=(-P * 4 - 6.4, -0.1, 1.95), lente=35, res=(1100, 1000))),
+    15: ("15_frente_bajo", dict(loc=(P * 4 + 8.38 + 3.2, -1.6, 0.55), obj=(P * 4 + 8.0, 0.0, 0.8), lente=35, res=(1400, 800))),
 }
 
 
@@ -1493,7 +1509,7 @@ def renderizar(salida, vistas, muestras):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default="assets-source/nm02_linea2")
-    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10")
+    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15")
     ap.add_argument("--muestras", type=int, default=48)
     ap.add_argument("--librea", choices=("referencia", "blanca", "naranja"), default="referencia",
                     help="referencia: pintura vista en las fotos que aportó la persona usuaria (cabina blanca, banda naranja, "
