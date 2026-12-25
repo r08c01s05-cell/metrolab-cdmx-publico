@@ -2,7 +2,7 @@
 
 Modelo educativo del único tren de pasajeros que hoy circula por la Línea 2, hecho en Blender con un script y exportado a GLB. No está conectado al simulador: es material de partida para cuando se integre la Línea 2.
 
-Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera se rehízo con fotos y capturas que aportó la persona que lleva el proyecto, pero el reparto de ventanas y puertas, los colores y el frente seguían sin coincidir y el modelo era de bloques, sin el nivel de detalle de los trenes del simulador. La cuarta corrige el reparto con medidas tomadas sobre las fotos y se construye con el mismo método que los trenes NM-22, NM-79 y MP-82 del simulador (ver "Método de modelado"). La quinta pule el frente y los acabados y sube el brillo (ver "Acabados y brillo"). La sexta, la actual, revisa de cerca con cinco vistas nuevas y corrige lo que salió mal: los faros quedaban hundidos en los óvalos, el gris plata salía casi blanco y los blancos se teñían de azul por la luz del cielo.
+Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera se rehízo con fotos y capturas que aportó la persona que lleva el proyecto, pero el reparto de ventanas y puertas, los colores y el frente seguían sin coincidir y el modelo era de bloques, sin el nivel de detalle de los trenes del simulador. La cuarta corrige el reparto con medidas tomadas sobre las fotos y se construye con el mismo método que los trenes NM-22, NM-79 y MP-82 del simulador (ver "Método de modelado"). La quinta pule el frente y los acabados y sube el brillo (ver "Acabados y brillo"). La sexta revisó de cerca con cinco vistas nuevas y corrigió lo que salió mal: los faros quedaban hundidos en los óvalos, el gris plata salía casi blanco y los blancos se teñían de azul por la luz del cielo. La séptima, la actual, atiende el comentario de que la pintura se veía lisa y el frente con poco detalle: texturas de pintura, matriz LED en la pantalla de destino, luna semitransparente con la cabina por dentro y más piezas en el enganche y la defensa.
 
 ## Qué se modeló
 
@@ -16,9 +16,9 @@ El NM-02 se arma con 9 coches. La fuente de CAF y Bombardier lo escribe Mc-R-M-M
 | `NM02_PR.glb` | Remolque del centro del tren (coche 5) |
 | `NM02_tren_9_coches.glb` | Los 9 coches armados, con el coche trasero girado 180 grados |
 | `NM02_linea2.blend` | Escena de Blender con colecciones por tipo, el tren armado y una fila aparte con los cuatro coches sueltos |
-| `texturas/` | Dos mapas de normales procedurales (acero cepillado y piso antideslizante) que usan los GLB |
+| `texturas/` | Mapas procedurales que usan los GLB: normales de acero cepillado y piso antideslizante, tres pinturas (color, metal-rugosidad) con una normal de ondulación compartida, y la matriz de puntos de la pantalla de destino |
 | `NM02_modelo.json` | Medidas del modelo, supuestos y fuentes |
-| `renders/` | 15 imágenes: exterior, costados, interior, bogie, detalle del frente y cinco vistas de control cercanas (techo desde arriba, puerta de cabina, unión entre coches, trasera del tren y parte baja del frente) |
+| `renders/` | 16 imágenes: exterior, costados, interior, bogie, detalle del frente y seis vistas de control cercanas (techo desde arriba, puerta de cabina, unión entre coches, trasera del tren, parte baja del frente y cabina vista por la luna) |
 
 Los trenes anteriores de la línea (MP-68, NM-73, NM-79, MP-82 y NC-82) se retiraron entre 2005 y 2007 según la ficha de la Línea 2 en Wikipedia. No se modelaron. El proyecto ya tiene sus propios GLB de NM-79 y MP-82.
 
@@ -74,9 +74,9 @@ Se revisaron los GLB de NM-79, NM-22 y MP-82 del simulador (cada coche tiene ent
 - Piezas duras con bisel por ángulo y normales ponderadas, y superficies curvas con sombreado suave, en vez de cajas de aristas vivas.
 - Mecánica más completa: llantas torneadas con rin y tornillos, discos y pinzas de freno, eje con diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía, zapatas, mangueras y cables, fuelles con pliegues, cajas de equipo con lamas y tanques.
 - Interior: una cubeta de acero por plaza, pasamanos con soportes, difusores de ventilación, piso con botones.
-- Texturas: dos mapas de normales (acero cepillado y piso antideslizante) que genera el propio script con numpy. A diferencia del simulador, no hay mapas de color ni de rugosidad, y ninguno sale de fotos ni de modelos de terceros.
+- Texturas: mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las tres pinturas, todos generados por el propio script con numpy. Ninguno sale de fotos ni de modelos de terceros. El simulador usa más juegos de texturas PBR, así que aquí siguen siendo pocos.
 
-Resultado: unos 138 mil triángulos para el coche con cabina, entre 122 mil y 126 mil para los demás y 1.14 millones para el tren de nueve coches, contra los 164 mil a 190 mil por coche de los trenes del simulador. Sigue habiendo menos detalle que en ellos (por ejemplo, el interior de la cabina y los equipos del techo son simples).
+Resultado: unos 142 mil triángulos para el coche con cabina, entre 122 mil y 126 mil para los demás y 1.15 millones para el tren de nueve coches, contra los 164 mil a 190 mil por coche de los trenes del simulador. Sigue habiendo menos detalle que en ellos (por ejemplo, el interior de la cabina es una maqueta y los equipos del techo son simples).
 
 ## Acabados y brillo
 
@@ -88,6 +88,10 @@ La quinta pasada pulió el frente y los acabados y subió el brillo.
 - Faros (sexta pasada): se arman sobre el óvalo y se inclinan con la cara del frente. Antes quedaban casi hundidos y solo asomaba la punta de la lente.
 - Color (sexta pasada): la luz difusa del cielo se desatura para que blanco y plata no salgan azulados (la cámara sigue viendo el cielo azul), el gris plata se oscureció de 0.70 a 0.50 y la exposición bajó a -1.15 para acercarse a las fotos.
 - Render: el cielo liso no mostraba ningún brillo, así que el script añade cajas de luz de estudio (invisibles a la cámara, solo para los renders) y hace que los rayos de reflejo vean un cielo más oscuro que los de iluminación. Sin eso el barniz velaba el naranja.
+
+- Pintura (séptima pasada): las tres pinturas pasan a llevar textura. Una normal de ondulación suave da a la chapa pequeñas inclinaciones que deforman los reflejos, el color base lleva un moteado de 1 o 2 por ciento, vetas verticales de lluvia y un oscurecimiento hacia abajo, y la rugosidad sube un poco donde hay suciedad. Un mosaico cubre 4 x 4 m, así que el ensuciado de abajo no se repite en la altura de la caja. En los GLB salen como textura de color base, de metal-rugosidad y de normal.
+- Frente (séptima pasada): borde negro serigrafiado en la luna, junta de goma bajo cada óvalo, topes de goma con aro de acero a los lados del enganche, brida con cuatro tornillos, tira de acero sobre la defensa, cabeza en cada manguera de aire y un cable eléctrico, triángulo amarillo con borde negro y boquillas del lavaparabrisas. La pantalla de destino pasó a ser una matriz de puntos LED (pitch de 12 mm) sin texto.
+- Cabina (séptima pasada): el frente ahora tiene hueco en la luna y la luna es semitransparente (alfa 0.5). Detrás hay paredes y techo claros, un tablero con consola, dos pantallas, pulsadores, una palanca y la butaca del conductor, y al fondo la mampara con la puerta de paso hacia el salón. Es una maqueta sin cotas: se ve en la vista 16.
 
 El brillo de los renders sale de esa iluminación. El GLB solo guarda rugosidad, metal y barniz, así que cómo se vea en el simulador depende de su luz y de su mapa de entorno, y no se probó allí.
 
@@ -108,7 +112,7 @@ Hace falta `bpy` instalado como módulo de Python. No se debe usar `python -I`, 
 python3 scripts/build-nm02-linea2.py --salida assets-source/nm02_linea2 --muestras 32
 ```
 
-Opciones: `--vistas 1,3,6` para elegir imágenes (hay 15), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las quince juntas pasan de los quince minutos, así que conviene repartirlas en tres tandas de cinco.
+Opciones: `--vistas 1,3,6` para elegir imágenes (hay 16), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las dieciséis juntas pasan de los veinte minutos, así que conviene repartirlas en tres tandas de cinco o seis.
 
 ## Qué ayudaría para afinar el modelo
 

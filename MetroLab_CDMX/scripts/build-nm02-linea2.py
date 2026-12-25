@@ -25,6 +25,7 @@ import sys
 import bpy  # debe ir primero: añade bmesh y mathutils a sys.path
 import bmesh  # noqa: E402
 from mathutils import Vector  # noqa: E402
+from mathutils.geometry import tessellate_polygon  # noqa: E402
 
 # ---------------------------------------------------------------- cotas públicas
 LARGO_TREN = 150.9
@@ -55,11 +56,11 @@ SUPUESTOS = [
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
     "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-    "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, dos óvalos blancos salientes con dos faros cada uno (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), placa blanca sin cifras con marco y tornillos, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y triángulo amarillo, mangueras de aire. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
-    "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
+    "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, dos óvalos blancos salientes con dos faros cada uno (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), placa blanca sin cifras con marco y tornillos, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y brida atornillada, topes de goma, triángulo amarillo con borde negro, mangueras de aire con cabeza y cable eléctrico, borde negro serigrafiado en la luna, juntas bajo los óvalos y boquillas del lavaparabrisas. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
+    "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
     "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
-    "Interior: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
-    "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros.",
+    "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas, pulsadores, palanca y butaca del conductor, todo ilustrativo y sin cotas. Interior de pasajeros: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
+    "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las pinturas. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros.",
     "Sin textos, logotipos ni numeración.",
 ]
 FUENTES = [
@@ -83,8 +84,11 @@ MATERIALES = {
     "Pintura blanca exterior": ((0.80, 0.80, 0.78, 1.0), 0.10, 0.30, None, 0.50, 0.05),
     "Pintura plata exterior": ((0.50, 0.51, 0.53, 1.0), 0.35, 0.26, None, 0.45, 0.05),
     "Puerta gris": ((0.26, 0.27, 0.29, 1.0), 0.45, 0.32, None, 0.40, 0.08),
-    "Parabrisas oscuro": ((0.012, 0.016, 0.022, 1.0), 0.0, 0.03, None, 0.30, 0.02),
-    "Pantalla de destino": ((0.10, 0.01, 0.01, 1.0), 0.0, 0.4, ((1.0, 0.08, 0.04), 3.0)),
+    "Parabrisas oscuro": ((0.012, 0.016, 0.022, 0.50), 0.0, 0.03, None, 0.30, 0.02),
+    "Consola cabina": ((0.30, 0.33, 0.38, 1.0), 0.15, 0.45, None),
+    "Butaca cabina": ((0.14, 0.19, 0.30, 1.0), 0.0, 0.7, None),
+    "Pantalla de cabina": ((0.02, 0.05, 0.07, 1.0), 0.0, 0.2, ((0.15, 0.75, 0.95), 4.0)),
+    "Pantalla de destino": ((0.10, 0.01, 0.01, 1.0), 0.0, 0.4, ((1.0, 0.08, 0.04), 5.0)),
     "Faldón gris oscuro": ((0.10, 0.10, 0.11, 1.0), 0.10, 0.42, None, 0.25, 0.12),
     "Techo gris claro": ((0.66, 0.67, 0.69, 1.0), 0.10, 0.55, None),
     "Faro apagado": ((0.80, 0.84, 0.86, 1.0), 0.10, 0.06, None, 0.30, 0.02),
@@ -120,6 +124,15 @@ TEX_POR_MATERIAL = {
     "Puerta gris": (TEX_ACERO, 0.4, 0.15),
     "Piso gris antideslizante": (TEX_PISO, 0.5, 1.0),
 }  # material: (archivo, lado en metros de un mosaico, intensidad del mapa)
+# Pinturas con acabado propio: color base con ensuciado y vetas de lluvia, rugosidad variable y ondulación suave de la chapa.
+# Un mosaico cubre 4 x 4 m: la dirección vertical (z de 0 a 4 m) no se repite sobre la caja, así que el ensuciado de abajo es único.
+TEX_PINTURA = {
+    "Pintura naranja exterior": (4.0, "naranja"),
+    "Pintura blanca exterior": (4.0, "blanca"),
+    "Pintura plata exterior": (4.0, "plata"),
+}
+TEX_ONDA = "pintura_ondulacion_normal.png"
+TEX_PANTALLA = {"Pantalla de destino": 0.096}  # matriz de puntos LED: 8 x 8 puntos por mosaico de 9.6 cm (pitch de 12 mm)
 TEX_DIR = None
 
 
@@ -150,6 +163,112 @@ def generar_texturas(carpeta):
     disco = np.clip(1.0 - (r / (celda * 0.34)) ** 2, 0.0, 1.0) ** 0.5        # botones redondos del piso
     disco += 0.04 * rng.random((n, n)).astype(np.float32)
     _normal_png(os.path.join(carpeta, TEX_PISO), disco, 7.0)
+
+
+def _ruido_suave(rng, n, sx, sy=None):
+    """Ruido gaussiano periódico (mosaico sin costuras) suavizado con sigma sx en columnas y sy en filas; desviación 1."""
+    import numpy as np
+    sy = sx if sy is None else sy
+    r = rng.standard_normal((n, n)).astype(np.float32)
+    fx = np.fft.fftfreq(n)[None, :]
+    fy = np.fft.fftfreq(n)[:, None]
+    g = np.exp(-2.0 * np.pi ** 2 * ((sx * fx) ** 2 + (sy * fy) ** 2))
+    o = np.real(np.fft.ifft2(np.fft.fft2(r) * g)).astype(np.float32)
+    return o / (o.std() + 1e-9)
+
+
+def _a_srgb(lin):
+    import numpy as np
+    lin = np.clip(lin, 0.0, 1.0)
+    return np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.power(lin, 1 / 2.4) - 0.055)
+
+
+def generar_texturas_pintura(carpeta):
+    """Mapas procedurales para las pinturas: nada viene de fotos ni de modelos de terceros."""
+    import numpy as np
+    from PIL import Image
+    rng = np.random.default_rng(4242)
+    n = 512
+    # ondulación suave de la chapa: inclinaciones de ~1 grado que deforman los reflejos como en una caja real
+    h = _ruido_suave(rng, n, 16) + 0.4 * _ruido_suave(rng, n, 5)
+    gy, gx = np.gradient(h)
+    k = 0.015 / (np.sqrt(np.mean(gx ** 2 + gy ** 2)) + 1e-9)
+    nx, ny, nz = -gx * k, -gy * k, np.ones_like(h)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    rgb = np.stack([nx / ln, ny / ln, nz / ln], axis=-1) * 0.5 + 0.5
+    Image.fromarray((rgb * 255).astype(np.uint8)).save(os.path.join(carpeta, TEX_ONDA))
+    # matriz de puntos LED de la pantalla de destino: todos encendidos (no lleva texto)
+    m8 = 64
+    yy, xx = np.mgrid[0:m8, 0:m8].astype(np.float32)
+    cel = m8 / 8.0
+    r = np.sqrt(((xx % cel) - cel / 2 + 0.5) ** 2 + ((yy % cel) - cel / 2 + 0.5) ** 2) / (cel / 2)
+    punto = np.clip(1.0 - (r / 0.82) ** 3, 0.0, 1.0)
+    led = np.stack([0.04 + 0.96 * punto, 0.0 + 0.10 * punto, 0.0 + 0.05 * punto], axis=-1)
+    Image.fromarray((_a_srgb(led) * 255 + 0.5).astype(np.uint8)).save(os.path.join(carpeta, "pantalla_led.png"))
+    # ensuciado: más oscuro y áspero hacia abajo (salpicadura de la vía) y vetas verticales de lluvia
+    z = 4.0 * (1.0 - (np.arange(n, dtype=np.float32) + 0.5) / n)[:, None]
+    abajo = np.clip((1.9 - z) / 1.0, 0.0, 1.0) ** 1.3
+    veta = np.clip(_ruido_suave(rng, n, 2.0, 70.0) - 0.8, 0.0, None) * (0.5 + 0.5 * np.clip((2.6 - z) / 1.6, 0.0, 1.0))
+    moteado = 0.012 * _ruido_suave(rng, n, 24) + 0.006 * _ruido_suave(rng, n, 6)
+    factor = np.clip((1.0 - 0.11 * abajo) * (1.0 - 0.05 * veta) * (1.0 + moteado), 0.78, 1.03)
+    suciedad = np.clip(1.0 - factor, 0.0, 0.3)
+    n2 = 256
+    for nombre, (_lado, clave) in TEX_PINTURA.items():
+        col, met, rug = MATERIALES[nombre][:3]
+        lin = np.array(col[:3], dtype=np.float32)[None, None, :]
+        pardo = np.array((0.45, 0.40, 0.35), dtype=np.float32)[None, None, :]
+        img = lin * factor[..., None] + 0.15 * suciedad[..., None] * pardo
+        Image.fromarray((_a_srgb(img) * 255 + 0.5).astype(np.uint8)).save(
+            os.path.join(carpeta, f"pintura_{clave}_color.jpg"), quality=92, subsampling=0)
+        s2 = suciedad.reshape(n2, 2, n2, 2).mean(axis=(1, 3))
+        rough = np.clip(rug * (1.0 + 0.10 * _ruido_suave(rng, n2, 8)) + 0.35 * s2, 0.05, 0.9)
+        mr = np.zeros((n2, n2, 3), dtype=np.float32)
+        mr[..., 0] = 1.0
+        mr[..., 1] = rough
+        mr[..., 2] = np.clip(met * (1.0 + 0.08 * _ruido_suave(rng, n2, 10)), 0.0, 1.0)
+        Image.fromarray((mr * 255 + 0.5).astype(np.uint8)).save(os.path.join(carpeta, f"pintura_{clave}_mr.png"))
+
+
+def aplicar_pintura(m, nombre):
+    """Color, rugosidad/metal y normal desde imágenes; así se exportan a glTF como texturas de color base, metal-rugosidad y normal."""
+    _lado, clave = TEX_PINTURA[nombre]
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+
+    def imagen(archivo, no_color):
+        img = bpy.data.images.load(os.path.join(TEX_DIR, archivo), check_existing=True)
+        img.colorspace_settings.name = "Non-Color" if no_color else "sRGB"
+        img.pack()
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = img
+        t.interpolation = "Linear"
+        return t
+
+    tc = imagen(f"pintura_{clave}_color.jpg", False)
+    nt.links.new(tc.outputs["Color"], b.inputs["Base Color"])
+    tm = imagen(f"pintura_{clave}_mr.png", True)
+    sep = nt.nodes.new("ShaderNodeSeparateColor")
+    nt.links.new(tm.outputs["Color"], sep.inputs["Color"])
+    nt.links.new(sep.outputs["Green"], b.inputs["Roughness"])
+    nt.links.new(sep.outputs["Blue"], b.inputs["Metallic"])
+    tn = imagen(TEX_ONDA, True)
+    nm = nt.nodes.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = 1.0
+    nt.links.new(tn.outputs["Color"], nm.inputs["Color"])
+    nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+
+
+def aplicar_pantalla(m, nombre):
+    nt = m.node_tree
+    b = nt.nodes["Principled BSDF"]
+    img = bpy.data.images.load(os.path.join(TEX_DIR, "pantalla_led.png"), check_existing=True)
+    img.colorspace_settings.name = "sRGB"
+    img.pack()
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = img
+    t.interpolation = "Linear"
+    nt.links.new(t.outputs["Color"], b.inputs["Base Color"])
+    nt.links.new(t.outputs["Color"], b.inputs["Emission Color"])
 
 
 def aplicar_textura(m, nombre):
@@ -201,6 +320,10 @@ def crear_materiales():
             b.inputs["Emission Strength"].default_value = emi[1]
         if TEX_DIR and nombre in TEX_POR_MATERIAL:
             aplicar_textura(m, nombre)
+        elif TEX_DIR and nombre in TEX_PINTURA:
+            aplicar_pintura(m, nombre)
+        elif TEX_DIR and nombre in TEX_PANTALLA:
+            aplicar_pantalla(m, nombre)
         out[nombre] = m
     return out
 
@@ -423,10 +546,11 @@ class Malla:
                 for e in b.edges:
                     if len(e.link_faces) == 2 and e.calc_face_angle() > lim:
                         e.smooth = False
-            if mat in TEX_POR_MATERIAL:  # UV planares sobre el eje dominante de cada cara (1 mosaico = lado indicado)
+            if mat in TEX_POR_MATERIAL or mat in TEX_PINTURA or mat in TEX_PANTALLA:  # UV planares sobre el eje dominante de cada cara
                 b.normal_update()
                 capa_uv = b.loops.layers.uv.new("UVMap")
-                esc = 1.0 / TEX_POR_MATERIAL[mat][1]
+                esc = 1.0 / (TEX_POR_MATERIAL[mat][1] if mat in TEX_POR_MATERIAL else
+                             TEX_PINTURA[mat][0] if mat in TEX_PINTURA else TEX_PANTALLA[mat])  # 1 mosaico = lado
                 for f in b.faces:
                     nx, ny, nz = abs(f.normal.x), abs(f.normal.y), abs(f.normal.z)
                     for lp in f.loops:
@@ -1052,8 +1176,6 @@ def construir_coche(tipo, materiales):
             m.box(MARFIL, x_mamp, x_mamp + 0.05, 0.20, 1.19, Z_PISO, Z_TECHO_INT)
             m.box(MARFIL, x_mamp, x_mamp + 0.05, -0.45, 0.20, Z_V1, Z_TECHO_INT)
             m.box(PISO, x_mamp, x_f - 0.35, -1.19, 1.19, Z_PISO - 0.08, Z_PISO)
-            m.box(OSCURA, x_f - 0.95, x_f - 0.55, -0.85, 0.85, Z_PISO, Z_PISO + 0.40)
-            m.box(OSCURA, x_f - 2.2, x_f - 1.75, -0.45, 0.05, Z_PISO, Z_PISO + 0.55)
 
     # piso, bastidor, techo interior
     with m.ctx("interior"):
@@ -1122,9 +1244,6 @@ def construir_coche(tipo, materiales):
         cx = sum(p[0] for p in r) / len(r)
         cy = sum(p[1] for p in r) / len(r)
         cz = sum(p[2] for p in r) / len(r)
-        for i in range(len(r)):
-            poly_hacia(m, FRENTE, ((cx, cy, cz), r[i], r[(i + 1) % len(r)]), (1.0, 0.0, 0.0))
-
         cn = 1.0 / math.sqrt(1.0 + TAN_RAKE ** 2)  # normal del plano del frente: (cn, 0, cn * TAN_RAKE)
 
         def sobre(p, d):
@@ -1135,22 +1254,77 @@ def construir_coche(tipo, materiales):
             return sobre((x_cara - (z - 0.78) * TAN_RAKE, y, z), d)
 
         n_f = (1.0, 0.0, TAN_RAKE)
+        vent = rect_redondeado(-0.89, 0.89, 1.84, 2.80, 0.10, 3)  # hueco de la luna del parabrisas
+
+        def plano_con_hueco(mat, ext3, hueco3):
+            """Polígono plano con un hueco (triangulado), orientado hacia afuera del frente."""
+            pts = [Vector(q) for q in ext3] + [Vector(q) for q in hueco3]
+            for tri in tessellate_polygon([[Vector(q) for q in ext3], [Vector(q) for q in hueco3]]):
+                poly_hacia(m, mat, [pts[i] for i in tri], n_f)
+
+        plano_con_hueco(FRENTE, [tuple(q) for q in r], [cara(y, z, 0.0) for (y, z) in vent])
         # mentón naranja y faldón oscuro en la parte baja de la cara
         poly_hacia(m, NARANJA, [sobre(r[k], 0.003) for k in (1, 2, 14, 15)], n_f)
         poly_hacia(m, FALDON, [sobre(r[k], 0.003) for k in (0, 1, 15, 16)], n_f)
         z_ch = r[2][2]  # borde alto del mentón sobre la cara
         # máscara negra (luna, pantalla de destino, franja baja), con pilares blancos a los lados
-        poly_hacia(m, OSCURA, [cara(y, z, 0.004) for (y, z) in mascara(1.46, 0.94, 3.18, 0.20)], n_f)
+        plano_con_hueco(OSCURA, [cara(y, z, 0.004) for (y, z) in mascara(1.46, 0.94, 3.18, 0.20)], [cara(y, z, 0.004) for (y, z) in vent])
         # junta de goma, marco de acero y luna del parabrisas
-        poly_hacia(m, GOMA, [cara(y, z, 0.006) for (y, z) in rect_redondeado(-0.915, 0.915, 1.825, 2.825, 0.11, 3)], n_f)
+        anillo_cara(m, GOMA, rect_redondeado(-0.915, 0.915, 1.825, 2.825, 0.11, 3), vent, cara, n_f, 0.003, 0.006)
         anillo_cara(m, PUERTA, rect_redondeado(-0.945, 0.945, 1.795, 2.855, 0.14, 3),
                     rect_redondeado(-0.915, 0.915, 1.825, 2.825, 0.11, 3), cara, n_f, 0.003, 0.013)
-        poly_hacia(m, PARABRISAS, [cara(y, z, 0.008) for (y, z) in rect_redondeado(-0.89, 0.89, 1.84, 2.80, 0.10, 3)], n_f)
+        poly_hacia(m, PARABRISAS, [cara(y, z, 0.008) for (y, z) in vent], n_f)
+        # borde negro serigrafiado de la luna (banda de 3.5 cm)
+        anillo_cara(m, OSCURA, rect_redondeado(-0.89, 0.89, 1.84, 2.80, 0.10, 3), rect_redondeado(-0.855, 0.855, 1.875, 2.765, 0.085, 3),
+                    cara, n_f, 0.007, 0.0095)
         # pantalla de destino: marco gris saliente y franja roja
         poly_hacia(m, OSCURA, [cara(y, z, 0.008) for (y, z) in rect_redondeado(-0.80, 0.80, 2.90, 3.10, 0.025, 2)], n_f)
         anillo_cara(m, PUERTA, rect_redondeado(-0.84, 0.84, 2.88, 3.12, 0.03, 2),
                     rect_redondeado(-0.80, 0.80, 2.90, 3.10, 0.025, 2), cara, n_f, 0.004, 0.020)
         poly_hacia(m, PANTALLA, [cara(y, z, 0.011) for (y, z) in rect_redondeado(-0.78, 0.78, 2.93, 3.07, 0.02, 2)], n_f)
+        # cabina vista a través de la luna: revestimiento, techo, tablero, consola con pantallas y butaca (formas ilustrativas)
+        def xg(z):
+            return x_cara - (z - 0.78) * TAN_RAKE - 0.012
+
+        def solido_xz(mat, perfil, y0, y1):
+            """Sólido convexo: perfil (x, z) extruido entre y0 e y1."""
+            cx_ = sum(q[0] for q in perfil) / len(perfil)
+            cz_ = sum(q[1] for q in perfil) / len(perfil)
+            ctr_ = Vector((cx_, (y0 + y1) / 2, cz_))
+            for yy_ in (y0, y1):
+                poly_hacia(m, mat, [(q[0], yy_, q[1]) for q in perfil], Vector((0.0, yy_ - (y0 + y1) / 2, 0.0)))
+            for i in range(len(perfil)):
+                a, b = perfil[i], perfil[(i + 1) % len(perfil)]
+                quad = [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])]
+                mid = sum((Vector(q) for q in quad), Vector((0.0, 0.0, 0.0))) / 4.0
+                poly_hacia(m, mat, quad, mid - ctr_)
+
+        xb = x_mamp + 0.05
+        z_tc = Z_TECHO_INT - 0.03
+        with m.ctx("interior"):
+            for s_ in (1, -1):  # paredes laterales oscuras desde el borde de la luna hasta la mampara
+                A_, B_ = (xg(1.84), s_ * 0.89, 1.84), (xg(2.80), s_ * 0.89, 2.80)
+                C_, D_ = (xb, s_ * 1.15, z_tc), (xb, s_ * 1.15, Z_PISO)
+                poly_hacia(m, MARFIL, [A_, B_, C_], (0.0, -s_, 0.0))
+                poly_hacia(m, MARFIL, [A_, C_, D_], (0.0, -s_, 0.0))
+            poly_hacia(m, MARFIL, [(xg(2.80), -0.89, 2.80), (xg(2.80), 0.89, 2.80), (xb, 1.15, z_tc), (xb, -1.15, z_tc)], (0.0, 0.0, -1.0))
+            m.box(LUZ_I, x_f - 1.9, x_f - 1.3, -0.10, 0.10, z_tc - 0.012, z_tc)
+            poly_hacia(m, "Consola cabina", [(xg(1.84), -0.89, 1.84), (xg(1.84), 0.89, 1.84), (x_f - 0.62, 0.89, 1.84), (x_f - 0.62, -0.89, 1.84)], (0.0, 0.0, 1.0))
+            solido_xz("Consola cabina", [(x_f - 0.62, 1.84), (x_f - 0.62, 2.05), (x_f - 0.98, 1.86), (x_f - 0.98, Z_PISO)], -0.82, 0.82)
+            for yc_ in (-0.30, 0.30):  # pantallas del tablero, sobre la pendiente de la consola
+                pa = [(x_f - 0.62 + u * (-0.36), yc_ + dy, 2.05 + u * (-0.19) + 0.004) for (u, dy) in ((0.18, -0.14), (0.18, 0.14), (0.82, 0.14), (0.82, -0.14))]
+                poly_hacia(m, "Pantalla de cabina", pa, (0.47, 0.0, 0.88))
+            for yc_, mat_b in ((-0.62, LUZ_R), (-0.55, LUZ_B), (0.55, LUZ_B), (0.62, LUZ_R)):  # pulsadores
+                m.box(mat_b, x_f - 0.84, x_f - 0.81, yc_ - 0.015, yc_ + 0.015, 1.945, 1.955)
+            m.cil(ACERO_MEC, (x_f - 0.82, -0.62 + 1.04, 2.0), 0.012, 0.10, "z", 10)  # palanca del controlador
+            m.cil(GOMA, (x_f - 0.82, 0.42, 2.07), 0.020, 0.05, "z", 10)
+            # butaca del conductor
+            m.box("Consola cabina", x_f - 1.58, x_f - 1.24, -0.38, -0.02, Z_PISO, Z_PISO + 0.42)
+            m.box("Butaca cabina", x_f - 1.62, x_f - 1.20, -0.41, 0.01, Z_PISO + 0.42, Z_PISO + 0.50)
+            m.box("Butaca cabina", x_f - 1.64, x_f - 1.58, -0.40, 0.00, Z_PISO + 0.50, Z_PISO + 1.12)
+            m.box("Butaca cabina", x_f - 1.65, x_f - 1.60, -0.30, -0.10, Z_PISO + 1.12, Z_PISO + 1.30)
+        for s_ in (1, -1):  # boquillas del lavaparabrisas bajo la luna
+            m.cil(ACERO, (x_cara - (1.80 - 0.78) * TAN_RAKE + 0.012, s_ * 0.45, 1.80), 0.008, 0.016, "x", 10)
         # óvalos blancos de los faros, ahora salientes; se unen con la franja blanca baja y dejan una "V" negra al centro
         molde = [(0.93, 1.22), (0.93, 1.70), (0.86, 1.78), (0.70, 1.80), (0.52, 1.72), (0.40, 1.55), (0.33, 1.46), (0.33, 1.22)]
 
@@ -1158,7 +1332,9 @@ def construir_coche(tipo, materiales):
             return x_cara - (zz - 0.78) * TAN_RAKE
 
         for s_ in (1, -1):
-            extrusion_cara(m, FRENTE, [(s_ * y, z) for (y, z) in (molde if s_ > 0 else molde[::-1])], cara, n_f, 0.004, 0.030, 0.010)
+            cont_ov = [(s_ * y, z) for (y, z) in (molde if s_ > 0 else molde[::-1])]
+            anillo_cara(m, GOMA, contorno_escalado(cont_ov, -0.007), cont_ov, cara, n_f, 0.0, 0.004)  # junta entre óvalo y cara
+            extrusion_cara(m, FRENTE, cont_ov, cara, n_f, 0.004, 0.030, 0.010)
             faro_redondo(m, x_cara_en, s_, 0.79, 1.58, 0.055, False)
             faro_redondo(m, x_cara_en, s_, 0.58, 1.37, 0.082, True)
         # placa de número (sin cifras: el modelo no lleva textos) con marco gris, tornillos y fondo blanco
@@ -1189,13 +1365,23 @@ def construir_coche(tipo, materiales):
             for yb_ in (-0.88, -0.66, 0.66, 0.88):  # tornillería de la defensa
                 for zb_ in (0.475, 0.775):
                     m.cil(ACERO_MEC, (x_f - 0.008, yb_, zb_), 0.0085, 0.010, "x", 8)
+            m.box(ACERO, x_f - 0.008, x_f - 0.002, -0.95, 0.95, 0.790, 0.806)  # tira de acero sobre la defensa
+            for yb_, zb_ in ((-0.155, 0.535), (0.155, 0.535), (-0.155, 0.745), (0.155, 0.745)):  # brida de la funda del enganche
+                m.cil(ACERO_MEC, (x_f - 0.008, yb_, zb_), 0.009, 0.010, "x", 8)
+            for s_ in (1, -1):  # topes de goma con aro de acero a los lados del enganche
+                m.cil(GOMA, (x_f - 0.040, s_ * 0.34, 0.64), 0.045, 0.070, "x", 14)
+                m.cil(ACERO_MEC, (x_f - 0.0065, s_ * 0.34, 0.64), 0.050, 0.012, "x", 14)
             for s_ in (1, -1):  # orejas de remolque en el delantal
                 m.box(FUNDICION, x_f - 0.06, x_f - 0.03, s_ * 0.74 - 0.03, s_ * 0.74 + 0.03, 0.33, 0.40)
                 m.cil(ACERO_MEC, (x_f - 0.045, s_ * 0.74, 0.355), 0.018, 0.034, "x", 12)
+        poly_hacia(m, OSCURA, [(x_f - 0.0017, -0.125, 0.685), (x_f - 0.0017, 0.125, 0.685), (x_f - 0.0017, 0.0, 0.915)], (1.0, 0.0, 0.0))
         poly_hacia(m, AMARILLA, [(x_f - 0.0015, -0.10, 0.70), (x_f - 0.0015, 0.10, 0.70), (x_f - 0.0015, 0.0, 0.88)], (1.0, 0.0, 0.0))
         with m.ctx("mecanica", "b"):
             for s_ in (1, -1):
                 m.tubo(CAUCHO, [(x_f - 0.12, s_ * 0.13, 0.52), (x_f - 0.16, s_ * 0.22, 0.40), (x_f - 0.20, s_ * 0.30, 0.31)], 0.016, 8)
+                m.cil(LATON, (x_f - 0.20, s_ * 0.30, 0.295), 0.026, 0.045, "z", 12)         # cabeza de la manguera
+                m.cil(ACERO_MEC, (x_f - 0.20, s_ * 0.30, 0.268), 0.019, 0.012, "z", 12)
+                m.tubo(CABLE, [(x_f - 0.10, s_ * 0.06, 0.50), (x_f - 0.14, s_ * 0.10, 0.38), (x_f - 0.17, s_ * 0.14, 0.34)], 0.011, 8)  # cable eléctrico
 
     return m, hojas
 
@@ -1482,6 +1668,7 @@ VISTAS = {
     13: ("13_union_entre_coches", dict(loc=(P * 3.5 + 3.4, -5.2, 2.0), obj=(P * 3.5, 0.0, 2.0), lente=40, res=(1400, 800))),
     14: ("14_trasera_tren", dict(loc=(-P * 4 - 8.38 - 4.8, 3.6, 1.5), obj=(-P * 4 - 6.4, -0.1, 1.95), lente=35, res=(1100, 1000))),
     15: ("15_frente_bajo", dict(loc=(P * 4 + 8.38 + 3.2, -1.6, 0.55), obj=(P * 4 + 8.0, 0.0, 0.8), lente=35, res=(1400, 800))),
+    16: ("16_cabina_por_la_luna", dict(loc=(P * 4 + 8.38 + 2.6, -0.9, 2.45), obj=(P * 4 + 8.0, 0.0, 2.3), lente=40, res=(1400, 800))),
 }
 
 
@@ -1509,7 +1696,7 @@ def renderizar(salida, vistas, muestras):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default="assets-source/nm02_linea2")
-    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15")
+    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16")
     ap.add_argument("--muestras", type=int, default=48)
     ap.add_argument("--librea", choices=("referencia", "blanca", "naranja"), default="referencia",
                     help="referencia: pintura vista en las fotos que aportó la persona usuaria (cabina blanca, banda naranja, "
@@ -1532,6 +1719,7 @@ def main():
     global TEX_DIR
     TEX_DIR = os.path.abspath(os.path.join(a.salida, "texturas"))
     generar_texturas(TEX_DIR)
+    generar_texturas_pintura(TEX_DIR)
     materiales = crear_materiales()
     cols = colecciones()
 
