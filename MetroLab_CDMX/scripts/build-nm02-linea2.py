@@ -51,12 +51,12 @@ SUPUESTOS = [
     "Piso a 1.20 m del plano de rodadura (CAF y Bombardier); techo interior plano a 3.34 m (altura interior publicada de 2.14 m); techo exterior máximo 3.60 m.",
     "Ancho de caja 2.52 m (CAF y Bombardier, por Vía Libre); la ficha en inglés de Wikipedia da 2.5 m.",
     "Puertas: 4 por lado en coches M, R y PR y 3 por lado en el Mc (más la puerta de cabina de una hoja); paso libre de 1.30 m y 1.9 m de alto (publicados), dos hojas deslizantes que son nodos propios (Puerta_S±1_n_Hoja_±1, origen en el centro de la hoja). La cantidad por coche y su reparto son supuestos.",
-    "Ventanas: una fija de 1.20 m de ancho por tramo entre puertas (dos en el tramo trasero largo del Mc), con alféizar a 2.05 m y borde alto a 2.90 m; ventana de las hojas de puerta de 1.80 a 3.02 m. Reparto medido a ojo sobre las fotos que aportó la persona usuaria (alternan puerta, ventana, puerta), sin cotas.",
-    "Pintura por defecto (--librea referencia), tomada de las fotos y capturas aportadas: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la banda de ventanas, parte baja gris plata hasta el alféizar (z = 2.0 m), banda naranja desde ahí hasta el techo, puertas gris oscuro, faldón gris oscuro. Los tonos y proporciones se midieron a ojo; la ficha en español de Wikipedia describe otra pintura (blanca con franja naranja), que queda como --librea blanca. Con --librea naranja sale todo naranja.",
+    "Ventanas: una fija de 1.20 m de ancho por tramo entre puertas, con marco gris plata de 5 cm, esquinas interiores redondeadas y vidrio tintado semitransparente (las fotos las muestran así), rejillas de ventilación altas pintadas de naranja (dos en el tramo trasero largo del Mc), con alféizar a 2.05 m y borde alto a 2.90 m; ventana de las hojas de puerta de 1.80 a 3.02 m. Reparto medido a ojo sobre las fotos que aportó la persona usuaria (alternan puerta, ventana, puerta), sin cotas.",
+    "Pintura por defecto (--librea referencia), tomada de las fotos y capturas aportadas: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la banda de ventanas, parte baja gris plata hasta el alféizar (z = 2.0 m), banda naranja desde ahí hasta el techo, puertas gris oscuro, faldón gris oscuro. Los tonos y proporciones se midieron a ojo; la ficha en español de Wikipedia describe otra pintura (blanca con franja naranja), que queda como --librea blanca. Con --librea naranja sale todo naranja. Los colores base del naranja (251, 122, 5 en la foto mejor iluminada), el gris plata (186, 191, 196) y el blanco se ajustaron midiendo las fotos aportadas; la iluminación de estudio de los renders no es la de las fotos, así que los tonos no coinciden píxel a píxel.",
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
     "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-    "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, dos óvalos blancos salientes con dos faros cada uno (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), placa blanca sin cifras con marco y tornillos, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y brida atornillada, topes de goma, triángulo amarillo con borde negro, mangueras de aire con cabeza y cable eléctrico, borde negro serigrafiado en la luna, juntas bajo los óvalos y boquillas del lavaparabrisas. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
+    "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, un labio gris plata saliente (dos óvalos unidos por la franja baja, con ranura oscura alrededor, como en las fotos) con dos faros por óvalo (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), sin placa de número, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y brida atornillada, topes de goma, triángulo amarillo con borde negro, mangueras de aire con cabeza y cable eléctrico, borde negro serigrafiado en la luna, juntas bajo los óvalos y boquillas del lavaparabrisas. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
     "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
     "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
     "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas, pulsadores, palanca y butaca del conductor, todo ilustrativo y sin cotas. Interior de pasajeros: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
@@ -80,12 +80,15 @@ N_PERF = len(PERFIL)  # 15
 
 # ---------------------------------------------------------------- materiales
 MATERIALES = {
-    "Pintura naranja exterior": ((0.93, 0.14, 0.0, 1.0), 0.10, 0.30, None, 0.50, 0.05),
-    "Pintura blanca exterior": ((0.80, 0.80, 0.78, 1.0), 0.10, 0.30, None, 0.50, 0.05),
-    "Pintura plata exterior": ((0.50, 0.51, 0.53, 1.0), 0.35, 0.26, None, 0.45, 0.05),
+    "Pintura naranja exterior": ((0.95, 0.18, 0.0, 1.0), 0.10, 0.30, None, 0.40, 0.05),
+    "Pintura blanca exterior": ((0.88, 0.88, 0.86, 1.0), 0.10, 0.30, None, 0.45, 0.05),
+    "Pintura plata exterior": ((0.50, 0.51, 0.52, 1.0), 0.35, 0.26, None, 0.45, 0.05),
     "Puerta gris": ((0.26, 0.27, 0.29, 1.0), 0.45, 0.32, None, 0.40, 0.08),
     "Parabrisas oscuro": ((0.012, 0.016, 0.022, 0.50), 0.0, 0.03, None, 0.30, 0.02),
     "Consola cabina": ((0.30, 0.33, 0.38, 1.0), 0.15, 0.45, None),
+    "Cristal de ventana": ((0.03, 0.05, 0.065, 0.80), 0.0, 0.02, None),
+    "Marco de ventana": ((0.46, 0.48, 0.52, 1.0), 0.55, 0.30, None, 0.20, 0.10),
+    "Rejilla naranja": ((0.34, 0.05, 0.0, 1.0), 0.0, 0.55, None),
     "Butaca cabina": ((0.14, 0.19, 0.30, 1.0), 0.0, 0.7, None),
     "Pantalla de cabina": ((0.02, 0.05, 0.07, 1.0), 0.0, 0.2, ((0.15, 0.75, 0.95), 4.0)),
     "Pantalla de destino": ((0.10, 0.01, 0.01, 1.0), 0.0, 0.4, ((1.0, 0.08, 0.04), 5.0)),
@@ -649,30 +652,39 @@ def muro(m, x0, x1, z0, z1):
             m.box(MARFIL, x0, x1, *sorted((s * 1.19, s * (HC - 0.03))), z0, z1)
 
 
-def vidrio(m, x0, x1, z0, z1, y):
+def vidrio(m, x0, x1, z0, z1, y, mat=CRISTAL):
     s = 1 if y > 0 else -1
     with m.ctx(LADO[s]):
         if s > 0:
-            m.quad(CRISTAL, (x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0))
+            m.quad(mat, (x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0))
         else:
-            m.quad(CRISTAL, (x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))
+            m.quad(mat, (x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))
 
 
-def marco_hueco(m, x0, x1, z0, z1, s, g=0.03):
-    """Junta de goma alrededor de un hueco, apenas saliente de la pared."""
+def marco_hueco(m, x0, x1, z0, z1, s, g=0.03, mat=GOMA, radio=0.0):
+    """Marco alrededor de un hueco, apenas saliente de la pared. Con radio > 0 las esquinas interiores salen redondeadas."""
     y0, y1 = sorted((s * HC, s * ANCHO / 2))
     with m.ctx(LADO[s]):
-        m.box(GOMA, x0 - g, x1 + g, y0, y1, z0 - g, z0)
-        m.box(GOMA, x0 - g, x1 + g, y0, y1, z1, z1 + g)
-        m.box(GOMA, x0 - g, x0, y0, y1, z0, z1)
-        m.box(GOMA, x1, x1 + g, y0, y1, z0, z1)
+        m.box(mat, x0 - g, x1 + g, y0, y1, z0 - g, z0)
+        m.box(mat, x0 - g, x1 + g, y0, y1, z1, z1 + g)
+        m.box(mat, x0 - g, x0, y0, y1, z0, z1)
+        m.box(mat, x1, x1 + g, y0, y1, z0, z1)
+        if radio > 0:  # rellenos de esquina: cubren el hueco rectangular y dejan el cristal con esquinas redondeadas
+            yp = s * ANCHO / 2
+            for (cx_, cz_, dx_, dz_, a0) in ((x0, z1, 1, -1, 90), (x1, z1, -1, -1, 0), (x0, z0, 1, 1, 180), (x1, z0, -1, 1, 270)):
+                ccx, ccz = cx_ + dx_ * radio, cz_ + dz_ * radio
+                pts = [(cx_, yp, cz_)]
+                for k in range(6):
+                    ang = math.radians(a0 + 90 * k / 5)
+                    pts.append((ccx + radio * math.cos(ang), yp, ccz + radio * math.sin(ang)))
+                poly_hacia(m, mat, pts, (0.0, s, 0.0))
 
 
 def ventana(m, a, b):
     """Cristal fijo con junta de goma y marco de acero fino, sobre la banda naranja."""
     for s in (1, -1):
-        vidrio(m, a, b, Z_V0, Z_V1, s * 1.235)
-        marco_hueco(m, a, b, Z_V0, Z_V1, s, g=0.035)
+        vidrio(m, a, b, Z_V0, Z_V1, s * 1.235, "Cristal de ventana")
+        marco_hueco(m, a, b, Z_V0, Z_V1, s, g=0.05, mat="Marco de ventana", radio=0.07)
         with m.ctx(LADO[s], "b"):
             y0, y1 = sorted((s * (HC + 0.003), s * (HC + 0.007)))
             m.box(ACERO, a - 0.05, b + 0.05, y0, y1, Z_V0 - 0.05, Z_V0 - 0.035)  # alféizar
@@ -690,10 +702,10 @@ def rejillas(m, a, b):
                 for k in range(6):
                     z = 1.455 + 0.052 * k
                     m.box(PLATA, c + dx - 0.20, c + dx + 0.20, *y_lama, z, z + 0.024)
-                m.box(GOMA, c + dx - 0.21, c + dx + 0.21, *y_fondo, 3.00, 3.30)
+                m.box("Rejilla naranja", c + dx - 0.21, c + dx + 0.21, *y_fondo, 3.00, 3.30)
                 for k in range(4):
                     z = 3.015 + 0.068 * k
-                    m.box(PLATA, c + dx - 0.20, c + dx + 0.20, *y_lama, z, z + 0.028)
+                    m.box(NARANJA, c + dx - 0.20, c + dx + 0.20, *y_lama, z, z + 0.028)
 
 
 def bahia(m, x0, x1):
@@ -762,9 +774,9 @@ def hoja_puerta(s, ancho, borde_sello, tiene_sello=True):
         ymid = s * 1.225
         a, b = -w2 + jamba, w2 - jamba
         if s > 0:
-            ml.quad(CRISTAL, (a, ymid, Z_DV0), (a, ymid, Z_DV1), (b, ymid, Z_DV1), (b, ymid, Z_DV0))
+            ml.quad("Cristal de ventana", (a, ymid, Z_DV0), (a, ymid, Z_DV1), (b, ymid, Z_DV1), (b, ymid, Z_DV0))
         else:
-            ml.quad(CRISTAL, (a, ymid, Z_DV0), (b, ymid, Z_DV0), (b, ymid, Z_DV1), (a, ymid, Z_DV1))
+            ml.quad("Cristal de ventana", (a, ymid, Z_DV0), (b, ymid, Z_DV0), (b, ymid, Z_DV1), (a, ymid, Z_DV1))
         g = 0.02
         ya2, yb2 = sorted((s * (HC - 0.003), s * (HC + 0.003)))
         ml.box(GOMA, a - g, b + g, ya2, yb2, Z_DV0 - g, Z_DV0)
@@ -784,29 +796,27 @@ def flanco_cabina(m, x0, x1, xp0, xp1, x_dd):
     """Costado de la cabina entre la mampara (x0) y la nariz (x1). Con BARRIDO sigue la pintura de las fotos de referencia:
     cabina blanca; mentón naranja bajo el frente; una franja naranja entre la puerta de cabina y la primera puerta de
     pasajeros (x_dd = borde delantero de esa puerta) que sube hasta la banda de ventanas y se afina hacia el mentón;
-    gris plata bajo el borde de ventanas. Se arma por columnas de 2.5 cm que se recorren de abajo arriba.
+    gris plata bajo el borde de ventanas. La base se arma por columnas con bordes rectos; los bordes inclinados y curvos
+    de la franja naranja son láminas de pintura de 1.5 mm encima, para que salgan lisos y no escalonados.
     El hueco de la puerta (xp0..xp1) se deja libre."""
     z_um, z_top = Z_PISO + 0.01, Z_PISO + 1.91
     x_up = xp0 - 0.35  # borde delantero de la franja naranja, un poco detrás de la puerta de cabina
+    x_fr = x_dd + 0.25  # donde empieza el naranja del mentón (antes es plata)
+    Z_B0, Z_B1 = 0.90, 1.14  # 1.14 es el borde alto del naranja de la nariz (mat_arista_nariz): así no queda escalón
 
-    def mat_en(xm, z):
-        if z < 0.90:
+    def mat_base(xm, z):
+        if z < Z_B0:
             return FALDON
-        if z < 1.15:
-            return NARANJA if xm >= x_dd + 0.25 else PLATA
+        if z < Z_B1:
+            return NARANJA if xm >= x_fr else PLATA
         if z >= Z_S:
-            return NARANJA if xm <= x_up + 0.10 * ((z - Z_S) / (Z_TOPE - Z_S)) else FRENTE
-        f = (Z_S - z) / (Z_S - 1.15)
-        x_r = x_dd + 0.65 * f ** 1.5
-        return NARANJA if x_r <= xm <= x_up else (FRENTE if xm > x_up else PLATA)
+            return NARANJA if xm <= x_up else FRENTE
+        return PLATA if xm <= x_up else FRENTE
 
-    # columnas finas (1 cm) solo donde la pintura cambia de color, para que el borde diagonal salga liso; gruesas en el resto
-    f0, f1 = x_dd - 0.05, x_up + 0.20
-    cortes = sorted({x0, xp0, xp1, x1} | {c for c in (f0, f1) if x0 < c < x1})
+    cortes = sorted({x0, xp0, xp1, x1} | {c for c in (x_fr, x_up) if x0 < c < x1})
     cols = []
     for (sa, sb) in zip(cortes, cortes[1:]):
-        fino = (sa + sb) / 2 >= f0 and (sa + sb) / 2 <= f1
-        n = max(1, int(math.ceil((sb - sa) / (0.01 if fino else 0.25))))
+        n = max(1, int(math.ceil((sb - sa) / 0.25)))
         cols += [(sa + (sb - sa) * k / n, sa + (sb - sa) * (k + 1) / n) for k in range(n)]
     for (xa, xb) in cols:
         xm = (xa + xb) / 2
@@ -814,15 +824,8 @@ def flanco_cabina(m, x0, x1, xp0, xp1, x_dd):
         tramos = [(0.78, z_um - 0.04), (z_top + 0.01, Z_TOPE)] if en_hueco else [(0.78, Z_TOPE)]
         for (za, zb) in tramos:
             if BARRIDO:
-                pasos = max(1, int(round((zb - za) / 0.01)))
-                zs = [za + (zb - za) * k / pasos for k in range(pasos + 1)]
-                runs = []
-                for k in range(pasos):
-                    mat = mat_en(xm, (zs[k] + zs[k + 1]) / 2)
-                    if runs and runs[-1][2] == mat:
-                        runs[-1][1] = zs[k + 1]
-                    else:
-                        runs.append([zs[k], zs[k + 1], mat])
+                zc = sorted({za, zb} | {c for c in (Z_B0, Z_B1, Z_S) if za < c < zb})
+                runs = [[a_, b_, mat_base(xm, (a_ + b_) / 2)] for (a_, b_) in zip(zc, zc[1:])]
             else:
                 runs = []
                 for (b0, b1, nom) in BANDAS:
@@ -834,6 +837,22 @@ def flanco_cabina(m, x0, x1, xp0, xp1, x_dd):
                     for (a_, b_, mat) in runs:
                         m.box(mat, xa, xb, *sorted((s * (HC - 0.03), s * HC)), a_, b_)
                     m.box(MARFIL, xa, xb, *sorted((s * 1.19, s * (HC - 0.03))), za, zb)
+    if BARRIDO:  # láminas naranjas con borde liso: curva trasera entre el plata y el naranja, y la inclinación del borde delantero
+        pts_curva = []
+        for k in range(49):
+            z = Z_B1 + (Z_S - Z_B1) * k / 48
+            f = (Z_S - z) / (Z_S - Z_B1)
+            x_ = x_dd + 0.65 * f ** 1.5
+            if x_ < x_up:
+                if not pts_curva:  # la curva entra por el borde delantero de la franja: se recorta ahí
+                    pts_curva.append((x_up, z))
+                pts_curva.append((x_, z))
+        lamina1 = pts_curva + [(x_up, Z_S)]
+        lamina2 = [(x_up, Z_S), (x_up + 0.10, Z_TOPE), (x_up, Z_TOPE)]
+        for s in (1, -1):
+            with m.ctx(LADO[s]):
+                for lam in (lamina1, lamina2):
+                    poly_hacia(m, NARANJA, [(x_, s * (HC + 0.0015), z_) for (x_, z_) in lam], (0.0, s, 0.0))
 
 
 # ---------------------------------------------------------------- mecánica bajo caja (con bisel y sombreado suave)
@@ -1038,6 +1057,28 @@ def mascara(z_base, y_med, z_top, r, seg=5):
             pts.append((cy + r * math.cos(ang), cz + r * math.sin(ang)))
     pts.append((-y_med, z_base))
     return pts
+
+def contorno_desplazado(pts, e):
+    """Contorno (y, z) desplazado e metros hacia afuera siguiendo las normales de sus vértices (sirve para formas no convexas)."""
+    n = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1] for i in range(n)) / 2.0
+    sg = 1.0 if area > 0 else -1.0
+
+    def normal(a, b):
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        ln = math.hypot(dx, dz) or 1.0
+        return (dz / ln * sg, -dx / ln * sg)
+
+    out = []
+    for i in range(n):
+        n1, n2 = normal(pts[i - 1], pts[i]), normal(pts[i], pts[(i + 1) % n])
+        nx, nz = n1[0] + n2[0], n1[1] + n2[1]
+        ln = math.hypot(nx, nz) or 1.0
+        nx, nz = nx / ln, nz / ln
+        c = max(n1[0] * nx + n1[1] * nz, 0.5)
+        out.append((pts[i][0] + nx * e / c, pts[i][1] + nz * e / c))
+    return out
+
 
 def contorno_escalado(pts, e):
     """Contorno (y, z) desplazado e metros hacia adentro (e < 0 hacia afuera), por escala respecto al centroide."""
@@ -1331,17 +1372,14 @@ def construir_coche(tipo, materiales):
         def x_cara_en(zz):
             return x_cara - (zz - 0.78) * TAN_RAKE
 
+        # un solo labio gris plata (óvalos unidos por la franja baja) con ranura oscura alrededor, como en las fotos
+        der = [(0.82, 1.215), (0.90, 1.25), (0.93, 1.32)] + molde[1:-1]  # del borde inferior, con la esquina redondeada, hasta la esquina interior alta (0.33, 1.46)
+        labio = der + [(0.16, 1.445), (0.0, 1.435), (-0.16, 1.445)] + [(-y, z) for (y, z) in der[::-1]]
+        anillo_cara(m, GOMA, contorno_desplazado(labio, 0.011), labio, cara, n_f, 0.0, 0.004)  # ranura entre labio y cara
+        extrusion_cara(m, PLATA, labio, cara, n_f, 0.004, 0.030, 0.010)
         for s_ in (1, -1):
-            cont_ov = [(s_ * y, z) for (y, z) in (molde if s_ > 0 else molde[::-1])]
-            anillo_cara(m, GOMA, contorno_escalado(cont_ov, -0.007), cont_ov, cara, n_f, 0.0, 0.004)  # junta entre óvalo y cara
-            extrusion_cara(m, FRENTE, cont_ov, cara, n_f, 0.004, 0.030, 0.010)
             faro_redondo(m, x_cara_en, s_, 0.79, 1.58, 0.055, False)
             faro_redondo(m, x_cara_en, s_, 0.58, 1.37, 0.082, True)
-        # placa de número (sin cifras: el modelo no lleva textos) con marco gris, tornillos y fondo blanco
-        extrusion_cara(m, PUERTA, rect_redondeado(-0.32, 0.32, 1.165, 1.435, 0.02, 2), cara, n_f, 0.004, 0.016, 0.003)
-        poly_hacia(m, FRENTE, [cara(y, z, 0.0165) for (y, z) in rect_redondeado(-0.29, 0.29, 1.19, 1.41, 0.018, 2)], n_f)
-        for (yy, zz) in ((-0.30, 1.185), (0.30, 1.185), (-0.30, 1.415), (0.30, 1.415)):
-            m.cil(ACERO, (x_cara_en(zz) + 0.019, yy, zz), 0.0075, 0.006, "x", 8)
         # limpiaparabrisas: pivote en la base, brazo de acero y escobilla de goma, en reposo y diagonales sobre la luna
         for (y0_, y1_) in ((0.33, -0.28), (-0.12, -0.73)):
             barra_cara(m, ACERO_MEC, cara, n_f, (y0_, 1.90), (y1_ + 0.02, 2.63), 0.011, 0.012, 0.020)
@@ -1572,7 +1610,10 @@ def preparar_render(res=(1280, 720), muestras=48):
         osc.blend_type = "MULTIPLY"
         osc.inputs["Fac"].default_value = 1.0
         osc.inputs["Color2"].default_value = (0.35, 0.35, 0.35, 1.0)
-        nt.links.new(neutro.outputs["Color"], osc.inputs["Color1"])
+        gris_ref = nt.nodes.new("ShaderNodeHueSaturation")  # el reflejo en la pintura es casi gris para no teñir el naranja de azul
+        gris_ref.inputs["Saturation"].default_value = 0.15
+        nt.links.new(sky.outputs["Color"], gris_ref.inputs["Color"])
+        nt.links.new(gris_ref.outputs["Color"], osc.inputs["Color1"])
         mez = nt.nodes.new("ShaderNodeMixRGB")
         nt.links.new(ray.outputs["Is Glossy Ray"], mez.inputs["Fac"])
         nt.links.new(neutro.outputs["Color"], mez.inputs["Color1"])
