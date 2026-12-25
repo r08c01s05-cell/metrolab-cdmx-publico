@@ -25,8 +25,8 @@
   "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
   "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho, ruedas guía y zapatas colectoras ilustrativas.",
   "Equipo bajo caja (cajas, tanques, compresor) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-  "Frente de cabina: luna muy amplia, luces integradas en el carenado que cubre el anticabalgamiento y el enganche (descripción de Vía Libre); la forma exacta es inventada y no es un calco del frente real.",
-  "Interior: bancas corridas de acero inoxidable sin respaldo, pasamanos, piso gris, paneles marfil. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
+  "Frente de cabina: luna muy amplia y luces integradas en un carenado bajo que cubre el anticabalgamiento y el enganche (descripción de Vía Libre); la forma exacta es inventada y no es un calco del frente real. Sin pantalla de destino ni numeración.",
+  "Interior: bancas corridas de acero inoxidable sin respaldo (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
   "Sin textos, logotipos ni numeración."
  ],
  "fuentes": [
@@ -43,7 +43,7 @@
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 8703,
+   "triangulos": 8531,
    "objetos": 14
   },
   "M": {
@@ -73,7 +73,7 @@
   "ancho": 2.52,
   "alto": 3.6,
   "z_minimo": 0.0,
-  "triangulos": 82646
+  "triangulos": 82302
  },
  "archivos": [
   "NM02_Mc.glb",

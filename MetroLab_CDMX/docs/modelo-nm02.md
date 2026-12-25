@@ -46,9 +46,10 @@ Estos puntos no salieron de una fuente y están marcados en `NM02_modelo.json`. 
 - Largo por coche: 150.9 / 9, igual para todos, con 0.30 m de fuelle entre cajas.
 - Cantidad de puertas: 4 por lado en M, R y PR, 3 por lado en la cabina motriz.
 - Equipo bajo caja y bogies (separación de 11.4 m, base de ejes de 2.0 m, llanta de 0.88 m). El equipo del PR es ilustrativo: las fuentes no dicen qué lleva.
-- Forma del frente de la cabina: parte de la descripción pública, pero la silueta exacta es inventada.
-- Interior con bancas corridas de acero sin respaldo, pasamanos, piso gris y paneles marfil. Los asientos publicados son 36 por coche y el modelo no los cuenta uno por uno. No incluye la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.
+- Forma del frente de la cabina: luna muy amplia y un carenado bajo gris oscuro con las luces integradas, que es lo que describe la nota de CAF y Bombardier. La silueta exacta es inventada, y no lleva pantalla de destino ni numeración porque no hay fuente de dónde van.
+- Interior con bancas corridas de acero inoxidable sin respaldo, pasamanos, piso gris y paneles blanco crema (así lo describe la ficha en español). Las bancas suman unas 36 plazas por coche M, R y PR, que es la cifra publicada, a 0.45 m por plaza (ancho supuesto); la cabina lleva menos. No incluye la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.
 - Sin textos, logotipos ni numeración.
+- Una tesis de la UNAM sobre el MP-82 habla de 4 puertas por lado y 3 ventanas por coche, pero son datos de ese tren y no se aplicaron al NM-02.
 
 ## Límites
 

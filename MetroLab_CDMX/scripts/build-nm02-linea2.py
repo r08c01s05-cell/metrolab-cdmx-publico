@@ -53,8 +53,8 @@ SUPUESTOS = [
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho, ruedas guía y zapatas colectoras ilustrativas.",
     "Equipo bajo caja (cajas, tanques, compresor) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-    "Frente de cabina: luna muy amplia, luces integradas en el carenado que cubre el anticabalgamiento y el enganche (descripción de Vía Libre); la forma exacta es inventada y no es un calco del frente real.",
-    "Interior: bancas corridas de acero inoxidable sin respaldo, pasamanos, piso gris, paneles marfil. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
+    "Frente de cabina: luna muy amplia y luces integradas en un carenado bajo que cubre el anticabalgamiento y el enganche (descripción de Vía Libre); la forma exacta es inventada y no es un calco del frente real. Sin pantalla de destino ni numeración.",
+    "Interior: bancas corridas de acero inoxidable sin respaldo (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
     "Sin textos, logotipos ni numeración.",
 ]
 FUENTES = [
@@ -386,9 +386,14 @@ def equipo_bajo_caja(m, tipo):
 def interior_bahia(m, x0, x1):
     if x1 - x0 < 0.7:
         return
+    # 36 asientos por coche (Vía Libre): unos 18 por lado, a 0.45 m por plaza, 4 como máximo por bahía
+    plazas = min(4, int((x1 - x0 - 0.16) / 0.45))
+    largo = plazas * 0.45
+    xa = (x0 + x1) / 2 - largo / 2
+    xb = xa + largo
     for s in (1, -1):
-        m.box(BASTIDOR, x0 + 0.08, x1 - 0.08, *sorted((s * 0.80, s * 1.19)), Z_PISO, Z_PISO + 0.38)
-        m.box(ACERO, x0 + 0.08, x1 - 0.08, *sorted((s * 0.74, s * 1.19)), Z_PISO + 0.38, Z_PISO + 0.42)
+        m.box(BASTIDOR, xa, xb, *sorted((s * 0.80, s * 1.19)), Z_PISO, Z_PISO + 0.38)
+        m.box(ACERO, xa, xb, *sorted((s * 0.74, s * 1.19)), Z_PISO + 0.38, Z_PISO + 0.42)
 
 
 def anillo_perfil(x, sy, ztop, zbot=0.78):
@@ -491,13 +496,13 @@ def construir_coche(tipo, materiales, col):
         for i in range(N_PERF):
             j = (i + 1) % N_PERF
             m.poly(BLANCA, ((x_cara, cx, cz), r3[i], r3[j]))
-        # faros, luces de posición, defensa y enganche tapado
+        # carenado inferior que cubre anticabalgamiento y enganche, con las luces integradas (Vía Libre);
+        # la forma exacta es supuesto. Todo queda dentro de x_f para no pasar el largo publicado.
+        m.box(FALDON, x_f - 0.18, x_f - 0.015, -1.00, 1.00, 0.80, 1.00)
+        m.box(FALDON, x_f - 0.12, x_f - 0.015, -0.98, 0.98, 1.00, 1.26)
         for s in (1, -1):
-            m.cil(LUZ_B, (x_f - 0.06, s * 0.78, 1.45), 0.11, 0.12, "x", 16)
-            m.cil(LUZ_R, (x_f - 0.06, s * 0.98, 1.45), 0.05, 0.12, "x", 12)
-        m.box(BASTIDOR, x_f - 0.20, x_f, -0.85, 0.85, 0.80, 0.92)
-        m.box(BASTIDOR, x_f - 0.22, x_f, -0.30, 0.30, 0.92, 1.12)
-        m.box(OSCURA, x_f - 0.16, x_f, -0.75, 0.75, 1.75, 1.95)
+            m.box(LUZ_B, x_f - 0.14, x_f, *sorted((s * 0.60, s * 0.92)), 1.06, 1.18)   # faro
+            m.box(LUZ_R, x_f - 0.14, x_f, *sorted((s * 0.38, s * 0.54)), 1.06, 1.18)   # luz de posición
 
     return m
 
