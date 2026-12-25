@@ -55,12 +55,13 @@ SUPUESTOS = [
     "Pintura por defecto (--librea referencia), tomada de las fotos y capturas aportadas: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la banda de ventanas, parte baja gris plata hasta el alféizar (z = 2.0 m), banda naranja desde ahí hasta el techo, puertas gris oscuro, faldón gris oscuro. Los tonos y proporciones se midieron a ojo; la ficha en español de Wikipedia describe otra pintura (blanca con franja naranja), que queda como --librea blanca. Con --librea naranja sale todo naranja. Los colores base del naranja (251, 122, 5 en la foto mejor iluminada), el gris plata (186, 191, 196) y el blanco se ajustaron midiendo las fotos aportadas; la iluminación de estudio de los renders no es la de las fotos, así que los tonos no coinciden píxel a píxel.",
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho. Neumático con flancos nervados, ranuras y tacos en las dos bandas exteriores (esquinas duras sin bisel); rin con labio, disco hundido, plato, cubo con tapa abombada, diez tuercas hexagonales con arandela y válvula; rueda de acero de emergencia sobre el riel con pestaña interior y nervios; discos de freno con cubo y tornillos, pinzas de dos cachetes con pistones y manguera; eje con cajas de rodamiento y trenza a tierra; reductor con carcasa nervada, caja de engranes con tapa, respiradero y tapón de drenaje; larguero en doble T con nervios; cuatro suspensiones neumáticas con fuelle de dos pliegues, anillo central y conexión de aire; amortiguadores inclinados; barra estabilizadora; motor central de tracción con aletas, tapas de extremo con tornillos, caja de bornes con prensaestopas y cables, pies atornillados, caja de sensor y un cardán corto con bridas hacia cada reductor; ruedas guía con neumático; zapatas colectoras con aislador de faldones y placa de desgaste. Todo ilustrativo: no hay planos públicos del bogie, y el reparto del motor, los reductores y los cardanes es una decisión de modelado, no el arreglo real.",
+    "Interiores (undécima pasada): sobre cada puerta, por dentro, una pantalla de aviso (matriz de puntos ámbar sin texto) con dos lámparas rojas de cierre, una línea amarilla de seguridad en el piso a lo largo del hueco y dos altavoces redondos en el techo. Son decisiones de modelado ilustrativas: no salen de las fotos del interior ni de planos.",
     "Paredes (décima pasada): juntas verticales de chapa cada 1.33 m (la separación de las columnas de tono de la pintura), por fuera una tira oscura y por dentro un tapajuntas de metal con dos tornillos; dos nervios horizontales y un borde de acero en el faldón; una tapa de inspección con cuatro tornillos y cierre de cuarto de vuelta bajo cada rejilla baja; canaleta blanca con su junta oscura bajo el borde del techo; zócalo de metal en el panel interior. Todo queda dentro de los 7 mm que las jambas y los marcos ya sobresalen de la pared (ancho total 2.52 m). Posiciones, tamaños y cantidad inventados a ojo sobre las fotos aportadas (que no muestran ese detalle de cerca): son ilustrativos.",
     "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
     "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, un labio gris plata saliente (dos óvalos unidos por la franja baja, con ranura oscura alrededor, como en las fotos) con dos faros por óvalo (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), sin placa de número, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y brida atornillada, topes de goma, triángulo amarillo con borde negro, mangueras de aire con cabeza y cable eléctrico, borde negro serigrafiado en la luna, juntas bajo los óvalos y boquillas del lavaparabrisas. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
     "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable, tono distinto por tramo de chapa de 1.33 m, ondulación con más amplitud que en la versión anterior). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
     "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
-    "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas, pulsadores, palanca y butaca del conductor, todo ilustrativo y sin cotas. Interior de pasajeros, tomado de las fotos del interior renovado que aportó la persona usuaria (solo forma y color): bancas de acero pulido con una tina y un respaldo naranjas por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), tubos curvos de acero en los extremos de cada banca, pasamanos con soportes, un poste central y dos laterales junto a cada puerta, topes naranjas al pie de las jambas, asideros empotrados, piso claro con una calcomanía circular por puerta (dibujo propio, no copia ningún diseño real), paneles de ventilación naranjas con difusor de anillos en el techo, dos lámparas largas a los lados y paredes blanco crema. Posiciones y medidas a ojo. Sin el tren con imagen de Quetzalcóatl.",
+    "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas con marco, botoneras de puertas e interruptores, controlador de marcha con seta de emergencia, butaca con pedestal y reposabrazos, gabinete de interruptores, extintor y botiquín en las paredes, mampara con marco de puerta, gabinete con persiana y cartelera sin texto, cortinilla enrollada y rejilla del desempañador (undécima pasada); todo ilustrativo y sin cotas, no sale de planos ni de fotos de la cabina. Interior de pasajeros, tomado de las fotos del interior renovado que aportó la persona usuaria (solo forma y color): bancas de acero pulido con una tina y un respaldo naranjas por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), tubos curvos de acero en los extremos de cada banca, pasamanos con soportes, un poste central y dos laterales junto a cada puerta, topes naranjas al pie de las jambas, asideros empotrados, piso claro con una calcomanía circular por puerta (dibujo propio, no copia ningún diseño real), paneles de ventilación naranjas con difusor de anillos en el techo, dos lámparas largas a los lados y paredes blanco crema. Posiciones y medidas a ojo. Sin el tren con imagen de Quetzalcóatl.",
     "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las pinturas. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros. Los grupos nuevos para el despiece (ventanasPos/Neg, rejillasPos/Neg, marcosPuertaPos/Neg, umbrales, techoInterior, asientos, pasamanos, cabinaInterior, bastidor, equipoBajoCaja, bogieTrasero/Delantero, fuelleTrasero/Delantero, frenteCabina) también se exportan en los GLB normales.",
     "Despiece (NM02_Mc_despiece.glb y NM02_M_despiece.glb): copias de las piezas del coche agrupadas en nodos Pieza_<id>, cada uno con su desplazamiento de explosión (techo y cielo hacia arriba, paredes, rejillas, marcos, ventanas y hojas de puerta hacia los lados, bastidor, equipo y bogies hacia abajo, nariz y fuelles a lo largo). Los desplazamientos son una decisión de presentación, no una cota; con los nodos en cero el coche queda armado. La lista de piezas (nombre, grupos, triángulos, materiales, desplazamiento) está en NM02_modelo.json.",
     "Sin textos, logotipos ni numeración.",
@@ -93,6 +94,10 @@ MATERIALES = {
     "Rejilla naranja": ((0.34, 0.05, 0.0, 1.0), 0.0, 0.55, None),
     "Butaca cabina": ((0.14, 0.19, 0.30, 1.0), 0.0, 0.7, None),
     "Pantalla de cabina": ((0.02, 0.05, 0.07, 1.0), 0.0, 0.2, ((0.15, 0.75, 0.95), 4.0)),
+    "Luz verde / pulsador": ((0.02, 0.45, 0.10, 1.0), 0.0, 0.4, ((0.10, 1.0, 0.20), 4.0)),
+    "Luz ámbar / pulsador": ((0.75, 0.40, 0.0, 1.0), 0.0, 0.4, ((1.0, 0.55, 0.04), 4.0)),
+    "Pintura roja de equipo": ((0.55, 0.02, 0.02, 1.0), 0.0, 0.35, None),
+    "Pintura verde de equipo": ((0.02, 0.38, 0.14, 1.0), 0.0, 0.40, None),
     "Pantalla de destino": ((0.10, 0.01, 0.01, 1.0), 0.0, 0.4, ((1.0, 0.08, 0.04), 5.0)),
     "Faldón gris oscuro": ((0.10, 0.10, 0.11, 1.0), 0.10, 0.42, None, 0.25, 0.12),
     "Techo gris claro": ((0.66, 0.67, 0.69, 1.0), 0.10, 0.55, None),
@@ -403,6 +408,7 @@ BISEL = {
     "Fundicion oscura": (0.004, 1),
     "Conexiones laton": (0.0015, 1),
     "Pintura plata exterior": (0.004, 2),
+    "Butaca cabina": (0.016, 3),
 }
 VENT = {1: "ventanasPos", -1: "ventanasNeg"}
 REJ = {1: "rejillasPos", -1: "rejillasNeg"}
@@ -1618,6 +1624,192 @@ def faro_redondo(m, xc_fn, s_, yy, zz, rr, grande):
             v.co.z = c[2] + dx * sa + dz * ca
 
 
+LUZ_V = "Luz verde / pulsador"
+LUZ_A = "Luz ámbar / pulsador"
+ROJO_EQ = "Pintura roja de equipo"
+VERDE_EQ = "Pintura verde de equipo"
+
+
+def cabina_detalle(m, x_f, x_mamp, xg, z_tc):
+    """Interior de la cabina del conductor: tablero con pantallas, botoneras y controlador, butaca, gabinetes, extintor, mampara y techo.
+    La distribución es ilustrativa: no sale de planos ni de fotos de la cabina. Todo va en modo plano (sin bisel)."""
+    xb = x_mamp + 0.05
+    x0, z0 = x_f - 0.98, 1.86                        # arista trasera del tablero inclinado
+    a = math.atan2(0.19, 0.36)
+    ca, sa = math.cos(a), math.sin(a)
+    largo = math.hypot(0.36, 0.19)                   # largo de la pendiente del tablero
+
+    def tab(mat, s0, s1, y0, y1, v0, v1):
+        """Caja sobre el tablero: s a lo largo de la pendiente desde la arista trasera, v perpendicular hacia arriba."""
+        caja_rot(m, mat, (x0, z0), a, s0, s1, v0, v1, y0, y1)
+
+    def sobre(sp, v):
+        return x0 + sp * ca - v * sa, z0 + sp * sa + v * ca
+
+    # --- tablero: dos pantallas con marco, botonera de puertas a la derecha del conductor, interruptores y controlador a la izquierda
+    for yc in (-0.30, 0.04):
+        tab(GOMA, 0.045, 0.36, yc - 0.155, yc + 0.155, 0.0, 0.010)
+        tab("Pantalla de cabina", 0.075, 0.33, yc - 0.125, yc + 0.125, 0.010, 0.0115)
+        for i, mat in enumerate((LUZ_B, LUZ_V, LUZ_R, LUZ_A, LUZ_B, LUZ_V)):
+            yy = yc - 0.10 + 0.04 * i
+            tab(mat, 0.012, 0.034, yy - 0.011, yy + 0.011, 0.0, 0.008)
+    tab(GOMA, 0.05, 0.36, -0.82, -0.48, 0.0, 0.006)
+    for r, sc in enumerate((0.12, 0.25)):
+        for c, yc in enumerate((-0.74, -0.65, -0.56)):
+            tab((LUZ_V, LUZ_V, LUZ_R, LUZ_B, LUZ_A, LUZ_B)[r * 3 + c], sc - 0.025, sc + 0.025, yc - 0.03, yc + 0.03, 0.006, 0.020)
+    tab(GOMA, 0.05, 0.36, 0.56, 0.82, 0.0, 0.006)
+    for r, sc in enumerate((0.12, 0.22)):
+        for k in range(5):
+            yy = 0.60 + 0.045 * k
+            tab(ACERO, sc - 0.006, sc + 0.006, yy - 0.006, yy + 0.006, 0.006, 0.026 if (k + r) % 2 else 0.018)
+    for k, mat in enumerate((LUZ_V, LUZ_V, LUZ_A, LUZ_R, LUZ_B)):
+        yy = 0.60 + 0.045 * k
+        tab(mat, 0.29, 0.31, yy - 0.010, yy + 0.010, 0.006, 0.012)
+    tab(ACERO_MEC, 0.09, 0.15, 0.235, 0.295, 0.0, 0.010)                       # seta de emergencia
+    xs, zs = sobre(0.12, 0.010)
+    m.cil(ROJO_EQ, (xs, 0.265, zs + 0.014), 0.024, 0.028, "z", 16)
+    tab(GOMA, 0.10, 0.25, 0.34, 0.50, 0.0, 0.05)                               # controlador de marcha
+    tab(ACERO, 0.11, 0.24, 0.35, 0.49, 0.05, 0.055)
+    xs, zs = sobre(0.17, 0.055)
+    m.cil(ACERO_MEC, (xs, 0.42, zs + 0.06), 0.010, 0.12, "z", 10)
+    m.cil(GOMA, (xs, 0.42, zs + 0.125), 0.016, 0.085, "y", 12)
+    m.cil(FUNDICION, (xs, 0.42, zs + 0.125), 0.021, 0.02, "y", 12)
+    tab(ACERO, largo - 0.012, largo, -0.82, 0.82, 0.0, 0.012)                  # moldura del borde delantero
+    # cara del tablero que mira al conductor: paneles de servicio con tornillos y zócalo
+    for (ya, yb) in ((-0.62, -0.12), (0.10, 0.62)):
+        m.box(GOMA, x0 - 0.012, x0, ya, yb, 1.36, 1.72)
+        for yy in (ya + 0.03, yb - 0.03):
+            for zz in (1.39, 1.69):
+                perno(m, (x0 - 0.015, yy, zz), 0.008, 0.006, "x")
+    m.box(ACERO_MEC, x0 - 0.010, x0, -0.82, 0.82, Z_PISO, Z_PISO + 0.07)
+    # repisa bajo la luna: rejilla del desempañador y cortinilla enrollada
+    xr = x_f - 0.58
+    m.box(GOMA, xr, xr + 0.20, -0.70, 0.70, 1.84, 1.846)
+    for k in range(41):
+        yy = -0.70 + 0.035 * k
+        m.box(ACERO_MEC, xr + 0.01, xr + 0.19, yy - 0.003, yy + 0.003, 1.846, 1.856)
+    m.cil(GOMA, (xg(2.74) - 0.05, 0.0, 2.74), 0.022, 1.70, "y", 14)
+    for sy in (-0.82, 0.82):
+        m.box(ACERO_MEC, xg(2.74) - 0.07, xg(2.74) - 0.03, sy - 0.015, sy + 0.015, 2.70, 2.78)
+
+    # --- butaca del conductor con pedestal, cojín, alas, apoyacabezas y reposabrazos
+    xa_, xz_ = x_f - 1.62, x_f - 1.20
+    m.cil(ACERO_MEC, (x_f - 1.43, -0.20, Z_PISO + 0.015), 0.16, 0.03, "z", 20)
+    m.cil(FUNDICION, (x_f - 1.43, -0.20, Z_PISO + 0.20), 0.045, 0.34, "z", 14)
+    m.box("Consola cabina", x_f - 1.58, x_f - 1.28, -0.34, -0.06, Z_PISO + 0.35, Z_PISO + 0.40)
+    with m.ctx(k="b"):  # tapizado con bisel grande: cojín, alas, respaldo y apoyacabezas redondeados
+        m.box("Butaca cabina", xa_, xz_, -0.41, 0.01, Z_PISO + 0.40, Z_PISO + 0.48)
+        for (ya, yb) in ((-0.41, -0.37), (-0.03, 0.01)):
+            m.box("Butaca cabina", xa_ + 0.03, xz_ - 0.02, ya, yb, Z_PISO + 0.48, Z_PISO + 0.51)
+        m.box("Butaca cabina", x_f - 1.66, x_f - 1.58, -0.40, 0.00, Z_PISO + 0.48, Z_PISO + 1.08)
+        for (ya, yb) in ((-0.40, -0.36), (-0.04, 0.00)):
+            m.box("Butaca cabina", x_f - 1.66, x_f - 1.50, ya, yb, Z_PISO + 0.60, Z_PISO + 1.00)
+        m.box("Butaca cabina", x_f - 1.67, x_f - 1.60, -0.34, -0.06, Z_PISO + 1.10, Z_PISO + 1.30)
+    m.box(ACERO_MEC, x_f - 1.645, x_f - 1.625, -0.21, -0.19, Z_PISO + 1.08, Z_PISO + 1.12)
+    for (ya, yb) in ((-0.44, -0.40), (0.00, 0.04)):
+        m.box(GOMA, x_f - 1.58, x_f - 1.28, ya, yb, Z_PISO + 0.60, Z_PISO + 0.64)
+        m.box(ACERO_MEC, x_f - 1.56, x_f - 1.54, (ya + yb) / 2 - 0.006, (ya + yb) / 2 + 0.006, Z_PISO + 0.48, Z_PISO + 0.60)
+    m.box(GOMA, x_f - 1.16, x_f - 1.02, -0.34, -0.06, Z_PISO, Z_PISO + 0.045)   # pedal de hombre muerto
+    m.box(ACERO_MEC, x_f - 1.15, x_f - 1.03, -0.33, -0.07, Z_PISO + 0.045, Z_PISO + 0.050)
+
+    # --- paredes laterales: la pared se abre de y = 0.89 (luna) a 1.15 (mampara), así que cada pieza sigue esa inclinación
+    x_ref = xg(1.84)
+
+    def y_p(x):
+        return 0.89 + 0.26 * (x_ref - x) / (x_ref - xb)
+
+    def losa(mat, s_, xa, xz, za, zz, prof):
+        """Caja pegada a la pared lateral del lado s_, con la cara interior a `prof` de la pared y siguiendo su inclinación."""
+        pts_i = [(xa, s_ * (y_p(xa) - prof)), (xz, s_ * (y_p(xz) - prof))]
+        pts_a = [(xa, s_ * (y_p(xa) + 0.03)), (xz, s_ * (y_p(xz) + 0.03))]
+        (xi0, yi0), (xi1, yi1) = pts_i
+        (xa0, ya0), (xa1, ya1) = pts_a
+        poly_hacia(m, mat, [(xi0, yi0, za), (xi1, yi1, za), (xi1, yi1, zz), (xi0, yi0, zz)], (0.0, -s_, 0.0))
+        poly_hacia(m, mat, [(xi0, yi0, zz), (xi1, yi1, zz), (xa1, ya1, zz), (xa0, ya0, zz)], (0.0, 0.0, 1.0))
+        poly_hacia(m, mat, [(xi0, yi0, za), (xi1, yi1, za), (xa1, ya1, za), (xa0, ya0, za)], (0.0, 0.0, -1.0))
+        poly_hacia(m, mat, [(xi0, yi0, za), (xa0, ya0, za), (xa0, ya0, zz), (xi0, yi0, zz)], (-1.0, 0.0, 0.0))
+        poly_hacia(m, mat, [(xi1, yi1, za), (xa1, ya1, za), (xa1, ya1, zz), (xi1, yi1, zz)], (1.0, 0.0, 0.0))
+
+    def ap(mat, s_, xc, wx, za, zz, prof, dep):
+        """Pieza pequeña apoyada sobre una losa (`prof` es la profundidad de la cara de la losa)."""
+        yy0, yy1 = sorted((s_ * (y_p(xc) - prof), s_ * (y_p(xc) - prof - dep)))
+        m.box(mat, xc - wx / 2, xc + wx / 2, yy0, yy1, za, zz)
+
+    for s_ in (1, -1):  # la pared baja de y = 0.89 a 1.15 y su borde inferior va del tablero al piso: se rellena el triángulo de abajo
+        poly_hacia(m, MARFIL, [(x_ref, s_ * 0.89, 1.84), (xb, s_ * 1.15, Z_PISO), (x_ref, s_ * 0.89, Z_PISO)], (0.0, -s_, 0.0))
+        losa(ZOCALO, s_, xb + 0.02, x_ref - 0.30, Z_PISO, Z_PISO + 0.14, 0.012)
+    # gabinete de interruptores en la pared derecha del conductor
+    xg0, xg1 = xb + 0.35, xb + 0.95
+    losa("Puerta gris", -1, xg0, xg1, 1.55, 2.65, 0.06)
+    xm = (xg0 + xg1) / 2
+    ap(GOMA, -1, xm, 0.004, 1.56, 2.64, 0.06, 0.004)                           # juntas de las hojas
+    for r in range(5):
+        zc = 1.66 + 0.19 * r
+        for k in range(9):  # franja de etiquetas por tramos, para que siga la inclinación de la pared
+            ap("Consola cabina", -1, xg0 + 0.04 + 0.065 * k, 0.066, zc - 0.075, zc + 0.075, 0.06, 0.004)
+        for k in range(8):
+            xx = xg0 + 0.07 + 0.065 * k
+            ap(LUZ_V if (3 * k + 2 * r) % 11 == 0 else GOMA, -1, xx, 0.028, zc - 0.03, zc + 0.03, 0.06, 0.014)
+    ap(ACERO, -1, xg1 - 0.04, 0.018, 2.05, 2.25, 0.06, 0.018)                  # tirador
+    # extintor y botiquín en la pared izquierda
+    xe = xb + 0.55
+    losa(ACERO_MEC, 1, xe - 0.10, xe + 0.10, 1.58, 2.08, 0.012)
+    ye = y_p(xe) - 0.012 - 0.07
+    m.cil(ROJO_EQ, (xe, ye, 1.80), 0.065, 0.38, "z", 18)
+    for zz in (1.72, 1.90):
+        m.cil(ACERO_MEC, (xe, ye, zz), 0.069, 0.028, "z", 18)
+    m.cil(ACERO_MEC, (xe, ye, 2.02), 0.030, 0.07, "z", 12)
+    m.box(ACERO_MEC, xe - 0.045, xe + 0.045, ye - 0.015, ye + 0.015, 2.04, 2.07)
+    m.cil(ACERO_MEC, (xe + 0.035, ye - 0.02, 2.00), 0.017, 0.02, "y", 12)
+    tubo_(m, GOMA, [(xe - 0.025, ye - 0.02, 2.02), (xe - 0.10, ye - 0.06, 1.98), (xe - 0.11, ye - 0.07, 1.84)], 0.008, 8, 3)
+    m.cil(GOMA, (xe - 0.11, ye - 0.07, 1.82), 0.014, 0.05, "z", 10)
+    xk = xb + 1.08
+    losa("Pintura blanca exterior", 1, xk - 0.12, xk + 0.12, 1.85, 2.10, 0.09)
+    ap(VERDE_EQ, 1, xk, 0.022, 1.925, 2.025, 0.09, 0.006)
+    ap(VERDE_EQ, 1, xk, 0.090, 1.962, 1.988, 0.09, 0.006)
+
+    # --- mampara: marco de la puerta de paso, gabinete con persiana, cartelera y poste
+    for (ya, yb) in ((-0.45, -0.425), (0.175, 0.20)):
+        m.box(ACERO_MEC, x_mamp - 0.004, xb + 0.012, ya, yb, Z_PISO, Z_V1)
+    m.box(ACERO_MEC, x_mamp - 0.004, xb + 0.012, -0.45, 0.20, Z_V1 - 0.025, Z_V1)
+    m.box("Puerta gris", xb, xb + 0.03, 0.38, 1.10, 1.45, 2.65)
+    for k in range(9):
+        zz = 1.58 + 0.055 * k
+        m.box(GOMA, xb + 0.03, xb + 0.036, 0.46, 1.02, zz, zz + 0.014)
+    m.box(ACERO, xb + 0.03, xb + 0.05, 1.04, 1.06, 2.00, 2.20)
+    m.box("Pintura blanca exterior", xb, xb + 0.008, -1.05, -0.62, 1.95, 2.40)
+    m.cil(ACERO, (xb + 0.06, -0.55, (Z_PISO + 2.50) / 2), 0.014, 2.50 - Z_PISO, "z", 10)
+
+    # --- techo: altavoz y rejilla de ventilación
+    m.cil(ACERO_MEC, (x_f - 1.50, 0.55, z_tc - 0.010), 0.07, 0.02, "z", 16)
+    m.cil(GOMA, (x_f - 1.50, 0.55, z_tc - 0.021), 0.055, 0.004, "z", 16)
+    m.box(GOMA, x_f - 2.30, x_f - 2.00, -0.30, 0.30, z_tc - 0.012, z_tc)
+    for k in range(6):
+        yy = -0.25 + 0.10 * k
+        m.box(ACERO_MEC, x_f - 2.28, x_f - 2.02, yy - 0.012, yy + 0.012, z_tc - 0.020, z_tc - 0.012)
+
+
+
+def interior_puerta(m, d):
+    """Hueco de puerta por dentro: pantalla de aviso con lámparas de cierre sobre el dintel (matriz de puntos ámbar, sin texto), línea
+    amarilla de seguridad en el piso y altavoces en el techo. Distribución ilustrativa."""
+    for s in (1, -1):
+        with m.ctx(LADO[s]):
+            ya, yb = sorted((s * 1.19, s * 1.165))
+            m.box(OSCURA, d - 0.56, d + 0.56, ya, yb, 3.165, 3.285)
+            yl0, yl1 = sorted((s * 1.165, s * 1.1625))
+            for k in range(24):
+                xx = d - 0.345 + 0.03 * k
+                m.box(LUZ_A, xx - 0.0105, xx + 0.0105, yl0, yl1, 3.205, 3.245)
+            for sx in (-1, 1):
+                m.cil(LUZ_R, (d + sx * 0.47, s * 1.1635, 3.225), 0.02, 0.006, "y", 14)
+        with m.ctx("interior"):
+            m.box("Señal amarilla", d - 0.65, d + 0.65, *sorted((s * 0.93, s * 0.985)), Z_PISO, Z_PISO + 0.003)
+        with m.ctx("techoInterior"):
+            m.cil(ACERO_MEC, (d, s * 0.60, Z_TECHO_INT - 0.037), 0.05, 0.014, "z", 18)
+            m.cil(GOMA, (d, s * 0.60, Z_TECHO_INT - 0.0445), 0.038, 0.004, "z", 18)
+
+
 def construir_coche(tipo, materiales):
     """Devuelve (malla del coche, lista de hojas de puerta [(nombre, x del centro, malla local)])."""
     cab = tipo == "Mc"
@@ -1657,6 +1849,7 @@ def construir_coche(tipo, materiales):
                     m.box(ACERO, xj + sx * 0.12, xj + sx * 0.152, *sorted((s * 1.172, s * 1.19)), Z_PISO + 0.62, Z_PISO + 1.55)  # asidero empotrado
         with m.ctx("interior"):
             m.cil("Calcomanía de piso", (d, 0.0, Z_PISO + 0.0025), 0.50, 0.005, "z", 48)   # calcomanía circular en el piso
+        interior_puerta(m, d)
         for s in (1, -1):
             for h in (-1, 1):
                 hojas.append((f"Puerta_S{s}_{n}_Hoja_{h}", d + h * 0.3375, hoja_puerta(s, 0.6275, -h)))
@@ -1820,18 +2013,8 @@ def construir_coche(tipo, materiales):
             m.box(LUZ_I, x_f - 1.9, x_f - 1.3, -0.10, 0.10, z_tc - 0.012, z_tc)
             poly_hacia(m, "Consola cabina", [(xg(1.84), -0.89, 1.84), (xg(1.84), 0.89, 1.84), (x_f - 0.62, 0.89, 1.84), (x_f - 0.62, -0.89, 1.84)], (0.0, 0.0, 1.0))
             solido_xz("Consola cabina", [(x_f - 0.62, 1.84), (x_f - 0.62, 2.05), (x_f - 0.98, 1.86), (x_f - 0.98, Z_PISO)], -0.82, 0.82)
-            for yc_ in (-0.30, 0.30):  # pantallas del tablero, sobre la pendiente de la consola
-                pa = [(x_f - 0.62 + u * (-0.36), yc_ + dy, 2.05 + u * (-0.19) + 0.004) for (u, dy) in ((0.18, -0.14), (0.18, 0.14), (0.82, 0.14), (0.82, -0.14))]
-                poly_hacia(m, "Pantalla de cabina", pa, (0.47, 0.0, 0.88))
-            for yc_, mat_b in ((-0.62, LUZ_R), (-0.55, LUZ_B), (0.55, LUZ_B), (0.62, LUZ_R)):  # pulsadores
-                m.box(mat_b, x_f - 0.84, x_f - 0.81, yc_ - 0.015, yc_ + 0.015, 1.945, 1.955)
-            m.cil(ACERO_MEC, (x_f - 0.82, -0.62 + 1.04, 2.0), 0.012, 0.10, "z", 10)  # palanca del controlador
-            m.cil(GOMA, (x_f - 0.82, 0.42, 2.07), 0.020, 0.05, "z", 10)
-            # butaca del conductor
-            m.box("Consola cabina", x_f - 1.58, x_f - 1.24, -0.38, -0.02, Z_PISO, Z_PISO + 0.42)
-            m.box("Butaca cabina", x_f - 1.62, x_f - 1.20, -0.41, 0.01, Z_PISO + 0.42, Z_PISO + 0.50)
-            m.box("Butaca cabina", x_f - 1.64, x_f - 1.58, -0.40, 0.00, Z_PISO + 0.50, Z_PISO + 1.12)
-            m.box("Butaca cabina", x_f - 1.65, x_f - 1.60, -0.30, -0.10, Z_PISO + 1.12, Z_PISO + 1.30)
+        with m.ctx("cabinaInterior"):
+            cabina_detalle(m, x_f, x_mamp, xg, z_tc)
         for s_ in (1, -1):  # boquillas del lavaparabrisas bajo la luna
             m.cil(ACERO, (x_cara - (1.80 - 0.78) * TAN_RAKE + 0.012, s_ * 0.45, 1.80), 0.008, 0.016, "x", 10)
         # óvalos blancos de los faros, ahora salientes; se unen con la franja blanca baja y dejan una "V" negra al centro
@@ -1940,13 +2123,13 @@ def armar_tren(cols, raices):
 # (clave, nombre, descripción, grupos, desplazamiento (x, y, z) en metros). Y positivo = lado wallPos.
 DESPIECE = [
     ("01_techo", "Techo", "Prisma del techo con las dos nervaduras de canaleta", ("roof",), (0.0, 0.0, 2.7)),
-    ("02_cielo_interior", "Cielo interior", "Panel del techo interior, lámparas a los lados y paneles naranjas de ventilación", ("techoInterior",), (0.0, 0.0, 1.5)),
+    ("02_cielo_interior", "Cielo interior", "Panel del techo interior, lámparas a los lados, paneles naranjas de ventilación y altavoces junto a cada puerta", ("techoInterior",), (0.0, 0.0, 1.5)),
     ("03_pasamanos", "Pasamanos y postes", "Pasamanos longitudinales, soportes, postes de puerta y tubos curvos de las bancas", ("pasamanos",), (0.0, 0.0, 0.8)),
     ("04_asientos", "Asientos", "Bancas de acero pulido con tina y respaldo naranjas por plaza", ("asientos",), (0.0, 0.0, 0.35)),
-    ("05_piso_interior", "Piso interior", "Piso claro, calcomanías circulares, topes naranjas y asideros de las puertas", ("interior",), (0.0, 0.0, 0.0)),
-    ("06_cabina_interior", "Cabina del conductor", "Revestimiento, mampara, tablero con consola y pantallas, y butaca", ("cabinaInterior",), (0.0, 0.0, 1.0)),
-    ("07_pared_pos", "Pared lateral (+Y)", "Pared de dos capas con la pintura de la librea y el panel marfil interior", ("wallPos",), (0.0, 2.2, 0.0)),
-    ("08_pared_neg", "Pared lateral (-Y)", "Pared de dos capas con la pintura de la librea y el panel marfil interior", ("wallNeg",), (0.0, -2.2, 0.0)),
+    ("05_piso_interior", "Piso interior", "Piso claro, calcomanías circulares, línea amarilla en cada puerta, topes naranjas y asideros de las puertas", ("interior",), (0.0, 0.0, 0.0)),
+    ("06_cabina_interior", "Cabina del conductor", "Revestimiento y zócalo, mampara con marco, gabinete y cartelera, tablero con pantallas, botoneras y controlador, butaca, extintor, botiquín, cortinilla, rejilla del desempañador y altavoz", ("cabinaInterior",), (0.0, 0.0, 1.0)),
+    ("07_pared_pos", "Pared lateral (+Y)", "Pared de dos capas con la pintura de la librea, el panel marfil interior y la pantalla de aviso con lámparas sobre cada puerta", ("wallPos",), (0.0, 2.2, 0.0)),
+    ("08_pared_neg", "Pared lateral (-Y)", "Pared de dos capas con la pintura de la librea, el panel marfil interior y la pantalla de aviso con lámparas sobre cada puerta", ("wallNeg",), (0.0, -2.2, 0.0)),
     ("09_rejillas_pos", "Rejillas de ventilación (+Y)", "Rejillas bajas y altas con lamas", ("rejillasPos",), (0.0, 2.8, 0.0)),
     ("10_rejillas_neg", "Rejillas de ventilación (-Y)", "Rejillas bajas y altas con lamas", ("rejillasNeg",), (0.0, -2.8, 0.0)),
     ("11_marcos_puerta_pos", "Marcos de puerta (+Y)", "Jambas, dintel, juntas y caja de la guía", ("marcosPuertaPos",), (0.0, 3.4, 0.0)),
@@ -2296,6 +2479,14 @@ VISTAS = {
     28: ("28_pared_baja_y_faldon", dict(loc=(P * 4 + 2.6 + 2.6, -3.8, 1.0), obj=(P * 4 + 2.6, 0.0, 1.25), lente=36, res=(1500, 850))),
     29: ("29_pared_interior_detalle", dict(loc=(P * 4 + 1.5, 0.62, 1.85), obj=(P * 4 + 2.7, -1.19, 2.15), lente=20, res=(1500, 850),
                                            relleno=(P * 4 + 2.6, 0.0, 3.25, 220))),
+    30: ("30_cabina_desde_dentro", dict(loc=(P * 4 + P / 2 - 2.40, 0.65, 2.35), obj=(P * 4 + P / 2 - 0.8, -0.10, 1.95), lente=22, res=(1500, 850),
+                                        relleno=(P * 4 + P / 2 - 1.5, 0.0, 3.2, 160))),
+    31: ("31_cabina_extintor_y_botiquin", dict(loc=(P * 4 + P / 2 - 2.05, -0.50, 2.20), obj=(P * 4 + P / 2 - 1.95, 1.05, 1.95), lente=24, res=(1500, 850),
+                                              relleno=(P * 4 + P / 2 - 1.5, 0.0, 3.2, 160))),
+    32: ("32_cabina_gabinete_electrico", dict(loc=(P * 4 + P / 2 - 2.05, 0.50, 2.20), obj=(P * 4 + P / 2 - 1.70, -1.05, 2.10), lente=24, res=(1500, 850),
+                                             relleno=(P * 4 + P / 2 - 1.5, 0.0, 3.2, 160))),
+    33: ("33_puerta_por_dentro", dict(loc=(P * 4 + 2.2, 0.85, 2.0), obj=(P * 4 + 0.6, -1.19, 2.55), lente=20, res=(1500, 850),
+                                    relleno=(P * 4 + 0.6, 0.0, 3.25, 220))),
 }
 
 
@@ -2353,7 +2544,7 @@ def renderizar(salida, vistas, muestras):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default="assets-source/nm02_linea2")
-    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,29")
+    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,29,30,31,32,33")
     ap.add_argument("--muestras", type=int, default=48)
     ap.add_argument("--librea", choices=("referencia", "blanca", "naranja"), default="referencia",
                     help="referencia: pintura vista en las fotos que aportó la persona usuaria (cabina blanca, banda naranja, "
