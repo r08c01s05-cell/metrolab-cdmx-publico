@@ -51,16 +51,17 @@ SUPUESTOS = [
     "Piso a 1.20 m del plano de rodadura (CAF y Bombardier); techo interior plano a 3.34 m (altura interior publicada de 2.14 m); techo exterior máximo 3.60 m.",
     "Ancho de caja 2.52 m (CAF y Bombardier, por Vía Libre); la ficha en inglés de Wikipedia da 2.5 m.",
     "Puertas: 4 por lado en coches M, R y PR y 3 por lado en el Mc (más la puerta de cabina de una hoja); paso libre de 1.30 m y 1.9 m de alto (publicados), dos hojas deslizantes que son nodos propios (Puerta_S±1_n_Hoja_±1, origen en el centro de la hoja). La cantidad por coche y su reparto son supuestos.",
-    "Ventanas: una fija de 1.20 m de ancho por tramo entre puertas, con marco gris plata de 5 cm, esquinas interiores redondeadas y vidrio tintado semitransparente (las fotos las muestran así), rejillas de ventilación altas pintadas de naranja (dos en el tramo trasero largo del Mc), con alféizar a 2.05 m y borde alto a 2.90 m; ventana de las hojas de puerta de 1.80 a 3.02 m. Reparto medido a ojo sobre las fotos que aportó la persona usuaria (alternan puerta, ventana, puerta), sin cotas.",
+    "Ventanas: una fija de 1.20 m de ancho por tramo entre puertas, con marco gris claro de 4.5 cm de esquinas redondeadas por fuera y por dentro, un travesaño a un 42 % de la altura contado desde arriba, junta de goma oscura por fuera, moldura oscura por dentro y cristal tintado semitransparente hundido 1.8 cm (las fotos las muestran así), rejillas de ventilación altas pintadas de naranja (dos en el tramo trasero largo del Mc), con alféizar a 2.05 m y borde alto a 2.90 m; ventana de las hojas de puerta de 1.80 a 3.02 m, con esquinas redondeadas y junta de goma. Reparto medido a ojo sobre las fotos que aportó la persona usuaria (alternan puerta, ventana, puerta), sin cotas.",
     "Pintura por defecto (--librea referencia), tomada de las fotos y capturas aportadas: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la banda de ventanas, parte baja gris plata hasta el alféizar (z = 2.0 m), banda naranja desde ahí hasta el techo, puertas gris oscuro, faldón gris oscuro. Los tonos y proporciones se midieron a ojo; la ficha en español de Wikipedia describe otra pintura (blanca con franja naranja), que queda como --librea blanca. Con --librea naranja sale todo naranja. Los colores base del naranja (251, 122, 5 en la foto mejor iluminada), el gris plata (186, 191, 196) y el blanco se ajustaron midiendo las fotos aportadas; la iluminación de estudio de los renders no es la de las fotos, así que los tonos no coinciden píxel a píxel.",
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
     "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
     "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, un labio gris plata saliente (dos óvalos unidos por la franja baja, con ranura oscura alrededor, como en las fotos) con dos faros por óvalo (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), sin placa de número, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y brida atornillada, topes de goma, triángulo amarillo con borde negro, mangueras de aire con cabeza y cable eléctrico, borde negro serigrafiado en la luna, juntas bajo los óvalos y boquillas del lavaparabrisas. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
-    "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
+    "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable, tono distinto por tramo de chapa de 1.33 m, ondulación con más amplitud que en la versión anterior). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
     "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
-    "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas, pulsadores, palanca y butaca del conductor, todo ilustrativo y sin cotas. Interior de pasajeros: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
-    "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las pinturas. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros.",
+    "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas, pulsadores, palanca y butaca del conductor, todo ilustrativo y sin cotas. Interior de pasajeros, tomado de las fotos del interior renovado que aportó la persona usuaria (solo forma y color): bancas de acero pulido con una tina y un respaldo naranjas por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), tubos curvos de acero en los extremos de cada banca, pasamanos con soportes, un poste central y dos laterales junto a cada puerta, topes naranjas al pie de las jambas, asideros empotrados, piso claro con una calcomanía circular por puerta (dibujo propio, no copia ningún diseño real), paneles de ventilación naranjas con difusor de anillos en el techo, dos lámparas largas a los lados y paredes blanco crema. Posiciones y medidas a ojo. Sin el tren con imagen de Quetzalcóatl.",
+    "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las pinturas. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros. Los grupos nuevos para el despiece (ventanasPos/Neg, rejillasPos/Neg, marcosPuertaPos/Neg, umbrales, techoInterior, asientos, pasamanos, cabinaInterior, bastidor, equipoBajoCaja, bogieTrasero/Delantero, fuelleTrasero/Delantero, frenteCabina) también se exportan en los GLB normales.",
+    "Despiece (NM02_Mc_despiece.glb y NM02_M_despiece.glb): copias de las piezas del coche agrupadas en nodos Pieza_<id>, cada uno con su desplazamiento de explosión (techo y cielo hacia arriba, paredes, rejillas, marcos, ventanas y hojas de puerta hacia los lados, bastidor, equipo y bogies hacia abajo, nariz y fuelles a lo largo). Los desplazamientos son una decisión de presentación, no una cota; con los nodos en cero el coche queda armado. La lista de piezas (nombre, grupos, triángulos, materiales, desplazamiento) está en NM02_modelo.json.",
     "Sin textos, logotipos ni numeración.",
 ]
 FUENTES = [
@@ -80,13 +81,13 @@ N_PERF = len(PERFIL)  # 15
 
 # ---------------------------------------------------------------- materiales
 MATERIALES = {
-    "Pintura naranja exterior": ((0.95, 0.18, 0.0, 1.0), 0.10, 0.30, None, 0.40, 0.05),
+    "Pintura naranja exterior": ((0.95, 0.18, 0.0, 1.0), 0.10, 0.28, None, 0.55, 0.04),
     "Pintura blanca exterior": ((0.88, 0.88, 0.86, 1.0), 0.10, 0.30, None, 0.45, 0.05),
     "Pintura plata exterior": ((0.50, 0.51, 0.52, 1.0), 0.35, 0.26, None, 0.45, 0.05),
     "Puerta gris": ((0.26, 0.27, 0.29, 1.0), 0.45, 0.32, None, 0.40, 0.08),
     "Parabrisas oscuro": ((0.012, 0.016, 0.022, 0.50), 0.0, 0.03, None, 0.30, 0.02),
     "Consola cabina": ((0.30, 0.33, 0.38, 1.0), 0.15, 0.45, None),
-    "Cristal de ventana": ((0.03, 0.05, 0.065, 0.80), 0.0, 0.02, None),
+    "Cristal de ventana": ((0.035, 0.06, 0.08, 0.66), 0.0, 0.02, None),
     "Marco de ventana": ((0.46, 0.48, 0.52, 1.0), 0.55, 0.30, None, 0.20, 0.10),
     "Rejilla naranja": ((0.34, 0.05, 0.0, 1.0), 0.0, 0.55, None),
     "Butaca cabina": ((0.14, 0.19, 0.30, 1.0), 0.0, 0.7, None),
@@ -104,7 +105,11 @@ MATERIALES = {
     "Luz roja / pulsador": ((0.7, 0.02, 0.02, 1.0), 0.0, 0.4, ((1.0, 0.05, 0.05), 4.0)),
     "Luz interior": ((1.0, 0.97, 0.90, 1.0), 0.0, 0.5, ((1.0, 0.95, 0.85), 4.0)),
     "Piso gris antideslizante": ((0.12, 0.12, 0.13, 1.0), 0.0, 0.85, None),
-    "Panel interior marfil": ((0.62, 0.58, 0.48, 1.0), 0.0, 0.60, None),
+    "Panel interior marfil": ((0.82, 0.80, 0.72, 1.0), 0.0, 0.55, None),
+    "Piso interior claro": ((0.60, 0.58, 0.53, 1.0), 0.0, 0.40, None, 0.15, 0.20),
+    "Calcomanía de piso": ((0.80, 0.50, 0.30, 1.0), 0.0, 0.35, None, 0.20, 0.15),
+    "Asiento naranja": ((0.88, 0.30, 0.015, 1.0), 0.0, 0.34, None, 0.50, 0.08),
+    "Panel de ventilación naranja": ((0.78, 0.28, 0.03, 1.0), 0.0, 0.48, None),
     "Cabina oscura": ((0.03, 0.03, 0.035, 1.0), 0.0, 0.70, None),
     "Pasamanos acero pulido": ((0.60, 0.68, 0.72, 1.0), 0.92, 0.14, None),
     "Acero mecanico": ((0.24, 0.28, 0.30, 1.0), 0.88, 0.28, None),
@@ -135,6 +140,7 @@ TEX_PINTURA = {
     "Pintura plata exterior": (4.0, "plata"),
 }
 TEX_ONDA = "pintura_ondulacion_normal.png"
+TEX_DECAL = {"Calcomanía de piso": 1.0}  # mosaico de 1 m; cada calcomanía circular enseña una parte del dibujo
 TEX_PANTALLA = {"Pantalla de destino": 0.096}  # matriz de puntos LED: 8 x 8 puntos por mosaico de 9.6 cm (pitch de 12 mm)
 TEX_DIR = None
 
@@ -193,9 +199,9 @@ def generar_texturas_pintura(carpeta):
     rng = np.random.default_rng(4242)
     n = 512
     # ondulación suave de la chapa: inclinaciones de ~1 grado que deforman los reflejos como en una caja real
-    h = _ruido_suave(rng, n, 16) + 0.4 * _ruido_suave(rng, n, 5)
+    h = 0.8 * _ruido_suave(rng, n, 16) + 0.12 * _ruido_suave(rng, n, 5) + 1.6 * _ruido_suave(rng, n, 40)
     gy, gx = np.gradient(h)
-    k = 0.015 / (np.sqrt(np.mean(gx ** 2 + gy ** 2)) + 1e-9)
+    k = 0.020 / (np.sqrt(np.mean(gx ** 2 + gy ** 2)) + 1e-9)
     nx, ny, nz = -gx * k, -gy * k, np.ones_like(h)
     ln = np.sqrt(nx * nx + ny * ny + nz * nz)
     rgb = np.stack([nx / ln, ny / ln, nz / ln], axis=-1) * 0.5 + 0.5
@@ -213,7 +219,10 @@ def generar_texturas_pintura(carpeta):
     abajo = np.clip((1.9 - z) / 1.0, 0.0, 1.0) ** 1.3
     veta = np.clip(_ruido_suave(rng, n, 2.0, 70.0) - 0.8, 0.0, None) * (0.5 + 0.5 * np.clip((2.6 - z) / 1.6, 0.0, 1.0))
     moteado = 0.012 * _ruido_suave(rng, n, 24) + 0.006 * _ruido_suave(rng, n, 6)
-    factor = np.clip((1.0 - 0.11 * abajo) * (1.0 - 0.05 * veta) * (1.0 + moteado), 0.78, 1.03)
+    # tramos de chapa: tres columnas por mosaico (1.33 m) con un tono apenas distinto, como paneles repintados por separado
+    tono_col = 1.0 + 0.014 * rng.standard_normal(3).astype(np.float32)
+    columnas = tono_col[(np.arange(n) * 3 // n)][None, :]
+    factor = np.clip((1.0 - 0.11 * abajo) * (1.0 - 0.05 * veta) * (1.0 + moteado) * columnas, 0.78, 1.03)
     suciedad = np.clip(1.0 - factor, 0.0, 0.3)
     n2 = 256
     for nombre, (_lado, clave) in TEX_PINTURA.items():
@@ -230,6 +239,44 @@ def generar_texturas_pintura(carpeta):
         mr[..., 1] = rough
         mr[..., 2] = np.clip(met * (1.0 + 0.08 * _ruido_suave(rng, n2, 10)), 0.0, 1.0)
         Image.fromarray((mr * 255 + 0.5).astype(np.uint8)).save(os.path.join(carpeta, f"pintura_{clave}_mr.png"))
+
+
+def generar_calcomania(carpeta):
+    """Mosaico de 1 m para las calcomanías circulares del piso: celdas de colores de diseño propio (periódicas, sin costuras)."""
+    import numpy as np
+    from PIL import Image
+    rng = np.random.default_rng(2026)
+    n, k = 256, 11
+    pts = rng.random((k, 2)).astype(np.float32)
+    paleta = np.array([(0.80, 0.12, 0.45), (0.95, 0.52, 0.08), (0.45, 0.20, 0.62), (0.10, 0.60, 0.55),
+                       (0.96, 0.93, 0.85), (0.98, 0.78, 0.10), (0.25, 0.45, 0.80)], dtype=np.float32)
+    idx = rng.integers(0, len(paleta), k)
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
+    d = np.zeros((k, n, n), dtype=np.float32)
+    for i, (px, py) in enumerate(pts):
+        dx = np.abs(xx - px)
+        dx = np.minimum(dx, 1.0 - dx)
+        dy = np.abs(yy - py)
+        dy = np.minimum(dy, 1.0 - dy)
+        d[i] = np.sqrt(dx * dx + dy * dy)
+    orden = np.sort(d, axis=0)
+    cerca = np.argmin(d, axis=0)
+    borde = np.clip((orden[1] - orden[0]) / 0.014, 0.0, 1.0)[..., None]
+    onda = 0.5 + 0.5 * np.sin(2 * np.pi * (orden[0] * 7.0))[..., None]   # anillos suaves dentro de cada celda
+    img = paleta[idx[cerca]] * (0.86 + 0.14 * onda)
+    img = img * borde + np.array((0.97, 0.95, 0.90), dtype=np.float32) * (1.0 - borde)
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(os.path.join(carpeta, "piso_calcomania.png"))
+
+
+def aplicar_calcomania(m, nombre):
+    nt = m.node_tree
+    img = bpy.data.images.load(os.path.join(TEX_DIR, "piso_calcomania.png"), check_existing=True)
+    img.colorspace_settings.name = "sRGB"
+    img.pack()
+    t = nt.nodes.new("ShaderNodeTexImage")
+    t.image = img
+    t.interpolation = "Linear"
+    nt.links.new(t.outputs["Color"], nt.nodes["Principled BSDF"].inputs["Base Color"])
 
 
 def aplicar_pintura(m, nombre):
@@ -327,6 +374,8 @@ def crear_materiales():
             aplicar_pintura(m, nombre)
         elif TEX_DIR and nombre in TEX_PANTALLA:
             aplicar_pantalla(m, nombre)
+        elif TEX_DIR and nombre in TEX_DECAL:
+            aplicar_calcomania(m, nombre)
         out[nombre] = m
     return out
 
@@ -335,6 +384,8 @@ def crear_materiales():
 ANG_AGUDO = 40.0  # grados: las aristas más cerradas que esto quedan vivas al suavizar; el resto se redondea
 # ancho y segmentos del bisel (radio de fabricación) por material, como en los trenes del simulador (bisel + normales ponderadas)
 BISEL = {
+    "Marco de ventana": (0.0025, 2),
+    "Asiento naranja": (0.004, 2),
     "Puerta gris": (0.005, 2),
     "Bastidor y equipos gris carbón": (0.006, 2),
     "Faldón gris oscuro": (0.008, 2),
@@ -345,6 +396,9 @@ BISEL = {
     "Fundicion oscura": (0.005, 2),
     "Pintura plata exterior": (0.004, 2),
 }
+VENT = {1: "ventanasPos", -1: "ventanasNeg"}
+REJ = {1: "rejillasPos", -1: "rejillasNeg"}
+MARCOP = {1: "marcosPuertaPos", -1: "marcosPuertaNeg"}
 LADO = {1: "wallPos", -1: "wallNeg"}  # Y de Blender positivo = Z negativo en glTF: mismo reparto de nombres que los GLB del simulador
 
 
@@ -549,11 +603,12 @@ class Malla:
                 for e in b.edges:
                     if len(e.link_faces) == 2 and e.calc_face_angle() > lim:
                         e.smooth = False
-            if mat in TEX_POR_MATERIAL or mat in TEX_PINTURA or mat in TEX_PANTALLA:  # UV planares sobre el eje dominante de cada cara
+            if mat in TEX_POR_MATERIAL or mat in TEX_PINTURA or mat in TEX_PANTALLA or mat in TEX_DECAL:  # UV planares sobre el eje dominante de cada cara
                 b.normal_update()
                 capa_uv = b.loops.layers.uv.new("UVMap")
                 esc = 1.0 / (TEX_POR_MATERIAL[mat][1] if mat in TEX_POR_MATERIAL else
-                             TEX_PINTURA[mat][0] if mat in TEX_PINTURA else TEX_PANTALLA[mat])  # 1 mosaico = lado
+                             TEX_PINTURA[mat][0] if mat in TEX_PINTURA else
+                             TEX_PANTALLA[mat] if mat in TEX_PANTALLA else TEX_DECAL[mat])  # 1 mosaico = lado
                 for f in b.faces:
                     nx, ny, nz = abs(f.normal.x), abs(f.normal.y), abs(f.normal.z)
                     for lp in f.loops:
@@ -652,42 +707,59 @@ def muro(m, x0, x1, z0, z1):
             m.box(MARFIL, x0, x1, *sorted((s * 1.19, s * (HC - 0.03))), z0, z1)
 
 
-def vidrio(m, x0, x1, z0, z1, y, mat=CRISTAL):
+def vidrio(m, x0, x1, z0, z1, y, mat=CRISTAL, grupo=None):
     s = 1 if y > 0 else -1
-    with m.ctx(LADO[s]):
+    with m.ctx(grupo or LADO[s]):
         if s > 0:
             m.quad(mat, (x0, y, z0), (x0, y, z1), (x1, y, z1), (x1, y, z0))
         else:
             m.quad(mat, (x0, y, z0), (x1, y, z0), (x1, y, z1), (x0, y, z1))
 
 
-def marco_hueco(m, x0, x1, z0, z1, s, g=0.03, mat=GOMA, radio=0.0):
-    """Marco alrededor de un hueco, apenas saliente de la pared. Con radio > 0 las esquinas interiores salen redondeadas."""
-    y0, y1 = sorted((s * HC, s * ANCHO / 2))
-    with m.ctx(LADO[s]):
-        m.box(mat, x0 - g, x1 + g, y0, y1, z0 - g, z0)
-        m.box(mat, x0 - g, x1 + g, y0, y1, z1, z1 + g)
-        m.box(mat, x0 - g, x0, y0, y1, z0, z1)
-        m.box(mat, x1, x1 + g, y0, y1, z0, z1)
-        if radio > 0:  # rellenos de esquina: cubren el hueco rectangular y dejan el cristal con esquinas redondeadas
-            yp = s * ANCHO / 2
-            for (cx_, cz_, dx_, dz_, a0) in ((x0, z1, 1, -1, 90), (x1, z1, -1, -1, 0), (x0, z0, 1, 1, 180), (x1, z0, -1, 1, 270)):
-                ccx, ccz = cx_ + dx_ * radio, cz_ + dz_ * radio
-                pts = [(cx_, yp, cz_)]
-                for k in range(6):
-                    ang = math.radians(a0 + 90 * k / 5)
-                    pts.append((ccx + radio * math.cos(ang), yp, ccz + radio * math.sin(ang)))
-                poly_hacia(m, mat, pts, (0.0, s, 0.0))
+def anillo_xz(m, mat, ext, inte, y, s):
+    """Anillo plano entre dos contornos (x, z) con el mismo número de puntos, a la altura y, con la normal hacia el lado s."""
+    n = len(ext)
+    for i in range(n):
+        j = (i + 1) % n
+        poly_hacia(m, mat, [(ext[i][0], y, ext[i][1]), (ext[j][0], y, ext[j][1]), (inte[j][0], y, inte[j][1]), (inte[i][0], y, inte[i][1])],
+                   (0.0, s, 0.0))
+
+
+def pared_xz(m, mat, cont, ya, yb, hacia_afuera=True):
+    """Pared recta entre las alturas ya e yb siguiendo un contorno (x, z) cerrado; mira hacia afuera del contorno (o hacia adentro)."""
+    n = len(cont)
+    cx = sum(q[0] for q in cont) / n
+    cz = sum(q[1] for q in cont) / n
+    for i in range(n):
+        j = (i + 1) % n
+        quad = [(cont[i][0], ya, cont[i][1]), (cont[j][0], ya, cont[j][1]), (cont[j][0], yb, cont[j][1]), (cont[i][0], yb, cont[i][1])]
+        mx, mz = (cont[i][0] + cont[j][0]) / 2 - cx, (cont[i][1] + cont[j][1]) / 2 - cz
+        poly_hacia(m, mat, quad, (mx, 0.0, mz) if hacia_afuera else (-mx, 0.0, -mz))
 
 
 def ventana(m, a, b):
-    """Cristal fijo con junta de goma y marco de acero fino, sobre la banda naranja."""
+    """Ventana de la banda naranja como en las fotos: cristal hundido, travesaño a un 42 % de la altura contado desde arriba,
+    marco gris claro de esquinas redondeadas (también las interiores), junta de goma oscura por fuera y moldura oscura por dentro."""
+    zr = Z_V1 - 0.42 * (Z_V1 - Z_V0)
+    gf, gj, rr = 0.045, 0.014, 0.055
+    c_in = rect_redondeado(a, b, Z_V0, Z_V1, rr, 5)
+    c_fr = rect_redondeado(a - gf, b + gf, Z_V0 - gf, Z_V1 + gf, rr + gf, 5)
+    c_ju = rect_redondeado(a - gf - gj, b + gf + gj, Z_V0 - gf - gj, Z_V1 + gf + gj, rr + gf + gj, 5)
+    c_mo = rect_redondeado(a - 0.035, b + 0.035, Z_V0 - 0.035, Z_V1 + 0.035, rr + 0.035, 5)
     for s in (1, -1):
-        vidrio(m, a, b, Z_V0, Z_V1, s * 1.235, "Cristal de ventana")
-        marco_hueco(m, a, b, Z_V0, Z_V1, s, g=0.05, mat="Marco de ventana", radio=0.07)
-        with m.ctx(LADO[s], "b"):
+        g = VENT[s]
+        yv, yp, yh = s * 1.235, s * ANCHO / 2, s * HC
+        vidrio(m, a, b, Z_V0, Z_V1, yv, "Cristal de ventana", g)
+        with m.ctx(g, "b"):
+            anillo_xz(m, "Marco de ventana", c_fr, c_in, yp, s)
+            pared_xz(m, "Marco de ventana", c_fr, yh, yp, True)
+            pared_xz(m, "Marco de ventana", c_in, yv, yp, False)  # retorno interior del marco, junto al cristal
+            m.box("Marco de ventana", a, b, *sorted((yv, yp)), zr - 0.018, zr + 0.018)  # travesaño
+            anillo_xz(m, GOMA, c_ju, c_fr, s * (HC + 0.004), s)
+            pared_xz(m, GOMA, c_ju, yh, s * (HC + 0.004), True)
+            anillo_xz(m, PUERTA, c_mo, c_in, s * 1.186, -s)  # moldura oscura en la cara interior de la pared
             y0, y1 = sorted((s * (HC + 0.003), s * (HC + 0.007)))
-            m.box(ACERO, a - 0.05, b + 0.05, y0, y1, Z_V0 - 0.05, Z_V0 - 0.035)  # alféizar
+            m.box(ACERO, a - 0.05, b + 0.05, y0, y1, Z_V0 - 0.075, Z_V0 - 0.06)  # alféizar
 
 
 def rejillas(m, a, b):
@@ -696,7 +768,7 @@ def rejillas(m, a, b):
     for s in (1, -1):
         y_fondo = sorted((s * HC, s * (HC + 0.003)))
         y_lama = sorted((s * HC, s * (HC + 0.007)))
-        with m.ctx(LADO[s]):
+        with m.ctx(REJ[s]):
             for dx in (-0.27, 0.27):
                 m.box(GOMA, c + dx - 0.21, c + dx + 0.21, *y_fondo, 1.44, 1.77)
                 for k in range(6):
@@ -736,15 +808,16 @@ def marco_puerta(m, xc, semi=0.65, con_muro=True):
     if con_muro:
         muro(m, xc - semi, xc + semi, 0.78, z_um - 0.04)
         muro(m, xc - semi, xc + semi, z_top + 0.01, Z_TOPE)
-    with m.ctx("exterior", "b"):
-        m.box(ACERO, xc - semi, xc + semi, -HC, HC, z_um - 0.04, z_um)  # umbral
+    with m.ctx("umbrales", "b"):
+        for s in (1, -1):  # solo el borde de cada puerta; el piso del pasillo queda libre para el piso y las calcomanías
+            m.box(ACERO, xc - semi, xc + semi, *sorted((s * 0.99, s * HC)), z_um - 0.04, z_um)  # umbral
     for s in (1, -1):
         yy0, yy1 = sorted((s * HC, s * ANCHO / 2))
-        with m.ctx(LADO[s]):
+        with m.ctx(MARCOP[s]):
             m.box(GOMA, xc - semi - 0.03, xc - semi, yy0, yy1, z_um - 0.02, z_top + 0.03)
             m.box(GOMA, xc + semi, xc + semi + 0.03, yy0, yy1, z_um - 0.02, z_top + 0.03)
             m.box(GOMA, xc - semi - 0.03, xc + semi + 0.03, yy0, yy1, z_top, z_top + 0.03)
-        with m.ctx(LADO[s], "b"):
+        with m.ctx(MARCOP[s], "b"):
             ya, yb = sorted((s * (HC + 0.001), s * (HC + 0.007)))
             m.box(ACERO, xc - semi - 0.075, xc - semi - 0.03, ya, yb, z_um - 0.02, z_top + 0.075)
             m.box(ACERO, xc + semi + 0.03, xc + semi + 0.075, ya, yb, z_um - 0.02, z_top + 0.075)
@@ -773,16 +846,12 @@ def hoja_puerta(s, ancho, borde_sello, tiene_sello=True):
     with ml.ctx("hoja", ""):
         ymid = s * 1.225
         a, b = -w2 + jamba, w2 - jamba
-        if s > 0:
-            ml.quad("Cristal de ventana", (a, ymid, Z_DV0), (a, ymid, Z_DV1), (b, ymid, Z_DV1), (b, ymid, Z_DV0))
-        else:
-            ml.quad("Cristal de ventana", (a, ymid, Z_DV0), (b, ymid, Z_DV0), (b, ymid, Z_DV1), (a, ymid, Z_DV1))
-        g = 0.02
-        ya2, yb2 = sorted((s * (HC - 0.003), s * (HC + 0.003)))
-        ml.box(GOMA, a - g, b + g, ya2, yb2, Z_DV0 - g, Z_DV0)
-        ml.box(GOMA, a - g, b + g, ya2, yb2, Z_DV1, Z_DV1 + g)
-        ml.box(GOMA, a - g, a, ya2, yb2, Z_DV0, Z_DV1)
-        ml.box(GOMA, b, b + g, ya2, yb2, Z_DV0, Z_DV1)
+        rd = 0.045
+        c_v = rect_redondeado(a, b, Z_DV0, Z_DV1, rd, 4)
+        c_g = rect_redondeado(a - 0.022, b + 0.022, Z_DV0 - 0.022, Z_DV1 + 0.022, rd + 0.022, 4)
+        poly_hacia(ml, "Cristal de ventana", [(x_, ymid, z_) for (x_, z_) in c_v], (0.0, s, 0.0))
+        anillo_xz(ml, GOMA, c_g, c_v, s * (HC + 0.003), s)   # junta de goma redondeada alrededor del cristal
+        pared_xz(ml, GOMA, c_g, s * (HC - 0.003), s * (HC + 0.003), True)
         if not tiene_sello:  # puerta de cabina: manija vertical embutida
             ml.cil(PASAMANOS, (w2 - 0.10, s * (HC - 0.006), Z_PISO + 0.95), 0.011, 0.24, "z", 10)
         if tiene_sello:
@@ -909,14 +978,15 @@ def bogie(m, xc):
 def fuelle(m, x_extremo, d):
     """Mitad de fuelle (0.15 m) hacia el lado d (+1/-1) a partir del extremo de la caja."""
     xa, xb = (x_extremo, x_extremo + d * G / 2)
-    m.box(GOMA, xa, xb, -1.19, 1.19, Z_TOPE - 0.03, Z_TOPE + 0.01)
-    m.box(GOMA, xa, xb, -1.19, 1.19, Z_PISO - 0.03, Z_PISO + 0.01)
-    for s in (1, -1):
-        m.box(GOMA, xa, xb, *sorted((s * 1.15, s * 1.19)), Z_PISO + 0.01, Z_TOPE - 0.03)
-    for k in range(1, 4):  # pliegues
-        xx = xa + d * G / 2 * k / 4
+    with m.ctx("fuelleTrasero" if d < 0 else "fuelleDelantero"):
+        m.box(GOMA, xa, xb, -1.19, 1.19, Z_TOPE - 0.03, Z_TOPE + 0.01)
+        m.box(GOMA, xa, xb, -1.19, 1.19, Z_PISO - 0.03, Z_PISO + 0.01)
         for s in (1, -1):
-            m.box(CAUCHO, xx - 0.004, xx + 0.004, *sorted((s * 1.145, s * 1.20)), Z_PISO + 0.01, Z_TOPE - 0.03)
+            m.box(GOMA, xa, xb, *sorted((s * 1.15, s * 1.19)), Z_PISO + 0.01, Z_TOPE - 0.03)
+        for k in range(1, 4):  # pliegues
+            xx = xa + d * G / 2 * k / 4
+            for s in (1, -1):
+                m.box(CAUCHO, xx - 0.004, xx + 0.004, *sorted((s * 1.145, s * 1.20)), Z_PISO + 0.01, Z_TOPE - 0.03)
 
 
 def caja_equipo(m, x0, x1, y0, y1, z0, z1, lamas=True):
@@ -973,19 +1043,56 @@ def equipo_bajo_caja(m, tipo):
             m.box(ACERO_MEC, x - 0.012, x + 0.012, *sorted((s * 0.38, s * 0.46)), zt - 0.09, zt - 0.01)  # abrazadera
 
 
+def placa_xz(m, mat, perfil, y0, y1):
+    """Sólido convexo: perfil (x, z) extruido entre y0 e y1."""
+    cx_ = sum(q[0] for q in perfil) / len(perfil)
+    cz_ = sum(q[1] for q in perfil) / len(perfil)
+    ctr_ = Vector((cx_, (y0 + y1) / 2, cz_))
+    for yy_ in (y0, y1):
+        poly_hacia(m, mat, [(q[0], yy_, q[1]) for q in perfil], Vector((0.0, yy_ - (y0 + y1) / 2, 0.0)))
+    for i in range(len(perfil)):
+        a, b = perfil[i], perfil[(i + 1) % len(perfil)]
+        quad = [(a[0], y0, a[1]), (b[0], y0, b[1]), (b[0], y1, b[1]), (a[0], y1, a[1])]
+        mid = sum((Vector(q) for q in quad), Vector((0.0, 0.0, 0.0))) / 4.0
+        poly_hacia(m, mat, quad, mid - ctr_)
+
+
+def arco_xz(xc, ancho, z0, z1, seg=10):
+    """Perfil (x, z) de un respaldo: base recta, lados verticales y remate semicircular."""
+    r = ancho / 2
+    zc = z1 - r
+    pts = [(xc + r, z0)]
+    for k in range(seg + 1):
+        t = math.pi * k / seg
+        pts.append((xc + r * math.cos(t), zc + r * math.sin(t)))
+    pts.append((xc - r, z0))
+    return pts
+
+
 def interior_bahia(m, x0, x1):
-    """Bancas de acero: una cubeta moldeada por plaza (36 plazas por coche, Vía Libre), con base y borde redondeado."""
+    """Bancas colgadas de la pared (fotos del interior renovado): tina de acero pulido con una tina naranja y un respaldo
+    con remate redondo por plaza, patas de acero en los extremos y tubo curvo de acero en cada extremo de la banca.
+    36 plazas por coche (Vía Libre)."""
     if x1 - x0 < 0.7:
         return
     plazas = min(4, int((x1 - x0 - 0.16) / 0.45))
     largo = plazas * 0.45
     xa = (x0 + x1) / 2 - largo / 2
-    with m.ctx("interior", "b"):
+    with m.ctx("asientos", "b"):
         for s in (1, -1):
-            m.box(BASTIDOR, xa, xa + largo, *sorted((s * 0.86, s * 1.19)), Z_PISO, Z_PISO + 0.34)
+            m.box(PASAMANOS, xa, xa + largo, *sorted((s * 0.84, s * 1.19)), Z_PISO + 0.22, Z_PISO + 0.34)   # tina de acero
+            for xe in (xa, xa + largo - 0.02):
+                m.box(PASAMANOS, xe, xe + 0.02, *sorted((s * 0.86, s * 1.19)), Z_PISO, Z_PISO + 0.34)        # patas laterales
+            m.box(PASAMANOS, xa, xa + largo, *sorted((s * 1.176, s * 1.19)), Z_PISO + 0.34, Z_PISO + 1.02)   # respaldo de acero
             for i in range(plazas):
-                a = xa + 0.45 * i + 0.012
-                m.box(ACERO, a, a + 0.426, *sorted((s * 0.80, s * 1.19)), Z_PISO + 0.34, Z_PISO + 0.395)
+                xc = xa + 0.45 * (i + 0.5)
+                m.cil("Asiento naranja", (xc, s * 1.01, Z_PISO + 0.350), 0.17, 0.024, "z", 28)                # tina del asiento
+                placa_xz(m, "Asiento naranja", arco_xz(xc, 0.36, Z_PISO + 0.48, Z_PISO + 0.98), *sorted((s * 1.164, s * 1.176)))
+    with m.ctx("pasamanos", "b"):
+        for s in (1, -1):
+            for xe in (xa - 0.02, xa + largo + 0.02):
+                m.tubo(PASAMANOS, [(xe, s * 0.88, Z_PISO + 0.34), (xe, s * 0.84, Z_PISO + 0.62), (xe, s * 0.84, Z_PISO + 1.05),
+                                   (xe, s * 0.93, Z_PISO + 1.30), (xe, s * 1.16, Z_PISO + 1.34)], 0.016, 10, 4)
 
 
 NOMBRE_RAIZ = {"Mc": "NM02_Coche_con_cabina_Mc", "M": "NM02_Coche_motriz_M", "R": "NM02_Coche_remolque_R",
@@ -1190,13 +1297,23 @@ def construir_coche(tipo, materiales):
     hojas = []
     for n, d in enumerate(puertas, 1):
         marco_puerta(m, d)
-        with m.ctx("interior", "b"):
+        with m.ctx("pasamanos", "b"):
             for s in (1, -1):
                 m.cil(PASAMANOS, (d, s * 0.55, (Z_PISO + Z_RIEL) / 2), 0.02, Z_RIEL - Z_PISO, "z", 12)
+            m.cil(PASAMANOS, (d, 0.0, (Z_PISO + Z_TECHO_INT) / 2), 0.022, Z_TECHO_INT - Z_PISO, "z", 12)   # poste central
+        with m.ctx("interior", "b"):
+            for s in (1, -1):
+                for sx in (-1, 1):  # topes naranjas al pie de las jambas, como en las fotos del interior
+                    xj = d + sx * 0.67
+                    placa_xz(m, "Asiento naranja", [(xj, Z_PISO), (xj + sx * 0.09, Z_PISO), (xj + sx * 0.05, Z_PISO + 0.34), (xj, Z_PISO + 0.34)],
+                             *sorted((s * 1.04, s * 1.19)))
+                    m.box(ACERO, xj + sx * 0.12, xj + sx * 0.152, *sorted((s * 1.172, s * 1.19)), Z_PISO + 0.62, Z_PISO + 1.55)  # asidero empotrado
+        with m.ctx("interior"):
+            m.cil("Calcomanía de piso", (d, 0.0, Z_PISO + 0.0025), 0.50, 0.005, "z", 48)   # calcomanía circular en el piso
         for s in (1, -1):
             for h in (-1, 1):
                 hojas.append((f"Puerta_S{s}_{n}_Hoja_{h}", d + h * 0.3375, hoja_puerta(s, 0.6275, -h)))
-    with m.ctx("interior", "b"):
+    with m.ctx("pasamanos", "b"):
         for s in (1, -1):
             m.cil(PASAMANOS, ((x_r + x_fin_pas) / 2, s * 0.55, Z_RIEL), 0.02, (x_fin_pas - x_r) - 0.6, "x", 12)
             for k in range(int((x_fin_pas - x_r - 1.2) / 0.9) + 1):  # soportes del pasamanos al techo
@@ -1211,29 +1328,32 @@ def construir_coche(tipo, materiales):
         marco_puerta(m, x_pc, 0.38, con_muro=False)
         for s in (1, -1):
             hojas.append((f"Puerta_cabina_S{s}", x_pc, hoja_puerta(s, 0.745, 0, tiene_sello=False)))
-        with m.ctx("interior"):
+        with m.ctx("cabinaInterior"):
             # mampara con puerta de paso
             m.box(MARFIL, x_mamp, x_mamp + 0.05, -1.19, -0.45, Z_PISO, Z_TECHO_INT)
             m.box(MARFIL, x_mamp, x_mamp + 0.05, 0.20, 1.19, Z_PISO, Z_TECHO_INT)
             m.box(MARFIL, x_mamp, x_mamp + 0.05, -0.45, 0.20, Z_V1, Z_TECHO_INT)
             m.box(PISO, x_mamp, x_f - 0.35, -1.19, 1.19, Z_PISO - 0.08, Z_PISO)
 
-    # piso, bastidor, techo interior
+    # piso claro, cielo interior con lámparas laterales y paneles de ventilación naranjas (fotos del interior renovado)
     with m.ctx("interior"):
-        m.box(PISO, x_r, x_fin_pas, -1.19, 1.19, Z_PISO - 0.08, Z_PISO)
+        m.box("Piso interior claro", x_r, x_fin_pas, -1.19, 1.19, Z_PISO - 0.08, Z_PISO)
+    with m.ctx("techoInterior"):
         m.box(MARFIL, x_r, x_fin_pas, -1.19, 1.19, Z_TECHO_INT - 0.03, Z_TECHO_INT)
-        m.box(LUZ_I, x_r + 0.6, x_fin_pas - 0.6, -0.12, 0.12, Z_TECHO_INT - 0.04, Z_TECHO_INT - 0.03)
-        for s in (1, -1):  # difusores de ventilación en el techo interior
-            for k in range(3):
-                xv = x_r + (x_fin_pas - x_r) * (k + 0.5) / 3
-                m.box(GOMA, xv - 0.30, xv + 0.30, s * 0.92 - 0.07, s * 0.92 + 0.07, Z_TECHO_INT - 0.04, Z_TECHO_INT - 0.03)
-                for j in range(4):
-                    y_ = s * 0.92 - 0.06 + 0.035 * j
-                    m.box(BASTIDOR, xv - 0.28, xv + 0.28, y_, y_ + 0.015, Z_TECHO_INT - 0.06, Z_TECHO_INT - 0.04)
-    with m.ctx("mecanica", "b"):
+        for s in (1, -1):  # lámparas fluorescentes a lo largo de los dos bordes
+            m.box(LUZ_I, x_r + 0.5, x_fin_pas - 0.5, *sorted((s * 0.80, s * 0.98)), Z_TECHO_INT - 0.045, Z_TECHO_INT - 0.03)
+        for k in range(3):
+            xv = x_r + (x_fin_pas - x_r) * (k + 0.5) / 3
+            m.box("Panel de ventilación naranja", xv - 0.55, xv + 0.55, -0.40, 0.40, Z_TECHO_INT - 0.045, Z_TECHO_INT - 0.03)
+            for j, r_ in enumerate((0.33, 0.27, 0.21, 0.15, 0.09)):  # difusor redondo de anillos concéntricos
+                m.cil("Panel de ventilación naranja" if j % 2 == 0 else "Rejilla naranja", (xv, 0.0, Z_TECHO_INT - 0.045 - 0.008 * (j + 0.5)),
+                      r_, 0.008, "z", 36)
+    with m.ctx("bastidor", "b"):
         m.box(BASTIDOR, x_r, x_caja_f, -1.10, 1.10, Z_PISO - 0.11, Z_PISO - 0.08)
+    with m.ctx("equipoBajoCaja", "b"):
         equipo_bajo_caja(m, tipo)
-        for xb in (-X_BOGIE, X_BOGIE):
+    for xb, gb in ((-X_BOGIE, "bogieTrasero"), (X_BOGIE, "bogieDelantero")):
+        with m.ctx(gb, "b"):
             bogie(m, xb)
 
     # techo (prisma entre el techo interior y el arco), nervaduras longitudinales como en las fotos
@@ -1259,6 +1379,7 @@ def construir_coche(tipo, materiales):
         fuelle(m, x_f, +1)
 
     if cab:
+        m.g = "frenteCabina"  # nariz, cara, luces y defensa: una pieza propia del despiece (se restablece al final)
         x_cara = x_f - 0.10  # la cara del frente queda 10 cm atrás: defensa y rejillas sobresalen sin pasar de x_f
         anillos = [anillo_nariz(x_nariz + t * (x_cara - x_nariz), sy, zt, w) for (t, sy, zt, w) in ANILLOS_NARIZ]
         nv = len(PERFIL_N)
@@ -1342,7 +1463,7 @@ def construir_coche(tipo, materiales):
 
         xb = x_mamp + 0.05
         z_tc = Z_TECHO_INT - 0.03
-        with m.ctx("interior"):
+        with m.ctx("cabinaInterior"):
             for s_ in (1, -1):  # paredes laterales oscuras desde el borde de la luna hasta la mampara
                 A_, B_ = (xg(1.84), s_ * 0.89, 1.84), (xg(2.80), s_ * 0.89, 2.80)
                 C_, D_ = (xb, s_ * 1.15, z_tc), (xb, s_ * 1.15, Z_PISO)
@@ -1387,7 +1508,7 @@ def construir_coche(tipo, materiales):
             m.cil(FUNDICION, (x_cara_en(1.90) + 0.019, y0_, 1.90), 0.020, 0.016, "x", 14)
             m.cil(ACERO, (x_cara_en(1.90) + 0.028, y0_, 1.90), 0.010, 0.006, "x", 10)
         # defensa oscura con rejillas laterales, delantal y enganche central; todo dentro de x_f para no pasar el largo publicado
-        with m.ctx("exterior", "b"):
+        with m.ctx("frenteCabina", "b"):
             m.box(FALDON, x_cara - 0.04, x_f - 0.003, -0.95, 0.95, 0.45, 0.80)
             m.box(FALDON, x_cara + 0.02, x_f - 0.03, -0.80, 0.80, 0.30, 0.46)
             for s_ in (1, -1):
@@ -1414,13 +1535,14 @@ def construir_coche(tipo, materiales):
                 m.cil(ACERO_MEC, (x_f - 0.045, s_ * 0.74, 0.355), 0.018, 0.034, "x", 12)
         poly_hacia(m, OSCURA, [(x_f - 0.0017, -0.125, 0.685), (x_f - 0.0017, 0.125, 0.685), (x_f - 0.0017, 0.0, 0.915)], (1.0, 0.0, 0.0))
         poly_hacia(m, AMARILLA, [(x_f - 0.0015, -0.10, 0.70), (x_f - 0.0015, 0.10, 0.70), (x_f - 0.0015, 0.0, 0.88)], (1.0, 0.0, 0.0))
-        with m.ctx("mecanica", "b"):
+        with m.ctx("frenteCabina", "b"):
             for s_ in (1, -1):
                 m.tubo(CAUCHO, [(x_f - 0.12, s_ * 0.13, 0.52), (x_f - 0.16, s_ * 0.22, 0.40), (x_f - 0.20, s_ * 0.30, 0.31)], 0.016, 8)
                 m.cil(LATON, (x_f - 0.20, s_ * 0.30, 0.295), 0.026, 0.045, "z", 12)         # cabeza de la manguera
                 m.cil(ACERO_MEC, (x_f - 0.20, s_ * 0.30, 0.268), 0.019, 0.012, "z", 12)
                 m.tubo(CABLE, [(x_f - 0.10, s_ * 0.06, 0.50), (x_f - 0.14, s_ * 0.10, 0.38), (x_f - 0.17, s_ * 0.14, 0.34)], 0.011, 8)  # cable eléctrico
 
+        m.g = "exterior"
     return m, hojas
 
 
@@ -1432,7 +1554,7 @@ def limpiar():
 def colecciones():
     escena = bpy.context.scene.collection
     res = {}
-    for n in ("NM02_Mc", "NM02_M", "NM02_R", "NM02_PR", "NM02_tren_9_coches", "Entorno_render"):
+    for n in ("NM02_Mc", "NM02_M", "NM02_R", "NM02_PR", "NM02_tren_9_coches", "NM02_Mc_despiece", "NM02_M_despiece", "Entorno_render"):
         c = bpy.data.collections.new(n)
         escena.children.link(c)
         res[n] = c
@@ -1465,6 +1587,90 @@ def armar_tren(cols, raices):
         for h in raices[tipo].children:
             copiar(h, e)
     return padre_total
+
+
+# Despiece (vista explotada): cada pieza funcional agrupa los objetos de uno o más grupos del coche y se desplaza como un todo.
+# (clave, nombre, descripción, grupos, desplazamiento (x, y, z) en metros). Y positivo = lado wallPos.
+DESPIECE = [
+    ("01_techo", "Techo", "Prisma del techo con las dos nervaduras de canaleta", ("roof",), (0.0, 0.0, 2.7)),
+    ("02_cielo_interior", "Cielo interior", "Panel del techo interior, lámparas a los lados y paneles naranjas de ventilación", ("techoInterior",), (0.0, 0.0, 1.5)),
+    ("03_pasamanos", "Pasamanos y postes", "Pasamanos longitudinales, soportes, postes de puerta y tubos curvos de las bancas", ("pasamanos",), (0.0, 0.0, 0.8)),
+    ("04_asientos", "Asientos", "Bancas de acero pulido con tina y respaldo naranjas por plaza", ("asientos",), (0.0, 0.0, 0.35)),
+    ("05_piso_interior", "Piso interior", "Piso claro, calcomanías circulares, topes naranjas y asideros de las puertas", ("interior",), (0.0, 0.0, 0.0)),
+    ("06_cabina_interior", "Cabina del conductor", "Revestimiento, mampara, tablero con consola y pantallas, y butaca", ("cabinaInterior",), (0.0, 0.0, 1.0)),
+    ("07_pared_pos", "Pared lateral (+Y)", "Pared de dos capas con la pintura de la librea y el panel marfil interior", ("wallPos",), (0.0, 2.2, 0.0)),
+    ("08_pared_neg", "Pared lateral (-Y)", "Pared de dos capas con la pintura de la librea y el panel marfil interior", ("wallNeg",), (0.0, -2.2, 0.0)),
+    ("09_rejillas_pos", "Rejillas de ventilación (+Y)", "Rejillas bajas y altas con lamas", ("rejillasPos",), (0.0, 2.8, 0.0)),
+    ("10_rejillas_neg", "Rejillas de ventilación (-Y)", "Rejillas bajas y altas con lamas", ("rejillasNeg",), (0.0, -2.8, 0.0)),
+    ("11_marcos_puerta_pos", "Marcos de puerta (+Y)", "Jambas, dintel, juntas y caja de la guía", ("marcosPuertaPos",), (0.0, 3.4, 0.0)),
+    ("12_marcos_puerta_neg", "Marcos de puerta (-Y)", "Jambas, dintel, juntas y caja de la guía", ("marcosPuertaNeg",), (0.0, -3.4, 0.0)),
+    ("13_ventanas_pos", "Ventanas (+Y)", "Cristal, marco con travesaño, junta, moldura interior y alféizar", ("ventanasPos",), (0.0, 4.0, 0.0)),
+    ("14_ventanas_neg", "Ventanas (-Y)", "Cristal, marco con travesaño, junta, moldura interior y alféizar", ("ventanasNeg",), (0.0, -4.0, 0.0)),
+    ("15_hojas_puerta_pos", "Hojas de puerta (+Y)", "Hojas deslizantes con su ventana; cada hoja es un nodo propio", ("hojasPos",), (0.0, 4.7, 0.0)),
+    ("16_hojas_puerta_neg", "Hojas de puerta (-Y)", "Hojas deslizantes con su ventana; cada hoja es un nodo propio", ("hojasNeg",), (0.0, -4.7, 0.0)),
+    ("17_umbrales", "Umbrales", "Umbrales de acero de las puertas", ("umbrales",), (0.0, 0.0, -0.35)),
+    ("18_bastidor", "Bastidor", "Plataforma bajo el piso", ("bastidor",), (0.0, 0.0, -0.7)),
+    ("19_equipo_bajo_caja", "Equipo bajo caja", "Cajas con lamas, tanques, tuberías y cables (ilustrativo)", ("equipoBajoCaja",), (0.0, 0.0, -1.3)),
+    ("20_bogie_trasero", "Bogie trasero", "Bogie de rodadura neumática del lado opuesto al frente", ("bogieTrasero",), (-2.2, 0.0, -2.1)),
+    ("21_bogie_delantero", "Bogie delantero", "Bogie de rodadura neumática del lado del frente", ("bogieDelantero",), (2.2, 0.0, -2.1)),
+    ("22_fuelle_trasero", "Fuelle trasero", "Media sección de fuelle del extremo trasero", ("fuelleTrasero",), (-2.0, 0.0, 0.0)),
+    ("23_fuelle_delantero", "Fuelle delantero", "Media sección de fuelle del extremo delantero (coches sin cabina)", ("fuelleDelantero",), (2.0, 0.0, 0.0)),
+    ("24_frente_cabina", "Nariz y frente de cabina", "Nariz, cara del frente con parabrisas y pantalla de destino, faros, defensa y enganche", ("frenteCabina",), (2.6, 0.0, 0.0)),
+    ("25_otros", "Otras piezas", "Lo que no entra en ninguna de las anteriores", ("exterior",), (0.0, 0.0, 0.0)),
+]
+ELEVACION_DESPIECE = 2.4   # el modelo explotado flota para que los bogies bajados no atraviesen el piso del render
+X_DESPIECE = 118.0         # el despiece se coloca delante del frente del tren, fuera de las vistas normales
+
+
+def armar_despiece(col, tipo, raiz):
+    """Copia los objetos del coche `tipo` en una jerarquía por piezas funcionales, cada una con su desplazamiento de explosión.
+    Las copias comparten la geometría ya evaluada de las originales. Devuelve (raíz, lista de piezas con sus datos)."""
+    padre = bpy.data.objects.new(f"NM02_{tipo}_despiece", None)
+    col.objects.link(padre)
+    por_grupo = {"hojasPos": [], "hojasNeg": []}
+    for ob in raiz.children:
+        partes = ob.name.split("__")
+        if ob.type == "EMPTY" and len(partes) > 1 and partes[1].startswith("Puerta_"):
+            por_grupo["hojasNeg" if "_S-1" in partes[1] else "hojasPos"].append(ob)
+        elif ob.type == "MESH" and len(partes) > 2:
+            por_grupo.setdefault(partes[1], []).append(ob)
+    sin_clasificar = [g for g in por_grupo if not any(g in p[3] for p in DESPIECE)]
+    assert not sin_clasificar, f"grupos sin pieza de despiece: {sin_clasificar}"
+    piezas = []
+    for (clave, nombre, desc, grupos, desp) in DESPIECE:
+        originales = [ob for g in grupos for ob in por_grupo.get(g, [])]
+        if not originales:
+            continue
+        e = bpy.data.objects.new(f"Pieza_{clave}", None)
+        col.objects.link(e)
+        e.parent = padre
+        e.location = Vector(desp)
+        e["nm02_pieza"] = nombre
+        e["nm02_descripcion"] = desc
+        datos = {"objetos": 0, "triangulos": 0, "materiales": set()}
+
+        def copiar(ob, p):
+            c = ob.copy()
+            c.name = ob.name[len(tipo) + 2:] if ob.name.startswith(tipo + "__") else ob.name
+            col.objects.link(c)
+            c.parent = p
+            if ob.type == "MESH":
+                datos["objetos"] += 1
+                datos["triangulos"] += sum(max(len(q.vertices) - 2, 0) for q in ob.data.polygons)
+                datos["materiales"].update(mt.name for mt in ob.data.materials if mt)
+            for h in ob.children:
+                copiar(h, c)
+
+        for ob in originales:
+            copiar(ob, e)
+        piezas.append({"id": clave, "nombre": nombre, "descripcion": desc, "grupos": list(grupos), "desplazamiento_m": list(desp),
+                       "objetos_de_malla": datos["objetos"], "triangulos": datos["triangulos"], "materiales": sorted(datos["materiales"])})
+    return padre, piezas
+
+
+def mostrar_arbol(raiz, visible):
+    for ob in [raiz] + list(raiz.children_recursive):
+        ob.hide_render = not visible
 
 
 def caja_mundo(objs):
@@ -1545,6 +1751,14 @@ def entorno(cols, materiales):
         if s > 0:  # solo del lado lejano a las cámaras: contexto de render, no va en los GLB
             m.box("Bastidor y equipos gris carbón", -L, L, *sorted((s * 1.26, s * 1.30)), 0.15, 0.50)
     objs = m.volcar("Entorno", materiales, cols["Entorno_render"])
+    return objs
+
+
+def entorno_despiece(cols, materiales):
+    """Suelo amplio y cajas de luz para las vistas del despiece; ocultos en el resto de los renders."""
+    m = Malla()
+    m.box("Techo gris claro", X_DESPIECE - 40.0, X_DESPIECE + 40.0, -40.0, 40.0, -0.40, -0.12)
+    objs = m.volcar("Entorno_despiece", materiales, cols["Entorno_render"])
     return objs
 
 
@@ -1664,6 +1878,10 @@ def luces_estudio():
     for k in range(-5, 6):  # cajas verticales frente a la cara de las cámaras: reflejos rectangulares en los costados
         caja(f"Caja_lado_{k}", (k * 14.0, -16.0, 2.6), (math.pi / 2, 0, 0), 150, 5.0, 3.2)
     caja("Caja_frente", (95.0, -4.0, 3.2), (0, math.radians(-90), 0), 450, 3.0, 6.0)
+    for o in (caja("Caja_techo_despiece", (X_DESPIECE, 0.0, 15.0), (0, 0, 0), 900, 44.0, 12.0),
+              caja("Caja_lado_despiece_neg", (X_DESPIECE, -20.0, 7.0), (math.pi / 2, 0, 0), 500, 18.0, 8.0),
+              caja("Caja_lado_despiece_pos", (X_DESPIECE, 20.0, 7.0), (-math.pi / 2, 0, 0), 500, 18.0, 8.0)):
+        o.hide_render = True  # solo se encienden en las vistas del despiece
 
 
 def camara(nombre, loc, objetivo, lente=35.0, ortho=None):
@@ -1710,7 +1928,28 @@ VISTAS = {
     14: ("14_trasera_tren", dict(loc=(-P * 4 - 8.38 - 4.8, 3.6, 1.5), obj=(-P * 4 - 6.4, -0.1, 1.95), lente=35, res=(1100, 1000))),
     15: ("15_frente_bajo", dict(loc=(P * 4 + 8.38 + 3.2, -1.6, 0.55), obj=(P * 4 + 8.0, 0.0, 0.8), lente=35, res=(1400, 800))),
     16: ("16_cabina_por_la_luna", dict(loc=(P * 4 + 8.38 + 2.6, -0.9, 2.45), obj=(P * 4 + 8.0, 0.0, 2.3), lente=40, res=(1400, 800))),
+    17: ("17_despiece_Mc_tres_cuartos", dict(loc=(X_DESPIECE + 17.0, -19.0, 10.5), obj=(X_DESPIECE + 1.0, 0.0, 3.6), lente=34, res=(1700, 960), despiece="Mc")),
+    18: ("18_despiece_Mc_lado_opuesto", dict(loc=(X_DESPIECE - 17.0, 19.0, 10.0), obj=(X_DESPIECE - 0.5, 0.0, 3.4), lente=34, res=(1700, 960), despiece="Mc")),
+    19: ("19_despiece_Mc_frente", dict(loc=(X_DESPIECE + 17.0, -10.0, 6.5), obj=(X_DESPIECE + 8.0, 0.0, 3.1), lente=32, res=(1400, 800), despiece="Mc")),
+    20: ("20_despiece_M_tres_cuartos", dict(loc=(X_DESPIECE + 16.0, -18.0, 9.5), obj=(X_DESPIECE, 0.0, 3.4), lente=34, res=(1700, 960), despiece="M")),
+    22: ("22_ventana_y_puerta_detalle", dict(loc=(P * 4 + 2.6 + 2.6, -4.6, 2.35), obj=(P * 4 + 2.6, 0.0, 2.35), lente=40, res=(1400, 800))),
+    23: ("23_piso_calcomania", dict(loc=(P * 4 - 3.4 - 1.6, -0.5, 2.9), obj=(P * 4 - 3.4, 0.0, 1.2), lente=32, res=(1200, 700))),
+    21: ("21_interior_coche_Mc", dict(loc=(P * 4 - 7.6, 0.0, 2.75), obj=(P * 4 + 5.0, 0.0, 2.45), lente=22, res=(1400, 800))),
 }
+
+
+DESPIECES = {}
+
+
+def modo_despiece(activo):
+    """Vistas del despiece: sin tren ni vía de fondo, con el suelo amplio y las cajas de luz propias."""
+    for ob in bpy.data.objects:
+        if ob.name.startswith("Entorno__"):
+            ob.hide_render = activo
+        elif ob.name.startswith(("Entorno_despiece", "Caja_techo_despiece", "Caja_lado_despiece")):
+            ob.hide_render = not activo
+    for ob in bpy.data.collections["NM02_tren_9_coches"].all_objects:
+        ob.hide_render = activo
 
 
 def renderizar(salida, vistas, muestras):
@@ -1726,18 +1965,27 @@ def renderizar(salida, vistas, muestras):
         extra = None
         if k == 6:
             extra = luz_area("Relleno_interior", (P * 2, 0.0, 3.25), 600, 2.0)
+        if k == 21:
+            extra = luz_area("Relleno_interior", (P * 4, 0.0, 3.25), 600, 2.0)
+        desp = cfg.get("despiece")
+        if desp:
+            mostrar_arbol(DESPIECES[desp], True)
+            modo_despiece(True)
         sc.render.filepath = os.path.abspath(os.path.join(salida, "renders", nombre + ".png"))
         bpy.ops.render.render(write_still=True)
         print("render", nombre, flush=True)
         if extra:
             bpy.data.objects.remove(extra)
+        if desp:
+            mostrar_arbol(DESPIECES[desp], False)
+            modo_despiece(False)
 
 
 # ---------------------------------------------------------------- principal
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default="assets-source/nm02_linea2")
-    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16")
+    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22")
     ap.add_argument("--muestras", type=int, default=48)
     ap.add_argument("--librea", choices=("referencia", "blanca", "naranja"), default="referencia",
                     help="referencia: pintura vista en las fotos que aportó la persona usuaria (cabina blanca, banda naranja, "
@@ -1761,6 +2009,7 @@ def main():
     TEX_DIR = os.path.abspath(os.path.join(a.salida, "texturas"))
     generar_texturas(TEX_DIR)
     generar_texturas_pintura(TEX_DIR)
+    generar_calcomania(TEX_DIR)
     materiales = crear_materiales()
     cols = colecciones()
 
@@ -1786,6 +2035,10 @@ def main():
         objs_por_tipo[tipo] = [raiz] + objs
         raices[tipo] = raiz
     padre = armar_tren(cols, raices)
+    despieces, piezas_despiece = {}, {}
+    for tipo in ("Mc", "M"):
+        despieces[tipo], piezas_despiece[tipo] = armar_despiece(cols[f"NM02_{tipo}_despiece"], tipo, raices[tipo])
+    DESPIECES.update(despieces)
     bpy.context.view_layer.update()
 
     resumen = {
@@ -1823,8 +2076,17 @@ def main():
     ruta_tren = os.path.abspath(os.path.join(a.salida, "NM02_tren_9_coches.glb"))
     exportar(ruta_tren, todos_tren)
     renombrar_glb(ruta_tren)
-    for nm in ("NM02_Mc", "NM02_M", "NM02_R", "NM02_PR", "NM02_tren_9_coches"):
+    for tipo in ("Mc", "M"):  # despiece: cada pieza funcional es un nodo con su desplazamiento de explosión
+        ruta_d = os.path.abspath(os.path.join(a.salida, f"NM02_{tipo}_despiece.glb"))
+        exportar(ruta_d, list(cols[f"NM02_{tipo}_despiece"].all_objects))
+        renombrar_glb(ruta_d, tipo)
+    for nm in ("NM02_Mc", "NM02_M", "NM02_R", "NM02_PR", "NM02_tren_9_coches", "NM02_Mc_despiece", "NM02_M_despiece"):
         resumen.setdefault("archivos", []).append(nm + ".glb")
+    resumen["despiece"] = {
+        "nota": "Vista explotada: cada pieza es un nodo Pieza_<id> con su desplazamiento en metros (sistema de Blender: X largo, Y ancho, Z arriba); "
+                "en el GLB el eje vertical es Y. Con los desplazamientos en cero el coche queda armado.",
+        "coches": piezas_despiece,
+    }
     with open(os.path.join(a.salida, "NM02_modelo.json"), "w", encoding="utf-8") as f:
         json.dump(resumen, f, ensure_ascii=False, indent=1)
         f.write("\n")
@@ -1834,7 +2096,12 @@ def main():
         raices[tipo].location.y = 12.0 + 4.0 * k
         for ob in objs_por_tipo[tipo]:
             ob.hide_render = True
+    for tipo in ("Mc", "M"):  # el despiece se coloca delante del tren y se enciende solo en sus vistas
+        despieces[tipo].location = (X_DESPIECE, 0.0, ELEVACION_DESPIECE)
+        mostrar_arbol(despieces[tipo], False)
     if not a.sin_render:
+        for ob in entorno_despiece(cols, materiales):
+            ob.hide_render = True
         entorno(cols, materiales)
         preparar_render(muestras=a.muestras)
         renderizar(a.salida, [int(x) for x in a.vistas.split(",") if x], a.muestras)
