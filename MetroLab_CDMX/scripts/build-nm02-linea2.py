@@ -54,7 +54,8 @@ SUPUESTOS = [
     "Ventanas: una fija de 1.20 m de ancho por tramo entre puertas, con marco gris claro de 4.5 cm de esquinas redondeadas por fuera y por dentro, un travesaño a un 42 % de la altura contado desde arriba, junta de goma oscura por fuera, moldura oscura por dentro y cristal tintado semitransparente hundido 1.8 cm (las fotos las muestran así), rejillas de ventilación altas pintadas de naranja (dos en el tramo trasero largo del Mc), con alféizar a 2.05 m y borde alto a 2.90 m; ventana de las hojas de puerta de 1.80 a 3.02 m, con esquinas redondeadas y junta de goma. Reparto medido a ojo sobre las fotos que aportó la persona usuaria (alternan puerta, ventana, puerta), sin cotas.",
     "Pintura por defecto (--librea referencia), tomada de las fotos y capturas aportadas: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la banda de ventanas, parte baja gris plata hasta el alféizar (z = 2.0 m), banda naranja desde ahí hasta el techo, puertas gris oscuro, faldón gris oscuro. Los tonos y proporciones se midieron a ojo; la ficha en español de Wikipedia describe otra pintura (blanca con franja naranja), que queda como --librea blanca. Con --librea naranja sale todo naranja. Los colores base del naranja (251, 122, 5 en la foto mejor iluminada), el gris plata (186, 191, 196) y el blanco se ajustaron midiendo las fotos aportadas; la iluminación de estudio de los renders no es la de las fotos, así que los tonos no coinciden píxel a píxel.",
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
-    "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
+    "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho. Neumático con flancos nervados, ranuras y tacos en las dos bandas exteriores (esquinas duras sin bisel); rin con labio, disco hundido, plato, cubo con tapa abombada, diez tuercas hexagonales con arandela y válvula; rueda de acero de emergencia sobre el riel con pestaña interior y nervios; discos de freno con cubo y tornillos, pinzas de dos cachetes con pistones y manguera; eje con cajas de rodamiento y trenza a tierra; reductor con carcasa nervada, caja de engranes con tapa, respiradero y tapón de drenaje; larguero en doble T con nervios; cuatro suspensiones neumáticas con fuelle de dos pliegues, anillo central y conexión de aire; amortiguadores inclinados; barra estabilizadora; motor central de tracción con aletas, tapas de extremo con tornillos, caja de bornes con prensaestopas y cables, pies atornillados, caja de sensor y un cardán corto con bridas hacia cada reductor; ruedas guía con neumático; zapatas colectoras con aislador de faldones y placa de desgaste. Todo ilustrativo: no hay planos públicos del bogie, y el reparto del motor, los reductores y los cardanes es una decisión de modelado, no el arreglo real.",
+    "Paredes (décima pasada): juntas verticales de chapa cada 1.33 m (la separación de las columnas de tono de la pintura), por fuera una tira oscura y por dentro un tapajuntas de metal con dos tornillos; dos nervios horizontales y un borde de acero en el faldón; una tapa de inspección con cuatro tornillos y cierre de cuarto de vuelta bajo cada rejilla baja; canaleta blanca con su junta oscura bajo el borde del techo; zócalo de metal en el panel interior. Todo queda dentro de los 7 mm que las jambas y los marcos ya sobresalen de la pared (ancho total 2.52 m). Posiciones, tamaños y cantidad inventados a ojo sobre las fotos aportadas (que no muestran ese detalle de cerca): son ilustrativos.",
     "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
     "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, un labio gris plata saliente (dos óvalos unidos por la franja baja, con ranura oscura alrededor, como en las fotos) con dos faros por óvalo (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), sin placa de número, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y brida atornillada, topes de goma, triángulo amarillo con borde negro, mangueras de aire con cabeza y cable eléctrico, borde negro serigrafiado en la luna, juntas bajo los óvalos y boquillas del lavaparabrisas. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
     "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, manija en la hoja de la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. La pintura naranja, blanca y plata lleva además texturas procedurales (ondulación suave de la chapa, moteado de tono, vetas de lluvia y ensuciado hacia abajo, rugosidad variable, tono distinto por tramo de chapa de 1.33 m, ondulación con más amplitud que en la versión anterior). La pantalla de destino es una matriz de puntos LED encendidos, sin texto. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
@@ -118,6 +119,12 @@ MATERIALES = {
     "Cable gris": ((0.19, 0.21, 0.20, 1.0), 0.1, 0.76, None),
     "Conexiones laton": ((0.37, 0.26, 0.10, 1.0), 0.65, 0.43, None),
     "Etiquetas precaucion": ((0.80, 0.55, 0.04, 1.0), 0.0, 0.70, None),
+    "Neumático": ((0.022, 0.022, 0.024, 1.0), 0.0, 0.72, None),
+    "Aislador cerámico": ((0.62, 0.57, 0.44, 1.0), 0.0, 0.34, None, 0.2, 0.2),
+    "Tornillería": ((0.58, 0.60, 0.62, 1.0), 0.9, 0.30, None),
+    "Fundicion lisa": ((0.07, 0.09, 0.10, 1.0), 0.55, 0.68, None),
+    "Junta de panel": ((0.025, 0.025, 0.03, 1.0), 0.0, 0.60, None),
+    "Zócalo interior": ((0.20, 0.21, 0.22, 1.0), 0.45, 0.42, None),
 }
 
 
@@ -392,8 +399,9 @@ BISEL = {
     "Acero inoxidable cepillado": (0.003, 2),
     "Techo gris claro": (0.004, 2),
     "Pasamanos acero pulido": (0.002, 1),
-    "Acero mecanico": (0.004, 2),
-    "Fundicion oscura": (0.005, 2),
+    "Acero mecanico": (0.003, 1),
+    "Fundicion oscura": (0.004, 1),
+    "Conexiones laton": (0.0015, 1),
     "Pintura plata exterior": (0.004, 2),
 }
 VENT = {1: "ventanasPos", -1: "ventanasNeg"}
@@ -458,7 +466,7 @@ class Malla:
         q(mat, (x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1))
         q(mat, (x0, y0, z0), (x0, y1, z0), (x1, y1, z0), (x1, y0, z0))
 
-    def cil(self, mat, centro, radio, largo, eje="y", segs=24, tapas=True, radio2=None):
+    def cil(self, mat, centro, radio, largo, eje="y", segs=24, tapas=True, radio2=None, suave=True):
         """Cilindro con eje x, y o z, centrado en `centro`."""
         cx, cy, cz = centro
         r2 = radio if radio2 is None else radio2
@@ -481,7 +489,7 @@ class Malla:
             j = (i + 1) % segs
             try:
                 f = b.faces.new((v0[i], v0[j], v1[j], v1[i]))
-                f.smooth = True
+                f.smooth = suave
                 creadas.append(f)
             except ValueError:
                 pass
@@ -528,6 +536,81 @@ class Malla:
                 f.smooth = True
                 f.normal_update()
                 if f.normal.dot(f.calc_center_median() - Vector(p((ang[k] + ang[k2]) / 2, rc, tc))) < 0:
+                    f.normal_flip()
+
+    def revolver_perfil(self, mat, centro, eje, perfil, segs=32, umbral=35.0):
+        """Sólido de revolución con un perfil cerrado cualquiera, también cóncavo (ranuras, pliegues): pares (radio, posición a lo largo
+        del eje). El sentido del lazo da igual: las caras salen hacia afuera. Una esquina más cerrada que `umbral` grados lleva vértices
+        propios para quedar dura sin bisel; el resto se suaviza. Un radio cero toca el eje sin caras degeneradas."""
+        cx, cy, cz = centro
+        b = self._b(mat)
+        n = len(perfil)
+        area = sum(perfil[i][0] * perfil[(i + 1) % n][1] - perfil[(i + 1) % n][0] * perfil[i][1] for i in range(n))
+        if area < 0:
+            perfil = list(perfil)[::-1]
+
+        def p(a, r, t):
+            u, v = math.cos(a) * r, math.sin(a) * r
+            if eje == "y":
+                return (cx + u, cy + t, cz + v)
+            if eje == "x":
+                return (cx + t, cy + u, cz + v)
+            return (cx + u, cy + v, cz + t)
+
+        def vec(a, nr, nt):
+            u, v = math.cos(a) * nr, math.sin(a) * nr
+            if eje == "y":
+                return Vector((u, nt, v))
+            if eje == "x":
+                return Vector((nt, u, v))
+            return Vector((u, v, nt))
+
+        def dir_(i, j):
+            dr, dt = perfil[j][0] - perfil[i][0], perfil[j][1] - perfil[i][1]
+            ln = math.hypot(dr, dt)
+            return (dr / ln, dt / ln) if ln > 1e-12 else (0.0, 0.0)
+
+        duro = []
+        for i in range(n):
+            a_, b_ = dir_((i - 1) % n, i), dir_(i, (i + 1) % n)
+            cs = max(-1.0, min(1.0, a_[0] * b_[0] + a_[1] * b_[1]))
+            duro.append(math.degrees(math.acos(cs)) > umbral)
+        ang = [2 * math.pi * k / segs for k in range(segs)]
+        anillos = {}
+
+        def anillo(i, lado):
+            clave = (i, lado) if duro[i] else (i, "m")
+            if clave not in anillos:
+                r, t = perfil[i]
+                if r < 1e-6:  # punto sobre el eje: un solo vértice para todo el anillo
+                    v = b.verts.new(p(0.0, 0.0, t))
+                    anillos[clave] = [v] * segs
+                else:
+                    anillos[clave] = [b.verts.new(p(a, r, t)) for a in ang]
+            return anillos[clave]
+
+        for i in range(n):
+            j = (i + 1) % n
+            dr, dt = dir_(i, j)
+            if abs(dr) + abs(dt) < 1e-12 or (perfil[i][0] < 1e-6 and perfil[j][0] < 1e-6):
+                continue
+            r0, r1 = anillo(i, "out"), anillo(j, "in")
+            for k in range(segs):
+                k2 = (k + 1) % segs
+                vs = []
+                for v in (r0[k], r0[k2], r1[k2], r1[k]):
+                    if v not in vs:
+                        vs.append(v)
+                if len(vs) < 3:
+                    continue
+                try:
+                    f = b.faces.new(vs)
+                except ValueError:
+                    continue
+                f.smooth = True
+                f.normal_update()
+                am = (ang[k] + ang[k2]) / 2 if k2 else ang[k] + math.pi / segs
+                if f.normal.dot(vec(am, dt, -dr)) < 0:
                     f.normal_flip()
 
     def tubo(self, mat, pts, radio, segs=8, sub=6):
@@ -688,6 +771,9 @@ CAUCHO = "Caucho mangueras"
 CABLE = "Cable gris"
 LATON = "Conexiones laton"
 ETIQUETA = "Etiquetas precaucion"
+JUNTA = "Junta de panel"
+ZOCALO = "Zócalo interior"
+PASO_PANEL = 4.0 / 3.0  # separación de las chapas: la misma de las columnas de tono de la pintura (1.33 m)
 VENTANA_ANCHO = 1.20  # cristal fijo entre puertas (en las fotos hay uno por tramo, del ancho aproximado de una puerta)
 
 
@@ -700,11 +786,64 @@ def capa(m, x0, x1, y0, y1, z0, z1):
 
 
 def muro(m, x0, x1, z0, z1):
-    """Pared de dos capas (pintura por fuera, panel marfil por dentro), un objeto por lado."""
+    """Pared de dos capas (pintura por fuera, panel marfil por dentro), un objeto por lado, con las juntas de chapa, los nervios
+    del faldón, la canaleta del borde del techo y el zócalo interior."""
     for s in (1, -1):
         with m.ctx(LADO[s]):
             capa(m, x0, x1, *sorted((s * (HC - 0.03), s * HC)), z0, z1)
             m.box(MARFIL, x0, x1, *sorted((s * 1.19, s * (HC - 0.03))), z0, z1)
+    juntas_panel(m, x0, x1, z0, z1)
+    detalles_muro(m, x0, x1, z0, z1)
+
+
+def juntas_panel(m, x0, x1, z0, z1):
+    """Juntas verticales entre chapas, por fuera (tira oscura de 2.8 mm, 0.8 mm saliente) y por dentro (tapajuntas de metal de 3 cm con dos
+    tornillos sobre el panel marfil). Caen cada 1.33 m, donde la textura de la pintura cambia de tono de chapa."""
+    k0 = int(math.ceil((x0 + 0.03) / PASO_PANEL))
+    k1 = int(math.floor((x1 - 0.03) / PASO_PANEL))
+    for k in range(k0, k1 + 1):
+        x = k * PASO_PANEL
+        for s in (1, -1):
+            with m.ctx(LADO[s]):
+                za, zb = max(z0, 0.99), min(z1, Z_TOPE - 0.06)
+                if zb - za > 0.05:
+                    m.box(JUNTA, x - 0.0014, x + 0.0014, *sorted((s * HC, s * (HC + 0.0008))), za, zb)
+                zi, zj = max(z0, Z_PISO + 0.24), min(z1, Z_TECHO_INT - 0.12)
+                if zj - zi > 0.05:  # por dentro, tapajuntas de metal con tornillos arriba y abajo
+                    m.box(ZOCALO, x - 0.015, x + 0.015, *sorted((s * 1.19, s * (1.19 - 0.004))), zi, zj)
+                    if zj - zi > 0.4:
+                        for zz in (zi + 0.07, zj - 0.07):
+                            perno(m, (x, s * (1.19 - 0.006), zz), 0.006, 0.004, "y")
+
+
+def detalles_muro(m, x0, x1, z0, z1):
+    """Dos nervios horizontales y un borde de acero en el faldón, canaleta blanca con su junta oscura bajo el borde del techo y zócalo
+    de metal en el panel interior."""
+    for s in (1, -1):
+        with m.ctx(LADO[s]):
+            if z0 <= 0.80:
+                for zb in (0.855, 0.925):
+                    m.box(FALDON, x0, x1, *sorted((s * HC, s * (HC + 0.004))), zb, zb + 0.014)
+                with m.ctx(k="b"):
+                    m.box(ACERO, x0, x1, *sorted((s * HC, s * (HC + 0.005))), 0.78, 0.795)
+            if z1 >= Z_TOPE - 1e-6:
+                m.box(BLANCA, x0, x1, *sorted((s * HC, s * (HC + 0.006))), Z_TOPE - 0.045, Z_TOPE)
+                m.box(JUNTA, x0, x1, *sorted((s * HC, s * (HC + 0.0008))), Z_TOPE - 0.05, Z_TOPE - 0.045)
+            za, zb = max(z0, Z_PISO), min(z1, Z_PISO + 0.22)
+            if zb - za > 0.01:
+                m.box(ZOCALO, x0, x1, *sorted((s * 1.19, s * (1.19 - 0.012))), za, zb)
+
+
+def tapa_servicio(m, c):
+    """Tapa de inspección en el faldón: placa con cuatro tornillos y un cierre de cuarto de vuelta, centrada en x = c."""
+    for s in (1, -1):
+        with m.ctx(LADO[s], "b"):
+            m.box(PUERTA, c - 0.20, c + 0.20, *sorted((s * HC, s * (HC + 0.004))), 0.815, 0.945)
+            m.box(ACERO, c - 0.022, c + 0.022, *sorted((s * (HC + 0.004), s * (HC + 0.007))), 0.865, 0.895)
+        with m.ctx(LADO[s]):
+            for dx in (-0.165, 0.165):
+                for z in (0.835, 0.925):
+                    perno(m, (c + dx, s * (HC + 0.0055), z), 0.0065, 0.003, "y")
 
 
 def vidrio(m, x0, x1, z0, z1, y, mat=CRISTAL, grupo=None):
@@ -798,6 +937,8 @@ def bahia(m, x0, x1):
         muro(m, a, b, Z_V1, Z_TOPE)
         ventana(m, a, b)
         rejillas(m, a, b)
+        for dx in (-0.27, 0.27):
+            tapa_servicio(m, (a + b) / 2 + dx)
         cursor = b
     muro(m, cursor, x1, 0.78, Z_TOPE)
 
@@ -925,53 +1066,259 @@ def flanco_cabina(m, x0, x1, xp0, xp1, x_dd):
 
 
 # ---------------------------------------------------------------- mecánica bajo caja (con bisel y sombreado suave)
-PERFIL_LLANTA = [(0.25, -0.105), (0.40, -0.108), (0.43, -0.09), (0.44, -0.05), (0.44, 0.05), (0.43, 0.09), (0.40, 0.108),
-                 (0.25, 0.105)]
+NEUMATICO = "Neumático"
+TORNILLO = "Tornillería"
+FUND_LISA = "Fundicion lisa"
+AISLADOR = "Aislador cerámico"
+# Perfil del neumático (radio, posición a lo largo del eje; + = hacia afuera del tren). Flanco con dos nervios, hombros, dos bandas
+# exteriores bajas para los tacos, nervio central con una ranura fina. Radio máximo 0.44 m (R_LLANTA).
+_MITAD_NEU = [(0.250, 0.1035), (0.268, 0.1075), (0.290, 0.1090), (0.312, 0.1090), (0.318, 0.1115), (0.334, 0.1115), (0.340, 0.1090),
+              (0.370, 0.1085), (0.405, 0.1040), (0.422, 0.0960), (0.4320, 0.0880),
+              (0.4320, 0.0560), (0.4400, 0.0560), (0.4400, 0.0040), (0.4330, 0.0040)]
+PERFIL_NEUMATICO = _MITAD_NEU + [(r, -t) for (r, t) in reversed(_MITAD_NEU)]
+
+
+def perno(m, centro, radio, largo, eje):
+    """Cabeza hexagonal de tornillo o tuerca: caras planas y sin bisel (cuesta 20 triángulos)."""
+    with m.ctx(k=""):
+        m.cil(TORNILLO, centro, radio, largo, eje, 6, suave=False)
+
+
+def tubo_(m, mat, pts, radio, segs=8, sub=6):
+    """Manguera o cable en modo plano: el sombreado suave sale de los vértices compartidos y el bisel por ángulo triplicaría los triángulos."""
+    with m.ctx(k=""):
+        m.tubo(mat, pts, radio, segs, sub)
+
+
+def chico(m, mat, centro, radio, largo, eje, segs=12):
+    """Cilindro pequeño sin bisel (arandelas, bridas, tapones, pistones): crestas duras por las normales de las tapas."""
+    with m.ctx(k=""):
+        m.cil(mat, centro, radio, largo, eje, segs)
+
+
+def caja_rot(m, mat, c, a, u0, u1, v0, v1, y0, y1, fondo=True):
+    """Caja girada un ángulo `a` alrededor de un eje paralelo a Y que pasa por c = (x, z): u va a lo largo del radio (ángulo a medido
+    en el plano x-z desde +X hacia +Z), v es tangencial."""
+    ca, sa = math.cos(a), math.sin(a)
+    if y0 > y1:
+        y0, y1 = y1, y0
+
+    def P(u, v, y):
+        return (c[0] + u * ca - v * sa, y, c[1] + u * sa + v * ca)
+
+    eu, ev = (ca, 0.0, sa), (-sa, 0.0, ca)
+    caras = [((u1, v0, y0), (u1, v1, y0), (u1, v1, y1), (u1, v0, y1), eu),
+             ((u0, v0, y0), (u0, v1, y0), (u0, v1, y1), (u0, v0, y1), (-eu[0], 0.0, -eu[2])),
+             ((u0, v1, y0), (u1, v1, y0), (u1, v1, y1), (u0, v1, y1), ev),
+             ((u0, v0, y0), (u1, v0, y0), (u1, v0, y1), (u0, v0, y1), (-ev[0], 0.0, -ev[2])),
+             ((u0, v0, y1), (u1, v0, y1), (u1, v1, y1), (u0, v1, y1), (0.0, 1.0, 0.0)),
+             ((u0, v0, y0), (u1, v0, y0), (u1, v1, y0), (u0, v1, y0), (0.0, -1.0, 0.0))]
+    for (p0, p1, p2, p3, d) in (caras if fondo else caras[:1] + caras[2:]):
+        poly_hacia(m, mat, [P(*p0), P(*p1), P(*p2), P(*p3)], d)
+
+
+def llanta(m, xa, s):
+    """Rueda de rodadura del lado s: neumático con tacos y ranuras, rin con labio, plato y cubo con tapa, diez tuercas con arandela y
+    válvula con tapón."""
+    yc, zc = s * 1.02, R_LLANTA
+
+    def Y(t):
+        return yc + s * t
+
+    with m.ctx(k=""):  # esquinas duras por vértices propios, sin bisel
+        m.revolver_perfil(NEUMATICO, (xa, yc, zc), "y", [(r, s * t) for (r, t) in PERFIL_NEUMATICO], 44)
+        n_t = 40
+        for banda in (1, -1):  # tacos en las dos bandas bajas, escalonados entre sí
+            t0, t1 = sorted((banda * 0.0600, banda * 0.0860))
+            for k in range(n_t):
+                a = 2 * math.pi * (k + (0.5 if banda > 0 else 0.0)) / n_t
+                caja_rot(m, NEUMATICO, (xa, zc), a, 0.4305, 0.4400, -0.0235, 0.0235, Y(t0), Y(t1), fondo=False)
+    m.cil(ACERO_MEC, (xa, Y(-0.005), zc), 0.2555, 0.19, "y", 24)                                            # barril del rin
+    m.revolver_perfil(ACERO_MEC, (xa, yc, zc), "y", [(0.250, s * 0.1005), (0.272, s * 0.1005), (0.278, s * 0.1065),
+                                                     (0.272, s * 0.1125), (0.250, s * 0.1125)], 32)           # labio
+    chico(m, FALDON, (xa, Y(0.094), zc), 0.250, 0.012, "y", 28)                                           # disco hundido
+    m.cil(ACERO, (xa, Y(0.1045), zc), 0.205, 0.009, "y", 28)                                              # plato
+    m.cil(ACERO_MEC, (xa, Y(0.1155), zc), 0.088, 0.013, "y", 24)                                          # cubo
+    m.revolver_perfil(ACERO, (xa, yc, zc), "y", [(0.0, s * 0.122), (0.060, s * 0.122), (0.054, s * 0.130), (0.034, s * 0.1355),
+                                                 (0.0, s * 0.1375)], 20)                                   # tapa abombada del cubo
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        xx, zz = xa + 0.145 * math.cos(a), zc + 0.145 * math.sin(a)
+        chico(m, TORNILLO, (xx, Y(0.1105), zz), 0.0225, 0.003, "y", 12)                                     # arandela
+        perno(m, (xx, Y(0.1185), zz), 0.0175, 0.013, "y")                                          # tuerca hexagonal
+    av = math.radians(-40)
+    chico(m, LATON, (xa + 0.232 * math.cos(av), Y(0.116), zc + 0.232 * math.sin(av)), 0.006, 0.032, "y", 8)   # vástago de la válvula
+    chico(m, LATON, (xa + 0.232 * math.cos(av), Y(0.1335), zc + 0.232 * math.sin(av)), 0.009, 0.010, "y", 8)  # tapón
+
+
+def rueda_seguridad(m, xa, s):
+    """Rueda guía de acero (de emergencia) sobre el riel: banda de rodadura, pestaña por el lado interior, alma con ocho nervios y cubo."""
+    with m.ctx(k=""):
+        yc, zc = s * 0.7175, R_LLANTA
+        m.revolver_perfil(FUND_LISA, (xa, yc, zc), "y", [(0.330, -0.060), (0.395, -0.060), (0.405, -0.050), (0.405, 0.050),
+                                                         (0.395, 0.060), (0.330, 0.060)], 32)
+        m.revolver_perfil(FUND_LISA, (xa, yc, zc), "y", [(0.400, s * -0.085), (0.428, s * -0.085), (0.440, s * -0.073), (0.440, s * -0.062),
+                                                         (0.400, s * -0.062)], 32)                             # pestaña
+        m.cil(FUND_LISA, (xa, yc, zc), 0.335, 0.028, "y", 28)                                                 # alma
+        m.cil(TORNILLO, (xa, yc, zc), 0.125, 0.15, "y", 24)                                                  # cubo
+        for k in range(8):
+            caja_rot(m, FUND_LISA, (xa, zc), 2 * math.pi * k / 8, 0.12, 0.335, -0.012, 0.012,
+                     yc + s * -0.046, yc + s * -0.012)                                                          # nervios del alma
+
+
+def freno(m, xa, s):
+    """Disco con cubo y tornillos, pinza con dos cachetes, pistones, purgador y manguera."""
+    yd, zc = s * 0.895, R_LLANTA
+    m.revolver_perfil(ACERO_MEC, (xa, yd, zc), "y", [(0.118, -0.012), (0.190, -0.012), (0.190, 0.012), (0.118, 0.012)], 30)
+    chico(m, TORNILLO, (xa, yd, zc), 0.122, 0.010, "y", 28)
+    chico(m, TORNILLO, (xa, yd, zc), 0.070, 0.055, "y", 20)
+    for k in range(10):
+        a = 2 * math.pi * k / 10
+        perno(m, (xa + 0.092 * math.cos(a), yd + s * 0.008, zc + 0.092 * math.sin(a)), 0.009, 0.010, "y")
+    a = 0.9
+    ca, sa = math.cos(a), math.sin(a)
+    for (y0, y1) in ((yd - 0.032, yd - 0.012), (yd + 0.012, yd + 0.032)):
+        caja_rot(m, FUNDICION, (xa, zc), a, 0.110, 0.205, -0.055, 0.055, y0, y1)                         # cachetes
+    caja_rot(m, FUNDICION, (xa, zc), a, 0.195, 0.222, -0.055, 0.055, yd - 0.032, yd + 0.032)             # puente
+    for yy in (yd - 0.040, yd + 0.040):
+        chico(m, TORNILLO, (xa + 0.15 * ca, yy, zc + 0.15 * sa), 0.021, 0.012, "y", 14)                    # tapas de los pistones
+    chico(m, LATON, (xa + 0.226 * ca, yd, zc + 0.226 * sa + 0.004), 0.007, 0.022, "z", 8)                   # purgador
+    tubo_(m, CAUCHO, [(xa + 0.20 * ca, yd, zc + 0.20 * sa + 0.01), (xa + 0.12, s * 0.80, 0.84), (xa + 0.02, s * 0.67, 0.93)], 0.012, 6, 3)
+
+
+def eje_y_reductor(m, xa, ax):
+    """Eje, cajas de rodamiento con ménsula a los largueros, carcasa del diferencial con nervios, caja de engranes con tapa, tornillos,
+    respiradero y tapón de drenaje."""
+    zc = R_LLANTA
+    m.cil(ACERO_MEC, (xa, 0.0, zc), 0.07, 2.04, "y", 14)
+    for s in (1, -1):
+        m.cil(FUNDICION, (xa, s * 0.83, zc), 0.105, 0.10, "y", 20)                                       # caja de rodamiento
+        m.box(FUNDICION, xa - 0.09, xa + 0.09, *sorted((s * 0.62, s * 0.80)), 0.40, 0.60)                # ménsula al larguero
+        tubo_(m, CABLE, [(xa + 0.06, s * 0.84, 0.55), (xa + 0.20, s * 0.72, 0.62), (xa + 0.16, s * 0.62, 0.79)], 0.009, 6, 3)  # trenza a tierra
+    m.revolver_perfil(FUNDICION, (xa, 0.0, zc), "y", [(0.06, -0.26), (0.13, -0.26), (0.19, -0.20), (0.225, -0.10), (0.225, 0.10),
+                                                      (0.19, 0.20), (0.13, 0.26), (0.06, 0.26)], 28)     # carcasa
+    for t in (-0.15, -0.075, 0.075, 0.15):
+        chico(m, FUND_LISA, (xa, t, zc), 0.234, 0.010, "y", 24)                                            # nervios de enfriamiento
+    m.box(FUNDICION, xa - 0.17, xa + 0.17, -0.14, 0.14, zc + 0.06, 0.94)                                 # caja de engranes
+    m.box(FUNDICION, xa - 0.19, xa + 0.19, -0.15, 0.15, 0.94, 0.98)                                      # brida superior
+    chico(m, TORNILLO, (xa, -0.1525, 0.74), 0.075, 0.013, "y", 20)                                         # tapa de inspección
+    for k in range(6):
+        a = 2 * math.pi * k / 6
+        perno(m, (xa + 0.058 * math.cos(a), -0.163, 0.74 + 0.058 * math.sin(a)), 0.0085, 0.008, "y")
+    chico(m, LATON, (xa, 0.0, 1.0), 0.014, 0.03, "z", 10)                                                   # respiradero
+    chico(m, LATON, (xa, 0.0, zc - 0.232), 0.018, 0.02, "z", 6)                                             # tapón de drenaje
+    chico(m, TORNILLO, (xa, 0.1525, 0.68), 0.020, 0.013, "y", 14)                                          # mirilla de aceite
+
+
+def motor(m, xc):
+    """Motor de tracción central: carcasa con aletas y juntas, tapas de extremo con tornillos y tapa de rodamiento, caja de bornes con
+    prensaestopas y cables, pies atornillados, caja de sensor y un cardán corto con bridas hacia cada reductor."""
+    zm = 0.86
+    m.cil(FUNDICION, (xc, 0.0, zm), 0.20, 0.74, "x", 24)
+    for k in range(14):
+        chico(m, FUND_LISA, (xc - 0.30 + 0.0462 * k, 0.0, zm), 0.218, 0.012, "x", 20)
+    for sx in (-1, 1):
+        m.revolver_perfil(FUNDICION, (xc, 0.0, zm), "x", [(0.0, sx * 0.37), (0.195, sx * 0.37), (0.190, sx * 0.395), (0.165, sx * 0.425),
+                                                          (0.14, sx * 0.44), (0.0, sx * 0.44)], 28)       # tapa de extremo
+        chico(m, TORNILLO, (xc + sx * 0.45, 0.0, zm), 0.095, 0.020, "x", 20)                              # tapa del rodamiento
+        for k in range(6):
+            a = 2 * math.pi * k / 6
+            perno(m, (xc + sx * 0.462, 0.118 * math.cos(a), zm + 0.118 * math.sin(a)), 0.011, 0.012, "x")
+        chico(m, TORNILLO, (xc + sx * 0.47, 0.0, zm), 0.05, 0.06, "x", 16)                                # punta del eje
+        chico(m, TORNILLO, (xc + sx * 0.51, 0.0, zm), 0.066, 0.020, "x", 20)                              # brida del motor
+        chico(m, TORNILLO, (xc + sx * 0.53, 0.0, zm), 0.066, 0.020, "x", 20)                              # brida del cardán
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.26
+            perno(m, (xc + sx * 0.52, 0.048 * math.cos(a), zm + 0.048 * math.sin(a)), 0.008, 0.050, "x")
+        chico(m, TORNILLO, (xc + sx * 0.66, 0.0, zm), 0.028, 0.24, "x", 14)                               # eje del cardán
+        chico(m, TORNILLO, (xc + sx * 0.79, 0.0, zm), 0.066, 0.020, "x", 20)                              # brida del reductor
+        chico(m, TORNILLO, (xc + sx * 0.81, 0.0, zm), 0.066, 0.020, "x", 20)
+        for k in range(6):
+            a = 2 * math.pi * k / 6 + 0.26
+            perno(m, (xc + sx * 0.80, 0.048 * math.cos(a), zm + 0.048 * math.sin(a)), 0.008, 0.050, "x")
+        m.box(FUNDICION, xc + sx * 0.20, xc + sx * 0.36, -0.33, 0.33, 0.64, 0.70)                       # pie del motor
+        for yy in (-0.27, 0.27):
+            perno(m, (xc + sx * 0.28, yy, 0.708), 0.014, 0.016, "z")
+    m.box(FUNDICION, xc - 0.13, xc + 0.13, -0.345, -0.18, 0.80, 0.98)                                    # caja de bornes
+    m.box(TORNILLO, xc - 0.115, xc + 0.115, -0.352, -0.345, 0.81, 0.97)                                  # tapa
+    for (dx, dz) in ((-0.098, 0.83), (0.098, 0.83), (-0.098, 0.95), (0.098, 0.95)):
+        perno(m, (xc + dx, -0.357, dz), 0.009, 0.008, "y")
+    chico(m, LATON, (xc + 0.145, -0.265, 0.89), 0.022, 0.030, "x", 12)                                      # prensaestopas
+    chico(m, LATON, (xc - 0.145, -0.265, 0.89), 0.022, 0.030, "x", 12)
+    for off in (-0.025, 0.025):
+        tubo_(m, CABLE, [(xc + 0.16, -0.265 + off, 0.89), (xc + 0.30, -0.27 + off, 0.96), (xc + 0.45, -0.32 + off, 1.03),
+                       (xc + 0.62, -0.42 + off, 1.07)], 0.018, 8, 3)
+    m.box(FUNDICION, xc - 0.05, xc + 0.05, 0.18, 0.26, 0.80, 0.88)                                       # caja del sensor de velocidad
+    tubo_(m, CABLE, [(xc, 0.26, 0.84), (xc - 0.08, 0.32, 0.92), (xc - 0.20, 0.38, 1.04)], 0.010, 6, 3)
 
 
 def bogie(m, xc):
-    """Bogie de rodadura neumática: llantas con rin, tornillos y cubo, ruedas de seguridad de acero, ejes con diferencial,
-    suspensión neumática, amortiguadores, motor con aletas, frenos, ruedas guía, zapatas y mangueras. Ilustrativo."""
+    """Bogie de rodadura neumática, ilustrativo: ruedas con neumático, rin y tuercas; ruedas de acero de emergencia; discos y pinzas de freno;
+    ejes con reductor; larguero en doble T con nervios; suspensión neumática con fuelle de dos pliegues; amortiguadores inclinados;
+    barra estabilizadora; motor central con cardanes; ruedas guía y zapatas colectoras con aislador. Sin planos públicos."""
+    zc = R_LLANTA
     for ax in (-1.0, 1.0):
+        xa = xc + ax
         for s in (1, -1):
-            yc = s * 1.02
-            m.revolver(GOMA, (xc + ax, yc, R_LLANTA), "y", PERFIL_LLANTA, 40)
-            m.cil(ACERO_MEC, (xc + ax, yc, R_LLANTA), 0.255, 0.215, "y", 24)          # rin
-            m.cil(ACERO, (xc + ax, yc + s * 0.11, R_LLANTA), 0.205, 0.012, "y", 24)   # tapa exterior
-            m.cil(ACERO, (xc + ax, yc + s * 0.125, R_LLANTA), 0.062, 0.030, "y", 16)  # cubo
-            for k in range(8):
-                a = 2 * math.pi * k / 8
-                m.cil(ACERO, (xc + ax + 0.16 * math.cos(a), yc + s * 0.118, R_LLANTA + 0.16 * math.sin(a)), 0.012, 0.016, "y", 8)
-            m.cil(FUNDICION, (xc + ax, s * 0.7175, 0.36), 0.33, 0.12, "y", 28)         # rueda de seguridad
-            m.cil(FUNDICION, (xc + ax, s * 0.66, 0.36), 0.36, 0.02, "y", 28)           # pestaña
-            m.cil(ACERO_MEC, (xc + ax, s * 0.90, R_LLANTA), 0.19, 0.016, "y", 24)      # disco de freno
-            m.box(FUNDICION, xc + ax + 0.12, xc + ax + 0.30, *sorted((s * 0.84, s * 0.96)), R_LLANTA + 0.08, R_LLANTA + 0.26)  # pinza
-        m.cil(ACERO_MEC, (xc + ax, 0.0, R_LLANTA), 0.07, 2.04, "y", 14)               # eje
-        m.cil(FUNDICION, (xc + ax, 0.0, R_LLANTA), 0.19, 0.42, "y", 22)               # carcasa del diferencial
-        m.box(FUNDICION, xc + ax - 0.17, xc + ax + 0.17, -0.12, 0.12, R_LLANTA + 0.12, R_LLANTA + 0.30)
+            llanta(m, xa, s)
+            rueda_seguridad(m, xa, s)
+            freno(m, xa, s)
+        eje_y_reductor(m, xa, ax)
+        m.box(FUNDICION, xa - 0.09, xa + 0.09, -0.62, 0.62, 0.60, 0.72)                                  # travesaño del eje
+        for s in (1, -1):  # amortiguador inclinado entre la ménsula del resorte y la caja de rodamiento
+            U = Vector((xc + ax * 0.70, s * 0.80, 0.84))
+            L = Vector((xc + ax * 0.92, s * 0.83, 0.55))
+            M_ = U.lerp(L, 0.45)
+            tubo_(m, TORNILLO, [L, M_], 0.034, 12)
+            tubo_(m, TORNILLO, [M_, U], 0.016, 10)
+            for p_ in (U, L):
+                chico(m, TORNILLO, (p_.x, p_.y, p_.z), 0.026, 0.045, "y", 12)
     for s in (1, -1):
-        m.box(FUNDICION, xc - 1.70, xc + 1.70, *sorted((s * 0.50, s * 0.64)), 0.52, 0.74)   # larguero
-        m.box(FUNDICION, xc - 1.70, xc + 1.70, *sorted((s * 0.52, s * 0.62)), 0.74, 0.77)   # refuerzo superior
-        for dx in (-1.0, 1.0):  # suspensión neumática, con anillos
-            m.cil(GOMA, (xc + dx * 0.55, s * 0.78, 0.95), 0.16, 0.30, "z", 22)
-            for z in (0.86, 0.95, 1.04):
-                m.cil(CAUCHO, (xc + dx * 0.55, s * 0.78, z), 0.17, 0.018, "z", 22)
-            m.cil(ACERO_MEC, (xc + dx * 1.15, s * 0.60, 0.67), 0.022, 0.30, "z", 10)         # amortiguador
-            m.cil(ACERO_MEC, (xc + dx * 1.15, s * 0.60, 0.58), 0.034, 0.10, "z", 10)
-        for ex in (-1.62, 1.62):  # ruedas guía horizontales
-            m.box(FUNDICION, xc + ex - 0.06, xc + ex + 0.06, *sorted((s * 0.60, s * 1.12)), 0.40, 0.46)
-            m.cil(FUNDICION, (xc + ex, s * 1.115, 0.43), 0.13, 0.12, "z", 18)
-            m.cil(ACERO_MEC, (xc + ex, s * 1.115, 0.43), 0.05, 0.14, "z", 12)
-        m.box(FUNDICION, xc + 1.74, xc + 1.88, *sorted((s * 1.08, s * 1.22)), 0.28, 0.34)   # zapata colectora
-        m.box(FUNDICION, xc - 1.88, xc - 1.74, *sorted((s * 1.08, s * 1.22)), 0.28, 0.34)
-        m.tubo(CAUCHO, [(xc + 0.45, s * 0.55, 0.78), (xc + 0.75, s * 0.40, 0.95), (xc + 1.05, s * 0.32, 1.06)], 0.018, 8)  # manguera
-    for ax in (-1.0, 1.0):
-        m.box(FUNDICION, xc + ax - 0.09, xc + ax + 0.09, -0.62, 0.62, 0.60, 0.72)
-    # motor de tracción con aletas
-    m.cil(FUNDICION, (xc, 0.0, 0.86), 0.20, 0.80, "x", 24)
-    for k in range(14):
-        m.cil(FUNDICION, (xc - 0.35 + 0.054 * k, 0.0, 0.86), 0.215, 0.014, "x", 24)
-    m.box(FUNDICION, xc - 0.55, xc + 0.55, -0.50, 0.50, 0.66, 0.72)
+        m.box(FUNDICION, xc - 1.70, xc + 1.70, *sorted((s * 0.54, s * 0.60)), 0.55, 0.74)                # alma del larguero
+        m.box(FUNDICION, xc - 1.70, xc + 1.70, *sorted((s * 0.50, s * 0.64)), 0.74, 0.77)                # ala superior
+        m.box(FUNDICION, xc - 1.70, xc + 1.70, *sorted((s * 0.50, s * 0.64)), 0.52, 0.55)                # ala inferior
+        for k in range(-3, 4):
+            xx = xc + 0.46 * k
+            m.box(FUNDICION, xx - 0.010, xx + 0.010, *sorted((s * 0.50, s * 0.64)), 0.55, 0.74)          # nervios
+        for dx in (-1.0, 1.0):  # suspensión neumática: ménsula, platos, fuelle de dos pliegues y anillo central
+            sx_, sy_ = xc + dx * 0.55, s * 0.78
+            m.box(FUNDICION, sx_ - 0.20, sx_ + 0.20, *sorted((s * 0.60, s * 0.96)), 0.74, 0.79)
+            for (ex, ey) in ((-0.15, 0.06), (0.15, 0.06), (-0.15, 0.30), (0.15, 0.30)):
+                perno(m, (sx_ + ex, s * (0.60 + ey), 0.796), 0.012, 0.012, "z")
+            chico(m, TORNILLO, (sx_, sy_, 0.806), 0.19, 0.012, "z", 24)
+            chico(m, TORNILLO, (sx_, sy_, 1.084), 0.19, 0.012, "z", 24)
+            fuelle_ = [(0.14 + 0.03 * math.sin(2 * math.pi * k / 12) ** 2, 0.812 + 0.265 * k / 12) for k in range(13)]
+            m.revolver_perfil(GOMA, (sx_, sy_, 0.0), "z", fuelle_ + [(0.09, 1.077), (0.09, 0.812)], 20)
+            chico(m, TORNILLO, (sx_, sy_, 0.9445), 0.148, 0.012, "z", 20)                                  # anillo central
+            chico(m, LATON, (sx_, s * 0.625, 1.04), 0.012, 0.02, "y", 8)                                    # conexión de aire
+            tubo_(m, CAUCHO, [(sx_, s * 0.62, 1.04), (sx_ - dx * 0.15, s * 0.50, 1.03), (sx_ - dx * 0.32, s * 0.40, 0.97)], 0.013, 6, 3)
+        for ex in (-1.62, 1.62):  # ruedas guía horizontales: brazo, pivote, rin y neumático
+            gx, gy = xc + ex, s * 1.115
+            m.box(FUNDICION, gx - 0.06, gx + 0.06, *sorted((s * 0.60, s * 1.13)), 0.50, 0.55)
+            chico(m, TORNILLO, (gx, gy, 0.46), 0.022, 0.18, "z", 10)
+            chico(m, TORNILLO, (gx, gy, 0.43), 0.07, 0.13, "z", 16)
+            perno(m, (gx, gy, 0.50), 0.02, 0.02, "z")
+            with m.ctx(k=""):
+                m.revolver_perfil(NEUMATICO, (gx, gy, 0.43), "z", [(0.070, -0.060), (0.118, -0.062), (0.130, -0.048), (0.130, 0.048),
+                                                                  (0.118, 0.062), (0.070, 0.060)], 24)
+        for e in (-1.81, 1.81):  # zapata colectora: brazo, aislador con faldones, patín con placa de desgaste y cable
+            zx = xc + e
+            m.box(FUNDICION, zx - 0.10, zx + 0.10, *sorted((s * 0.62, s * 1.18)), 0.53, 0.575)
+            m.cil(AISLADOR, (zx, s * 1.15, 0.43), 0.030, 0.20, "z", 12)
+            for z in (0.38, 0.43, 0.48):
+                m.cil(AISLADOR, (zx, s * 1.15, z), 0.045, 0.012, "z", 14)
+            m.box(FUNDICION, zx - 0.07, zx + 0.07, *sorted((s * 1.08, s * 1.22)), 0.28, 0.34)
+            m.box(ACERO_MEC, zx - 0.07, zx + 0.07, *sorted((s * 1.22, s * 1.226)), 0.285, 0.335)
+            tubo_(m, CABLE, [(zx, s * 1.15, 0.53), (xc + e * 0.93, s * 1.00, 0.70), (xc + e * 0.80, s * 0.66, 0.80)], 0.016, 6, 3)
+    # barra estabilizadora bajo el travesaño del motor, con brazos hacia las cajas de rodamiento
+    tubo_(m, TORNILLO, [(xc - 0.85, -0.80, 0.53), (xc - 0.45, -0.62, 0.49), (xc - 0.45, 0.62, 0.49), (xc - 0.85, 0.80, 0.53)], 0.024, 10, 3)
+    for s in (1, -1):
+        m.box(FUNDICION, xc - 0.49, xc - 0.41, *sorted((s * 0.54, s * 0.64)), 0.465, 0.515)
+    m.box(FUNDICION, xc - 0.55, xc + 0.55, -0.50, 0.50, 0.58, 0.64)                                      # placa del motor
+    for sx in (-1, 1):
+        for yy in (-0.43, 0.43):
+            perno(m, (xc + sx * 0.46, yy, 0.646), 0.015, 0.012, "z")
+    motor(m, xc)
     m.box(ETIQUETA, xc + 0.40, xc + 0.52, 0.48, 0.505, 0.80, 0.88)
 
 
@@ -1037,7 +1384,7 @@ def equipo_bajo_caja(m, tipo):
     # tuberías y cables a lo largo del bastidor
     for s in (1, -1):
         m.cil(ACERO_MEC, (0.0, s * 0.42, zt - 0.05), 0.028, 9.6, "x", 10)
-        m.tubo(CABLE, [(-4.8, s * 0.30, zt - 0.03), (-2.4, s * 0.34, zt - 0.06), (0.0, s * 0.30, zt - 0.03), (2.4, s * 0.34, zt - 0.06),
+        tubo_(m, CABLE, [(-4.8, s * 0.30, zt - 0.03), (-2.4, s * 0.34, zt - 0.06), (0.0, s * 0.30, zt - 0.03), (2.4, s * 0.34, zt - 0.06),
                        (4.8, s * 0.30, zt - 0.03)], 0.016, 8, 4)
         for x in (-4.0, -2.0, 0.0, 2.0, 4.0):
             m.box(ACERO_MEC, x - 0.012, x + 0.012, *sorted((s * 0.38, s * 0.46)), zt - 0.09, zt - 0.01)  # abrazadera
@@ -1620,6 +1967,8 @@ DESPIECE = [
 ]
 ELEVACION_DESPIECE = 2.4   # el modelo explotado flota para que los bogies bajados no atraviesen el piso del render
 X_DESPIECE = 118.0         # el despiece se coloca delante del frente del tren, fuera de las vistas normales
+XB_DESP = X_DESPIECE + X_BOGIE + 2.2           # centro del bogie delantero en el despiece
+Z_B_DESP = ELEVACION_DESPIECE - 2.1           # plano de rodadura del bogie bajado
 
 
 def armar_despiece(col, tipo, raiz):
@@ -1935,6 +2284,18 @@ VISTAS = {
     22: ("22_ventana_y_puerta_detalle", dict(loc=(P * 4 + 2.6 + 2.6, -4.6, 2.35), obj=(P * 4 + 2.6, 0.0, 2.35), lente=40, res=(1400, 800))),
     23: ("23_piso_calcomania", dict(loc=(P * 4 - 3.4 - 1.6, -0.5, 2.9), obj=(P * 4 - 3.4, 0.0, 1.2), lente=32, res=(1200, 700))),
     21: ("21_interior_coche_Mc", dict(loc=(P * 4 - 7.6, 0.0, 2.75), obj=(P * 4 + 5.0, 0.0, 2.45), lente=22, res=(1400, 800))),
+    # bogie delantero del Mc en el despiece, solo (el coche flota a 2.4 m y el bogie baja 2.1 m: su plano de rodadura queda en z = 0.3)
+    24: ("24_bogie_costado", dict(loc=(XB_DESP + 0.9, -4.6, Z_B_DESP + 1.0), obj=(XB_DESP, 0.0, Z_B_DESP + 0.62), lente=40, res=(1600, 900),
+                                  despiece="Mc", solo=("21_bogie_delantero",))),
+    25: ("25_bogie_desde_arriba", dict(loc=(XB_DESP + 2.9, -3.6, Z_B_DESP + 3.2), obj=(XB_DESP, 0.0, Z_B_DESP + 0.7), lente=38, res=(1600, 900),
+                                       despiece="Mc", solo=("21_bogie_delantero",))),
+    26: ("26_llanta_y_rin_detalle", dict(loc=(XB_DESP + 1.0 + 0.9, -1.9, Z_B_DESP + 1.15), obj=(XB_DESP + 1.0, -1.1, Z_B_DESP + 0.44), lente=45,
+                                         res=(1400, 1000), despiece="Mc", solo=("21_bogie_delantero",))),
+    27: ("27_motor_y_cardan", dict(loc=(XB_DESP + 0.2, -1.7, Z_B_DESP + 1.55), obj=(XB_DESP, 0.0, Z_B_DESP + 0.80), lente=40, res=(1600, 900),
+                                   despiece="Mc", solo=("21_bogie_delantero",))),
+    28: ("28_pared_baja_y_faldon", dict(loc=(P * 4 + 2.6 + 2.6, -3.8, 1.0), obj=(P * 4 + 2.6, 0.0, 1.25), lente=36, res=(1500, 850))),
+    29: ("29_pared_interior_detalle", dict(loc=(P * 4 + 1.5, 0.62, 1.85), obj=(P * 4 + 2.7, -1.19, 2.15), lente=20, res=(1500, 850),
+                                           relleno=(P * 4 + 2.6, 0.0, 3.25, 220))),
 }
 
 
@@ -1967,10 +2328,17 @@ def renderizar(salida, vistas, muestras):
             extra = luz_area("Relleno_interior", (P * 2, 0.0, 3.25), 600, 2.0)
         if k == 21:
             extra = luz_area("Relleno_interior", (P * 4, 0.0, 3.25), 600, 2.0)
+        if cfg.get("relleno"):
+            extra = luz_area("Relleno_interior", cfg["relleno"][:3], cfg["relleno"][3], 2.0)
         desp = cfg.get("despiece")
         if desp:
             mostrar_arbol(DESPIECES[desp], True)
             modo_despiece(True)
+            if cfg.get("solo"):  # solo las piezas pedidas: el resto del coche explotado no estorba en los primeros planos
+                for hijo in DESPIECES[desp].children:
+                    if hijo.name.replace("Pieza_", "") not in cfg["solo"]:
+                        for ob in [hijo] + list(hijo.children_recursive):
+                            ob.hide_render = True
         sc.render.filepath = os.path.abspath(os.path.join(salida, "renders", nombre + ".png"))
         bpy.ops.render.render(write_still=True)
         print("render", nombre, flush=True)
@@ -1985,7 +2353,7 @@ def renderizar(salida, vistas, muestras):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--salida", default="assets-source/nm02_linea2")
-    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22")
+    ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,24,25,26,27,28,29")
     ap.add_argument("--muestras", type=int, default=48)
     ap.add_argument("--librea", choices=("referencia", "blanca", "naranja"), default="referencia",
                     help="referencia: pintura vista en las fotos que aportó la persona usuaria (cabina blanca, banda naranja, "
