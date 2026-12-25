@@ -55,7 +55,8 @@ SUPUESTOS = [
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
     "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-    "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma, pantalla de destino roja, dos limpiaparabrisas en reposo, dos óvalos blancos con dos faros cada uno (aro oscuro, lente gris apagada), placa blanca sin cifras, mentón naranja, defensa oscura con rejillas laterales y delantal, enganche con funda y triángulo amarillo, mangueras de aire. Cabina de unos 2.7 m. Radios, inclinación y posiciones medidos a ojo sobre las fotos, no es un calco.",
+    "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, dos óvalos blancos salientes con dos faros cada uno (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), placa blanca sin cifras con marco y tornillos, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y triángulo amarillo, mangueras de aire. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
+    "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, asideros verticales y manija en la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
     "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
     "Interior: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
     "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros.",
@@ -78,28 +79,28 @@ N_PERF = len(PERFIL)  # 15
 
 # ---------------------------------------------------------------- materiales
 MATERIALES = {
-    "Pintura naranja exterior": ((0.93, 0.14, 0.0, 1.0), 0.10, 0.38, None, 0.12),
-    "Pintura blanca exterior": ((0.80, 0.80, 0.78, 1.0), 0.10, 0.38, None, 0.12),
-    "Pintura plata exterior": ((0.70, 0.71, 0.72, 1.0), 0.15, 0.40, None, 0.12),
-    "Puerta gris": ((0.26, 0.27, 0.29, 1.0), 0.45, 0.40, None, 0.12),
-    "Parabrisas oscuro": ((0.012, 0.016, 0.022, 1.0), 0.0, 0.06, None),
+    "Pintura naranja exterior": ((0.93, 0.14, 0.0, 1.0), 0.10, 0.30, None, 0.50, 0.05),
+    "Pintura blanca exterior": ((0.80, 0.80, 0.78, 1.0), 0.10, 0.30, None, 0.50, 0.05),
+    "Pintura plata exterior": ((0.70, 0.71, 0.72, 1.0), 0.35, 0.26, None, 0.45, 0.05),
+    "Puerta gris": ((0.26, 0.27, 0.29, 1.0), 0.45, 0.32, None, 0.40, 0.08),
+    "Parabrisas oscuro": ((0.012, 0.016, 0.022, 1.0), 0.0, 0.03, None, 0.30, 0.02),
     "Pantalla de destino": ((0.10, 0.01, 0.01, 1.0), 0.0, 0.4, ((1.0, 0.08, 0.04), 3.0)),
-    "Faldón gris oscuro": ((0.10, 0.10, 0.11, 1.0), 0.10, 0.55, None),
+    "Faldón gris oscuro": ((0.10, 0.10, 0.11, 1.0), 0.10, 0.42, None, 0.25, 0.12),
     "Techo gris claro": ((0.66, 0.67, 0.69, 1.0), 0.10, 0.55, None),
-    "Faro apagado": ((0.62, 0.66, 0.68, 1.0), 0.10, 0.15, None),
+    "Faro apagado": ((0.62, 0.66, 0.68, 1.0), 0.10, 0.06, None, 0.30, 0.02),
     "Señal amarilla": ((0.90, 0.68, 0.0, 1.0), 0.0, 0.5, None),
-    "Cristal azul gris transparente": ((0.012, 0.022, 0.03, 0.90), 0.0, 0.05, None),
+    "Cristal azul gris transparente": ((0.012, 0.022, 0.03, 0.90), 0.0, 0.02, None),
     "Bastidor y equipos gris carbón": ((0.05, 0.05, 0.055, 1.0), 0.2, 0.60, None),
     "Goma y juntas": ((0.015, 0.015, 0.015, 1.0), 0.0, 0.80, None),
-    "Acero inoxidable cepillado": ((0.62, 0.63, 0.64, 1.0), 0.95, 0.32, None),
+    "Acero inoxidable cepillado": ((0.62, 0.63, 0.64, 1.0), 0.95, 0.24, None),
     "Luz blanca cálida": ((1.0, 0.90, 0.70, 1.0), 0.0, 0.3, ((1.0, 0.88, 0.60), 8.0)),
     "Luz roja / pulsador": ((0.7, 0.02, 0.02, 1.0), 0.0, 0.4, ((1.0, 0.05, 0.05), 4.0)),
     "Luz interior": ((1.0, 0.97, 0.90, 1.0), 0.0, 0.5, ((1.0, 0.95, 0.85), 4.0)),
     "Piso gris antideslizante": ((0.12, 0.12, 0.13, 1.0), 0.0, 0.85, None),
     "Panel interior marfil": ((0.62, 0.58, 0.48, 1.0), 0.0, 0.60, None),
     "Cabina oscura": ((0.03, 0.03, 0.035, 1.0), 0.0, 0.70, None),
-    "Pasamanos acero pulido": ((0.60, 0.68, 0.72, 1.0), 0.88, 0.32, None),
-    "Acero mecanico": ((0.24, 0.28, 0.30, 1.0), 0.88, 0.32, None),
+    "Pasamanos acero pulido": ((0.60, 0.68, 0.72, 1.0), 0.92, 0.14, None),
+    "Acero mecanico": ((0.24, 0.28, 0.30, 1.0), 0.88, 0.28, None),
     "Fundicion oscura": ((0.07, 0.09, 0.10, 1.0), 0.55, 0.68, None),
     "Caucho mangueras": ((0.01, 0.02, 0.02, 1.0), 0.0, 0.85, None),
     "Cable gris": ((0.19, 0.21, 0.20, 1.0), 0.1, 0.76, None),
@@ -193,7 +194,7 @@ def crear_materiales():
                     break
             for k_ in ("Coat Roughness", "Clearcoat Roughness"):
                 if k_ in b.inputs:
-                    b.inputs[k_].default_value = 0.12
+                    b.inputs[k_].default_value = datos[5] if len(datos) > 5 else 0.06
                     break
         if emi:
             b.inputs["Emission Color"].default_value = (*emi[0], 1.0)
@@ -612,6 +613,8 @@ def marco_puerta(m, xc, semi=0.65, con_muro=True):
             m.box(ACERO, xc - semi - 0.075, xc - semi - 0.03, ya, yb, z_um - 0.02, z_top + 0.075)
             m.box(ACERO, xc + semi + 0.03, xc + semi + 0.075, ya, yb, z_um - 0.02, z_top + 0.075)
             m.box(ACERO, xc - semi - 0.075, xc + semi + 0.075, ya, yb, z_top + 0.03, z_top + 0.075)
+            m.box(ACERO, xc - semi - 0.075, xc + semi + 0.075, ya, yb, z_top + 0.095, z_top + 0.125)  # caja de la guía
+            m.box(ACERO, xc - semi - 0.075, xc + semi + 0.075, ya, yb, z_top + 0.135, z_top + 0.160)
 
 
 def hoja_puerta(s, ancho, borde_sello, tiene_sello=True):
@@ -644,6 +647,8 @@ def hoja_puerta(s, ancho, borde_sello, tiene_sello=True):
         ml.box(GOMA, a - g, b + g, ya2, yb2, Z_DV1, Z_DV1 + g)
         ml.box(GOMA, a - g, a, ya2, yb2, Z_DV0, Z_DV1)
         ml.box(GOMA, b, b + g, ya2, yb2, Z_DV0, Z_DV1)
+        if not tiene_sello:  # puerta de cabina: manija vertical embutida
+            ml.cil(PASAMANOS, (w2 - 0.10, s * (HC - 0.006), Z_PISO + 0.95), 0.011, 0.24, "z", 10)
         if tiene_sello:
             xs = borde_sello * w2
             yy0, yy1 = sorted((s * 1.20, s * HC))
@@ -910,6 +915,81 @@ def mascara(z_base, y_med, z_top, r, seg=5):
     pts.append((-y_med, z_base))
     return pts
 
+def contorno_escalado(pts, e):
+    """Contorno (y, z) desplazado e metros hacia adentro (e < 0 hacia afuera), por escala respecto al centroide."""
+    cy = sum(q[0] for q in pts) / len(pts)
+    cz = sum(q[1] for q in pts) / len(pts)
+    rm = sum(math.hypot(q[0] - cy, q[1] - cz) for q in pts) / len(pts)
+    f = 1.0 - e / rm
+    return [(cy + (q[0] - cy) * f, cz + (q[1] - cz) * f) for q in pts]
+
+
+def extrusion_cara(m, mat, cont, cara, n_f, d0, d1, chaflan=0.006):
+    """Pieza saliente sobre la cara del frente: pared desde d0, chaflán y tapa elevada a d1."""
+    c0 = [cara(y, z, d0) for (y, z) in cont]
+    cm = [cara(y, z, d1 - chaflan) for (y, z) in cont]
+    c1 = [cara(y, z, d1) for (y, z) in contorno_escalado(cont, chaflan)]
+    ctr = Vector((sum(q[0] for q in c0) / len(c0), sum(q[1] for q in c0) / len(c0), sum(q[2] for q in c0) / len(c0)))
+    n = len(cont)
+    for i in range(n):
+        j = (i + 1) % n
+        for (a, b, c, d) in ((c0[i], c0[j], cm[j], cm[i]), (cm[i], cm[j], c1[j], c1[i])):
+            mid = (Vector(a) + Vector(b) + Vector(c) + Vector(d)) / 4.0
+            poly_hacia(m, mat, [a, b, c, d], mid - ctr)
+    poly_hacia(m, mat, c1, n_f)
+
+
+def anillo_cara(m, mat, ext, inte, cara, n_f, d0, d1):
+    """Marco entre dos contornos con el mismo número de puntos: tapa elevada a d1 y pared exterior desde d0."""
+    n = len(ext)
+    for i in range(n):
+        j = (i + 1) % n
+        poly_hacia(m, mat, [cara(*ext[i], d1), cara(*ext[j], d1), cara(*inte[j], d1), cara(*inte[i], d1)], n_f)
+        ctr = Vector(cara(*ext[i], d0))
+        a, b = cara(*ext[i], d0), cara(*ext[j], d0)
+        c, d = cara(*ext[j], d1), cara(*ext[i], d1)
+        mid = (Vector(a) + Vector(b) + Vector(c) + Vector(d)) / 4.0
+        cy = sum(q[0] for q in ext) / n
+        cz = sum(q[1] for q in ext) / n
+        mid_y, mid_z = (ext[i][0] + ext[j][0]) / 2, (ext[i][1] + ext[j][1]) / 2
+        out = Vector((0.0, mid_y - cy, mid_z - cz))
+        poly_hacia(m, mat, [a, b, c, d], out)
+
+
+def barra_cara(m, mat, cara, n_f, a, b, ancho, d0, d1):
+    """Barra prismática sobre la cara del frente entre dos puntos (y, z), con ancho y espesor (d0 a d1)."""
+    (y0, z0), (y1, z1) = a, b
+    ln = math.hypot(y1 - y0, z1 - z0)
+    ny, nz = -(z1 - z0) / ln * ancho / 2, (y1 - y0) / ln * ancho / 2
+    esq = [(y0 + ny, z0 + nz), (y1 + ny, z1 + nz), (y1 - ny, z1 - nz), (y0 - ny, z0 - nz)]
+    base = [cara(y, z, d0) for (y, z) in esq]
+    tope = [cara(y, z, d1) for (y, z) in esq]
+    ctr = sum((Vector(q) for q in base + tope), Vector((0.0, 0.0, 0.0))) / 8.0
+    for i in range(4):
+        j = (i + 1) % 4
+        quad = [base[i], base[j], tope[j], tope[i]]
+        mid = sum((Vector(q) for q in quad), Vector((0.0, 0.0, 0.0))) / 4.0
+        poly_hacia(m, mat, quad, mid - ctr)
+    poly_hacia(m, mat, tope, n_f)
+
+
+def faro_redondo(m, cara, xc_fn, s_, yy, zz, rr, grande):
+    """Faro con bisel de acero, lente abombada, reflector interior y (en los grandes) corona de ocho puntos LED."""
+    xc = xc_fn(zz)
+    m.revolver(FUNDICION, (xc + 0.004, s_ * yy, zz), "x",
+               [(0.0, 0.0), (rr + 0.034, 0.0), (rr + 0.034, 0.010), (rr + 0.024, 0.014), (0.0, 0.014)], 28)
+    m.revolver(ACERO, (xc + 0.004, s_ * yy, zz), "x",
+               [(0.0, 0.004), (rr + 0.016, 0.004), (rr + 0.016, 0.014), (rr + 0.010, 0.018), (0.0, 0.018)], 28)
+    m.revolver(FARO, (xc + 0.004, s_ * yy, zz), "x",
+               [(0.0, 0.012), (rr, 0.012), (rr * 0.92, 0.021), (rr * 0.60, 0.029), (0.0, 0.032)], 28)
+    m.revolver(ACERO, (xc + 0.004, s_ * yy, zz), "x",
+               [(0.0, 0.028), (rr * 0.44, 0.026), (rr * 0.40, 0.034), (0.0, 0.036)], 18)
+    if grande:
+        for k in range(8):
+            a = 2 * math.pi * k / 8
+            m.cil(GOMA, (xc + 0.004 + 0.027, s_ * yy + rr * 0.72 * math.cos(a), zz + rr * 0.72 * math.sin(a)), 0.0065, 0.006, "x", 10)
+
+
 
 def construir_coche(tipo, materiales):
     """Devuelve (malla del coche, lista de hojas de puerta [(nombre, x del centro, malla local)])."""
@@ -956,6 +1036,10 @@ def construir_coche(tipo, materiales):
         x_pc = x_f - 1.83  # puerta de la cabina, de una hoja; a unos 1.8 m del frente en las fotos (posición aproximada)
         flanco_cabina(m, x_fin_muro, x_nariz, x_pc - 0.38, x_pc + 0.38, x_fin_muro)
         marco_puerta(m, x_pc, 0.38, con_muro=False)
+        for s in (1, -1):  # asideros verticales a ambos lados de la puerta de cabina, embutidos en el ancho publicado
+            with m.ctx(LADO[s], "b"):
+                for dx in (0.55, -0.55):
+                    m.cil(PASAMANOS, (x_pc + dx, s * (HC - 0.006), Z_PISO + 0.95), 0.012, 0.80, "z", 10)
         for s in (1, -1):
             hojas.append((f"Puerta_cabina_S{s}", x_pc, hoja_puerta(s, 0.745, 0, tiene_sello=False)))
         with m.ctx("interior"):
@@ -999,7 +1083,7 @@ def construir_coche(tipo, materiales):
                     return z0 + (z1 - z0) * (y0 - y) / (y0 - y1)
             return sup[-1][1]
 
-        for yy in (-0.95, -0.62, -0.30, 0.0, 0.30, 0.62, 0.95):
+        for yy in (-1.14, -0.95, -0.62, -0.30, 0.0, 0.30, 0.62, 0.95, 1.14):
             m.box(TECHO, x_r + 0.6, x_caja_f - 0.6, yy - 0.018, yy + 0.018, z_arco(yy) - 0.004, z_arco(yy) + 0.009)
 
     # fuelles en los extremos con pasillo
@@ -1053,34 +1137,37 @@ def construir_coche(tipo, materiales):
         z_ch = r[2][2]  # borde alto del mentón sobre la cara
         # máscara negra (luna, pantalla de destino, franja baja), con pilares blancos a los lados
         poly_hacia(m, OSCURA, [cara(y, z, 0.004) for (y, z) in mascara(1.46, 0.94, 3.18, 0.20)], n_f)
-        # junta de goma y luna del parabrisas
+        # junta de goma, marco de acero y luna del parabrisas
         poly_hacia(m, GOMA, [cara(y, z, 0.006) for (y, z) in rect_redondeado(-0.915, 0.915, 1.825, 2.825, 0.11, 3)], n_f)
+        anillo_cara(m, PUERTA, rect_redondeado(-0.945, 0.945, 1.795, 2.855, 0.14, 3),
+                    rect_redondeado(-0.915, 0.915, 1.825, 2.825, 0.11, 3), cara, n_f, 0.003, 0.013)
         poly_hacia(m, PARABRISAS, [cara(y, z, 0.008) for (y, z) in rect_redondeado(-0.89, 0.89, 1.84, 2.80, 0.10, 3)], n_f)
-        # pantalla de destino: marco gris y franja roja
-        poly_hacia(m, PUERTA, [cara(y, z, 0.008) for (y, z) in rect_redondeado(-0.84, 0.84, 2.88, 3.12, 0.03, 2)], n_f)
-        poly_hacia(m, PANTALLA, [cara(y, z, 0.012) for (y, z) in rect_redondeado(-0.78, 0.78, 2.93, 3.07, 0.02, 2)], n_f)
-        # óvalos blancos de los faros: se unen con la franja blanca baja y dejan una "V" negra al centro
-        molde = [(0.93, 1.40), (0.93, 1.70), (0.86, 1.78), (0.70, 1.80), (0.52, 1.72), (0.40, 1.55), (0.33, 1.46), (0.33, 1.40)]
+        # pantalla de destino: marco gris saliente y franja roja
+        poly_hacia(m, OSCURA, [cara(y, z, 0.008) for (y, z) in rect_redondeado(-0.80, 0.80, 2.90, 3.10, 0.025, 2)], n_f)
+        anillo_cara(m, PUERTA, rect_redondeado(-0.84, 0.84, 2.88, 3.12, 0.03, 2),
+                    rect_redondeado(-0.80, 0.80, 2.90, 3.10, 0.025, 2), cara, n_f, 0.004, 0.020)
+        poly_hacia(m, PANTALLA, [cara(y, z, 0.011) for (y, z) in rect_redondeado(-0.78, 0.78, 2.93, 3.07, 0.02, 2)], n_f)
+        # óvalos blancos de los faros, ahora salientes; se unen con la franja blanca baja y dejan una "V" negra al centro
+        molde = [(0.93, 1.22), (0.93, 1.70), (0.86, 1.78), (0.70, 1.80), (0.52, 1.72), (0.40, 1.55), (0.33, 1.46), (0.33, 1.22)]
+
+        def x_cara_en(zz):
+            return x_cara - (zz - 0.78) * TAN_RAKE
+
         for s_ in (1, -1):
-            poly_hacia(m, FRENTE, [cara(s_ * y, z, 0.008) for (y, z) in molde], n_f)
-            for (yy, zz, rr) in ((0.79, 1.58, 0.055), (0.58, 1.37, 0.082)):
-                xc = x_cara - (zz - 0.78) * TAN_RAKE
-                m.cil(GOMA, (xc + 0.006, s_ * yy, zz), rr + 0.016, 0.026, "x", 24)   # aro oscuro
-                m.cil(FARO, (xc + 0.016, s_ * yy, zz), rr, 0.026, "x", 24)            # lente apagada
-                m.cil(ACERO, (xc + 0.030, s_ * yy, zz), rr * 0.45, 0.010, "x", 14)    # reflector
-        # placa de número (sin cifras: el modelo no lleva textos) con marco gris
-        poly_hacia(m, PUERTA, [cara(y, z, 0.009) for (y, z) in rect_redondeado(-0.32, 0.32, 1.165, 1.435, 0.02, 2)], n_f)
-        poly_hacia(m, FRENTE, [cara(y, z, 0.011) for (y, z) in rect_redondeado(-0.30, 0.30, 1.185, 1.415, 0.02, 2)], n_f)
-        # limpiaparabrisas: dos brazos con escobilla, en reposo y diagonales sobre la luna
+            extrusion_cara(m, FRENTE, [(s_ * y, z) for (y, z) in (molde if s_ > 0 else molde[::-1])], cara, n_f, 0.004, 0.030, 0.010)
+            faro_redondo(m, cara, x_cara_en, s_, 0.79, 1.58, 0.055, False)
+            faro_redondo(m, cara, x_cara_en, s_, 0.58, 1.37, 0.082, True)
+        # placa de número (sin cifras: el modelo no lleva textos) con marco gris, tornillos y fondo blanco
+        extrusion_cara(m, PUERTA, rect_redondeado(-0.32, 0.32, 1.165, 1.435, 0.02, 2), cara, n_f, 0.004, 0.016, 0.003)
+        poly_hacia(m, FRENTE, [cara(y, z, 0.0165) for (y, z) in rect_redondeado(-0.29, 0.29, 1.19, 1.41, 0.018, 2)], n_f)
+        for (yy, zz) in ((-0.30, 1.185), (0.30, 1.185), (-0.30, 1.415), (0.30, 1.415)):
+            m.cil(ACERO, (x_cara_en(zz) + 0.019, yy, zz), 0.0075, 0.006, "x", 8)
+        # limpiaparabrisas: pivote en la base, brazo de acero y escobilla de goma, en reposo y diagonales sobre la luna
         for (y0_, y1_) in ((0.33, -0.28), (-0.12, -0.73)):
-            for (da, ancho_) in ((0.0, 0.010), (0.045, 0.014)):
-                p0 = cara(y0_ + da, 1.90, 0.016)
-                p1 = cara(y1_ + da * 0.4, 2.68, 0.016)
-                dy, dz = p1[1] - p0[1], p1[2] - p0[2]
-                ln = math.hypot(dy, dz)
-                ny, nz = -dz / ln * ancho_ / 2, dy / ln * ancho_ / 2
-                poly_hacia(m, GOMA, [(p0[0], p0[1] + ny, p0[2] + nz), (p1[0], p1[1] + ny, p1[2] + nz),
-                                     (p1[0], p1[1] - ny, p1[2] - nz), (p0[0], p0[1] - ny, p0[2] - nz)], n_f)
+            barra_cara(m, ACERO_MEC, cara, n_f, (y0_, 1.90), (y1_ + 0.02, 2.63), 0.011, 0.012, 0.020)
+            barra_cara(m, GOMA, cara, n_f, (y0_ + 0.04, 1.93), (y1_ + 0.05, 2.70), 0.016, 0.010, 0.020)
+            m.cil(FUNDICION, (x_cara_en(1.90) + 0.019, y0_, 1.90), 0.020, 0.016, "x", 14)
+            m.cil(ACERO, (x_cara_en(1.90) + 0.028, y0_, 1.90), 0.010, 0.006, "x", 10)
         # defensa oscura con rejillas laterales, delantal y enganche central; todo dentro de x_f para no pasar el largo publicado
         with m.ctx("exterior", "b"):
             m.box(FALDON, x_cara - 0.04, x_f - 0.003, -0.95, 0.95, 0.45, 0.80)
@@ -1093,6 +1180,14 @@ def construir_coche(tipo, materiales):
                     m.box(ACERO_MEC, x_f - 0.016, x_f - 0.001, ya + 0.012, yb - 0.012, z, z + 0.024)
             m.box(GOMA, x_f - 0.16, x_f - 0.002, -0.17, 0.17, 0.52, 0.76)
             m.cil(ACERO, (x_f - 0.07, 0.0, 0.62), 0.065, 0.14, "x", 18)
+            for zc_ in (0.535, 0.745):  # costillas de la funda del enganche
+                m.box(ACERO_MEC, x_f - 0.006, x_f - 0.002, -0.15, 0.15, zc_ - 0.006, zc_ + 0.006)
+            for yb_ in (-0.88, -0.66, 0.66, 0.88):  # tornillería de la defensa
+                for zb_ in (0.475, 0.775):
+                    m.cil(ACERO_MEC, (x_f - 0.008, yb_, zb_), 0.0085, 0.010, "x", 8)
+            for s_ in (1, -1):  # orejas de remolque en el delantal
+                m.box(FUNDICION, x_f - 0.06, x_f - 0.03, s_ * 0.74 - 0.03, s_ * 0.74 + 0.03, 0.33, 0.40)
+                m.cil(ACERO_MEC, (x_f - 0.045, s_ * 0.74, 0.355), 0.018, 0.034, "x", 12)
         poly_hacia(m, AMARILLA, [(x_f - 0.0015, -0.10, 0.70), (x_f - 0.0015, 0.10, 0.70), (x_f - 0.0015, 0.0, 0.88)], (1.0, 0.0, 0.0))
         with m.ctx("mecanica", "b"):
             for s_ in (1, -1):
@@ -1277,7 +1372,19 @@ def preparar_render(res=(1280, 720), muestras=48):
                 continue
         sky.sun_elevation = math.radians(38)
         sky.sun_rotation = math.radians(130)
-        nt.links.new(sky.outputs["Color"], fondo.inputs["Color"])
+        # los rayos de reflejo ven un cielo más oscuro que los de iluminación: la pintura brillante conserva el color
+        # (con el cielo completo, el barniz vela el naranja) y los reflejos fuertes los dan las cajas de luz
+        ray = nt.nodes.new("ShaderNodeLightPath")
+        osc = nt.nodes.new("ShaderNodeMixRGB")
+        osc.blend_type = "MULTIPLY"
+        osc.inputs["Fac"].default_value = 1.0
+        osc.inputs["Color2"].default_value = (0.35, 0.35, 0.35, 1.0)
+        nt.links.new(sky.outputs["Color"], osc.inputs["Color1"])
+        mez = nt.nodes.new("ShaderNodeMixRGB")
+        nt.links.new(ray.outputs["Is Glossy Ray"], mez.inputs["Fac"])
+        nt.links.new(sky.outputs["Color"], mez.inputs["Color1"])
+        nt.links.new(osc.outputs["Color"], mez.inputs["Color2"])
+        nt.links.new(mez.outputs["Color"], fondo.inputs["Color"])
         try:
             sky.sun_disc = False
         except Exception:
@@ -1292,7 +1399,33 @@ def preparar_render(res=(1280, 720), muestras=48):
     so = bpy.data.objects.new("Sol", sol)
     bpy.context.scene.collection.objects.link(so)
     so.rotation_euler = (math.radians(55), 0, math.radians(20))
+    luces_estudio()
     return sc
+
+
+def luces_estudio():
+    """Cajas de luz suaves, invisibles a la cámara, que se reflejan en la pintura barnizada, el acero y el cristal:
+    sin ellas el entorno es un cielo liso y el brillo no se nota. Solo afectan a los renders, no a los GLB."""
+    def caja(nombre, loc, rot, energia, tx, ty):
+        l = bpy.data.lights.new(nombre, "AREA")
+        l.shape = "RECTANGLE"
+        l.size, l.size_y = tx, ty
+        l.energy = energia
+        o = bpy.data.objects.new(nombre, l)
+        bpy.context.scene.collection.objects.link(o)
+        o.location = Vector(loc)
+        o.rotation_euler = rot
+        for atr in ("visible_camera",):
+            try:
+                setattr(o, atr, False)
+            except Exception:
+                pass
+        return o
+
+    caja("Caja_techo", (0.0, 0.0, 12.0), (0, 0, 0), 800, 170.0, 3.0)
+    for k in range(-5, 6):  # cajas verticales frente a la cara de las cámaras: reflejos rectangulares en los costados
+        caja(f"Caja_lado_{k}", (k * 14.0, -16.0, 2.6), (math.pi / 2, 0, 0), 220, 5.0, 3.2)
+    caja("Caja_frente", (95.0, -4.0, 3.2), (0, math.radians(-90), 0), 450, 3.0, 6.0)
 
 
 def camara(nombre, loc, objetivo, lente=35.0, ortho=None):
