@@ -2,7 +2,7 @@
 
 Modelo educativo del único tren de pasajeros que hoy circula por la Línea 2, hecho en Blender con un script y exportado a GLB. No está conectado al simulador: es material de partida para cuando se integre la Línea 2.
 
-Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera se rehízo con fotos y capturas que aportó la persona que lleva el proyecto, pero el reparto de ventanas y puertas, los colores y el frente seguían sin coincidir y el modelo era de bloques, sin el nivel de detalle de los trenes del simulador. La cuarta, la actual, corrige el reparto con medidas tomadas sobre las fotos y se construye con el mismo método que los trenes NM-22, NM-79 y MP-82 del simulador (ver "Método de modelado").
+Historial corto: la primera versión salió toda naranja, con el piso a 1.00 m y tres tipos de coche. La segunda se corrigió con descripciones escritas (carrocería blanca con franja delgada, piso a 1.20 m, cuatro tipos de coche) y tampoco se parecía al tren real. La tercera se rehízo con fotos y capturas que aportó la persona que lleva el proyecto, pero el reparto de ventanas y puertas, los colores y el frente seguían sin coincidir y el modelo era de bloques, sin el nivel de detalle de los trenes del simulador. La cuarta corrige el reparto con medidas tomadas sobre las fotos y se construye con el mismo método que los trenes NM-22, NM-79 y MP-82 del simulador (ver "Método de modelado"). La quinta, la actual, pule el frente y los acabados y sube el brillo (ver "Acabados y brillo").
 
 ## Qué se modeló
 
@@ -76,12 +76,23 @@ Se revisaron los GLB de NM-79, NM-22 y MP-82 del simulador (cada coche tiene ent
 - Interior: una cubeta de acero por plaza, pasamanos con soportes, difusores de ventilación, piso con botones.
 - Texturas: dos mapas de normales (acero cepillado y piso antideslizante) que genera el propio script con numpy. A diferencia del simulador, no hay mapas de color ni de rugosidad, y ninguno sale de fotos ni de modelos de terceros.
 
-Resultado: unos 129 mil triángulos para el coche con cabina, entre 120 mil y 124 mil para los demás y 1.1 millones para el tren de nueve coches, contra los 164 mil a 190 mil por coche de los trenes del simulador. Sigue habiendo menos detalle que en ellos (por ejemplo, el interior de la cabina y los equipos del techo son simples).
+Resultado: unos 138 mil triángulos para el coche con cabina, entre 122 mil y 126 mil para los demás y 1.14 millones para el tren de nueve coches, contra los 164 mil a 190 mil por coche de los trenes del simulador. Sigue habiendo menos detalle que en ellos (por ejemplo, el interior de la cabina y los equipos del techo son simples).
+
+## Acabados y brillo
+
+La quinta pasada pulió el frente y los acabados y subió el brillo.
+
+- Frente: faros con bisel de acero, aro oscuro, lente abombada y reflector (los grandes con ocho puntos LED); óvalos blancos salientes que bajan hasta el mentón; marco gris saliente alrededor de la luna y de la pantalla de destino; limpiaparabrisas en 3D con pivote, brazo de acero y escobilla de goma; placa con marco y tornillos; defensa con tornillería, funda del enganche acanalada y orejas de remolque.
+- Costado: caja de guía de acero sobre cada puerta, asideros verticales y manija en la puerta de cabina, dos nervaduras de canaleta en el techo. Todo cabe en los 2.52 m de ancho publicados (las manijas van embutidas).
+- Brillo: la pintura lleva barniz de 0.5 a 0.65 con rugosidad base de 0.30 y capa casi espejo, el acero pasó de 0.32 a 0.24 de rugosidad, los pasamanos a 0.14 y los cristales y la lente de los faros quedaron casi lisos. Los trenes del simulador usan barniz de 0.26 con rugosidad de 0.32, así que este modelo queda más brillante que ellos. Si en el simulador se ve demasiado, basta bajar `clearcoatFactor` en esos materiales.
+- Render: el cielo liso no mostraba ningún brillo, así que el script añade cajas de luz de estudio (invisibles a la cámara, solo para los renders) y hace que los rayos de reflejo vean un cielo más oscuro que los de iluminación. Sin eso el barniz velaba el naranja.
+
+El brillo de los renders sale de esa iluminación. El GLB solo guarda rugosidad, metal y barniz, así que cómo se vea en el simulador depende de su luz y de su mapa de entorno, y no se probó allí.
 
 ## Límites
 
 - Los renders son de Cycles en CPU, en un entorno sin GPU. No se probó el GLB en WebGL ni en un visor con GPU.
-- No es fotorrealista ni se promete que lo sea. Tiene detalle alto para un modelo hecho con un script (1.1 millones de triángulos el tren completo), pero menos que los trenes del simulador y menos que las fotos de referencia.
+- No es fotorrealista ni se promete que lo sea. Tiene detalle alto para un modelo hecho con un script (1.14 millones de triángulos el tren completo), pero menos que los trenes del simulador y menos que las fotos de referencia.
 - El suelo, los rieles y la barra guía de las imágenes son contexto de render, no van en los GLB.
 - Las imágenes del repositorio están en JPG calidad 90. El script las escribe en PNG.
 - El color de los renders depende del aspecto de color de Blender (Khronos PBR Neutral con exposición reducida, porque AgX desteñía el naranja). El GLB solo guarda el color base de cada material, así que en el simulador el tono final dependerá de la iluminación de allí. El naranja, el gris plata y el gris de las puertas se ajustaron a ojo.

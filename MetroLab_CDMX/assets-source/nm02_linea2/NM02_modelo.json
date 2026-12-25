@@ -26,7 +26,8 @@
   "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
   "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho con rin y tornillos, discos y pinzas de freno, diferencial, suspensión neumática, amortiguadores, motor con aletas, ruedas guía y zapatas colectoras. Todo ilustrativo: no hay planos públicos del bogie.",
   "Equipo bajo caja (cajas con lamas, tanques con cinchas, tuberías, cables, placas de precaución) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-  "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma, pantalla de destino roja, dos limpiaparabrisas en reposo, dos óvalos blancos con dos faros cada uno (aro oscuro, lente gris apagada), placa blanca sin cifras, mentón naranja, defensa oscura con rejillas laterales y delantal, enganche con funda y triángulo amarillo, mangueras de aire. Cabina de unos 2.7 m. Radios, inclinación y posiciones medidos a ojo sobre las fotos, no es un calco.",
+  "Frente de cabina: máscara negra con parabrisas amplio inclinado unos 9 grados, junta de goma y marco gris saliente, pantalla de destino roja en marco saliente, dos limpiaparabrisas en 3D (pivote, brazo de acero y escobilla de goma) en reposo, dos óvalos blancos salientes con dos faros cada uno (aro oscuro, bisel de acero, lente abombada gris apagada, reflector y en los grandes ocho puntos LED), placa blanca sin cifras con marco y tornillos, mentón naranja, defensa oscura con rejillas laterales, tornillería, orejas de remolque y delantal, enganche con funda acanalada y triángulo amarillo, mangueras de aire. Cabina de unos 2.7 m. Radios, inclinación, posiciones y todo el detalle fino medidos o inventados a ojo sobre las fotos, no es un calco.",
+  "Acabados: pintura con barniz fuerte (capa de 0.5 a 0.65 de brillo con rugosidad baja), acero y pasamanos más pulidos, cristales casi lisos, caja de guía de acero sobre cada puerta, asideros verticales y manija en la puerta de cabina, dos nervaduras de canaleta a lo largo del techo. Son detalles ilustrativos, no tomados de planos. El brillo que se ve en los renders depende de las cajas de luz de estudio y del cielo que usa el script de render; en el simulador dependerá de su iluminación y de su mapa de entorno, que no se probó.",
   "Puerta de cabina de una hoja (0.745 m de hoja) a unos 1.8 m del frente, vista en las fotos de referencia; su posición exacta es supuesto. Dos rejillas de ventilación bajo cada ventana y dos sobre ella, también tomadas de las fotos.",
   "Interior: una cubeta de acero por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos con soportes, postes junto a las puertas, difusores de ventilación en el techo, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
   "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros.",
@@ -46,28 +47,28 @@
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 128882,
-   "objetos": 123
+   "triangulos": 137786,
+   "objetos": 129
   },
   "M": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 121400,
+   "triangulos": 123344,
    "objetos": 116
   },
   "R": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 120484,
+   "triangulos": 122428,
    "objetos": 116
   },
   "PR": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 123568,
+   "triangulos": 125512,
    "objetos": 115
   }
  },
@@ -76,7 +77,7 @@
   "ancho": 2.52,
   "alto": 3.6,
   "z_minimo": 0.0,
-  "triangulos": 1107900
+  "triangulos": 1139316
  },
  "archivos": [
   "NM02_Mc.glb",
