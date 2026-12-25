@@ -13,7 +13,7 @@
   "altura_interior_m": 2.14,
   "puerta_alto_m": 1.9,
   "puerta_paso_libre_m": 1.3,
-  "librea_modelo": "blanca"
+  "librea_modelo": "referencia"
  },
  "supuestos_de_modelado": [
   "Largo de coche = 150.9 m / 9 (promedio); la cabina es 0.15 m más larga por el lado del frente.",
@@ -21,11 +21,12 @@
   "Piso a 1.20 m del plano de rodadura (CAF y Bombardier); techo interior plano a 3.34 m (altura interior publicada de 2.14 m); techo exterior máximo 3.60 m.",
   "Ancho de caja 2.52 m (CAF y Bombardier, por Vía Libre); la ficha en inglés de Wikipedia da 2.5 m.",
   "Puertas: 4 por lado en coches M, R y PR, 3 por lado en la cabina motriz; paso libre de 1.30 m y 1.9 m de alto (publicados), dos hojas. La cantidad por coche es supuesto.",
-  "Pintura por defecto: carrocería blanca, franja naranja bajo las ventanas y faldón gris oscuro (Wikipedia en español). La posición exacta y el ancho de la franja son supuestos; otras fuentes describen el tren con la mitad superior naranja. Con --librea naranja sale todo naranja.",
+  "Pintura por defecto (--librea referencia), tomada de fotos y capturas que aportó la persona usuaria: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la zona de ventanas, banda naranja desde la cintura hasta el techo, parte baja gris plata con rejillas, puertas grises, faldón gris oscuro. Las proporciones se midieron a ojo sobre esas imágenes, no con cotas. La ficha en español de Wikipedia describe otra pintura (blanca con franja naranja); queda como --librea blanca. Con --librea naranja sale todo naranja.",
   "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
   "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho, ruedas guía y zapatas colectoras ilustrativas.",
   "Equipo bajo caja (cajas, tanques, compresor) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-  "Frente de cabina: luna muy amplia y luces integradas en un carenado bajo que cubre el anticabalgamiento y el enganche (descripción de Vía Libre); la forma exacta es inventada y no es un calco del frente real. Sin pantalla de destino ni numeración.",
+  "Frente de cabina: parabrisas amplio inclinado unos 16 grados, marco negro, pantalla de destino roja arriba, dos faros circulares grandes, mentón naranja y defensa oscura con enganche (fotos de referencia y descripción de Vía Libre). Plano del frente algo redondeado; radios, inclinación y posiciones medidos a ojo, no es un calco. Sin numeración.",
+  "Puerta de cabina de una hoja (0.76 m de paso) detrás del frente, vista en las fotos de referencia; su posición exacta es supuesto. Rejillas de ventilación bajas y altas en cada tramo entre puertas, también tomadas de las fotos.",
   "Interior: bancas corridas de acero inoxidable sin respaldo (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
   "Sin textos, logotipos ni numeración."
  ],
@@ -43,29 +44,29 @@
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 8531,
-   "objetos": 14
+   "triangulos": 23375,
+   "objetos": 17
   },
   "M": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 9336,
-   "objetos": 11
+   "triangulos": 9912,
+   "objetos": 12
   },
   "R": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 9296,
-   "objetos": 11
+   "triangulos": 9872,
+   "objetos": 12
   },
   "PR": {
    "largo_m": 16.767,
    "ancho_m": 2.52,
    "alto_m": 3.6,
-   "triangulos": 9304,
-   "objetos": 11
+   "triangulos": 9880,
+   "objetos": 12
   }
  },
  "medidas_modelo_tren_m": {
@@ -73,7 +74,7 @@
   "ancho": 2.52,
   "alto": 3.6,
   "z_minimo": 0.0,
-  "triangulos": 82302
+  "triangulos": 116022
  },
  "archivos": [
   "NM02_Mc.glb",

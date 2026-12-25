@@ -49,11 +49,12 @@ SUPUESTOS = [
     "Piso a 1.20 m del plano de rodadura (CAF y Bombardier); techo interior plano a 3.34 m (altura interior publicada de 2.14 m); techo exterior máximo 3.60 m.",
     "Ancho de caja 2.52 m (CAF y Bombardier, por Vía Libre); la ficha en inglés de Wikipedia da 2.5 m.",
     "Puertas: 4 por lado en coches M, R y PR, 3 por lado en la cabina motriz; paso libre de 1.30 m y 1.9 m de alto (publicados), dos hojas. La cantidad por coche es supuesto.",
-    "Pintura por defecto: carrocería blanca, franja naranja bajo las ventanas y faldón gris oscuro (Wikipedia en español). La posición exacta y el ancho de la franja son supuestos; otras fuentes describen el tren con la mitad superior naranja. Con --librea naranja sale todo naranja.",
+    "Pintura por defecto (--librea referencia), tomada de fotos y capturas que aportó la persona usuaria: cabina blanca, mentón naranja que sube en diagonal por el costado hasta la zona de ventanas, banda naranja desde la cintura hasta el techo, parte baja gris plata con rejillas, puertas grises, faldón gris oscuro. Las proporciones se midieron a ojo sobre esas imágenes, no con cotas. La ficha en español de Wikipedia describe otra pintura (blanca con franja naranja); queda como --librea blanca. Con --librea naranja sale todo naranja.",
     "Cuatro tipos de coche: Mc, M, R y PR. Las fuentes dan la posición del PR (coche 5) y que pesa algo más que el R, pero no su equipo; el equipo bajo caja del PR es ilustrativo.",
     "Bogies: dos por coche a ±5.70 m, base de ejes 2.0 m, llanta de 0.88 m de diámetro y 0.215 m de ancho, ruedas guía y zapatas colectoras ilustrativas.",
     "Equipo bajo caja (cajas, tanques, compresor) ilustrativo y distinto por tipo de coche; no es el reparto real.",
-    "Frente de cabina: luna muy amplia y luces integradas en un carenado bajo que cubre el anticabalgamiento y el enganche (descripción de Vía Libre); la forma exacta es inventada y no es un calco del frente real. Sin pantalla de destino ni numeración.",
+    "Frente de cabina: parabrisas amplio inclinado unos 16 grados, marco negro, pantalla de destino roja arriba, dos faros circulares grandes, mentón naranja y defensa oscura con enganche (fotos de referencia y descripción de Vía Libre). Plano del frente algo redondeado; radios, inclinación y posiciones medidos a ojo, no es un calco. Sin numeración.",
+    "Puerta de cabina de una hoja (0.76 m de paso) detrás del frente, vista en las fotos de referencia; su posición exacta es supuesto. Rejillas de ventilación bajas y altas en cada tramo entre puertas, también tomadas de las fotos.",
     "Interior: bancas corridas de acero inoxidable sin respaldo (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), pasamanos, piso gris, paneles blanco crema. Sin la remodelación de 2026 ni el tren con imagen de Quetzalcóatl.",
     "Sin textos, logotipos ni numeración.",
 ]
@@ -74,8 +75,12 @@ N_PERF = len(PERFIL)  # 15
 
 # ---------------------------------------------------------------- materiales
 MATERIALES = {
-    "Pintura naranja exterior": ((0.85, 0.11, 0.010, 1.0), 0.10, 0.38, None),
+    "Pintura naranja exterior": ((0.96, 0.20, 0.0, 1.0), 0.10, 0.38, None),
     "Pintura blanca exterior": ((0.80, 0.80, 0.78, 1.0), 0.10, 0.38, None),
+    "Pintura plata exterior": ((0.70, 0.71, 0.72, 1.0), 0.15, 0.40, None),
+    "Puerta gris": ((0.52, 0.53, 0.55, 1.0), 0.15, 0.45, None),
+    "Parabrisas oscuro": ((0.012, 0.016, 0.022, 1.0), 0.0, 0.06, None),
+    "Pantalla de destino": ((0.10, 0.01, 0.01, 1.0), 0.0, 0.4, ((1.0, 0.08, 0.04), 3.0)),
     "Faldón gris oscuro": ((0.10, 0.10, 0.11, 1.0), 0.10, 0.55, None),
     "Techo gris claro": ((0.50, 0.51, 0.53, 1.0), 0.10, 0.55, None),
     "Cristal azul gris transparente": ((0.04, 0.07, 0.09, 0.62), 0.0, 0.05, None),
@@ -243,9 +248,15 @@ class Malla:
 # ---------------------------------------------------------------- piezas del coche
 NARANJA = "Pintura naranja exterior"
 BLANCA = "Pintura blanca exterior"
+PLATA = "Pintura plata exterior"
 FALDON = "Faldón gris oscuro"
+PUERTA = "Puerta gris"
+PARABRISAS = "Parabrisas oscuro"
+PANTALLA = "Pantalla de destino"
 # bandas de la pintura (z inferior, z superior, material); se rebasa hacia arriba con la última banda
-BANDAS = [(0.78, 1.10, "FALDON"), (1.10, 1.42, "BLANCA"), (1.42, 1.68, "NARANJA"), (1.68, 9.0, "BLANCA")]
+BANDAS = [(0.78, 0.98, "FALDON"), (0.98, 1.62, "PLATA"), (1.62, 9.0, "NARANJA")]
+FRENTE = BLANCA  # pintura del frente y del costado de la cabina
+BARRIDO = True   # franja naranja que sube en diagonal desde el mentón por el costado de la cabina
 MARFIL = "Panel interior marfil"
 ACERO = "Acero inoxidable cepillado"
 GOMA = "Goma y juntas"
@@ -288,6 +299,7 @@ def ventanas_bahia(m, x0, x1):
         return
     muro(m, x0, x1, 0.78, Z_V0)
     muro(m, x0, x1, Z_V1, Z_TOPE)
+    rejillas(m, x0, x1)
     huecos = [(x0, x1)]
     if largo > 2.0:
         c = (x0 + x1) / 2
@@ -308,25 +320,77 @@ def marco_hueco(m, x0, x1, z0, z1, s, g=0.03):
     m.box(GOMA, x1, x1 + g, y0, y1, z0, z1)
 
 
-def puerta(m, xc):
+def puerta(m, xc, semi=0.65, doble=True, con_muro=True):
+    """Puerta de pasajeros (dos hojas, 1.3 m de paso) o de cabina (una hoja). Las hojas van en gris como en las fotos."""
     z_um, z_top = Z_PISO + 0.01, Z_PISO + 1.91  # umbral y borde superior (puerta de 1.9 m)
-    muro(m, xc - 0.65, xc + 0.65, 0.78, z_um - 0.04)
-    muro(m, xc - 0.65, xc + 0.65, z_top + 0.01, Z_TOPE)
-    m.box(ACERO, xc - 0.65, xc + 0.65, -HC, HC, z_um - 0.04, z_um)  # umbral
+    if con_muro:
+        muro(m, xc - semi, xc + semi, 0.78, z_um - 0.04)
+        muro(m, xc - semi, xc + semi, z_top + 0.01, Z_TOPE)
+    m.box(ACERO, xc - semi, xc + semi, -HC, HC, z_um - 0.04, z_um)  # umbral
+    if doble:
+        hojas = ((xc - semi + 0.015, xc - 0.01), (xc + 0.01, xc + semi - 0.015))
+    else:
+        hojas = ((xc - semi + 0.015, xc + semi - 0.015),)
     for s in (1, -1):
         y0, y1 = sorted((s * (HC - 0.043), s * (HC - 0.003)))
-        for (a, b) in ((xc - 0.635, xc - 0.01), (xc + 0.01, xc + 0.635)):
-            capa(m, a, b, y0, y1, z_um, Z_V0)
-            capa(m, a, b, y0, y1, Z_V1, z_top)
-            capa(m, a, a + 0.07, y0, y1, Z_V0, Z_V1)
-            capa(m, b - 0.07, b, y0, y1, Z_V0, Z_V1)
+        for (a, b) in hojas:
+            m.box(PUERTA, a, b, y0, y1, z_um, Z_V0)
+            m.box(PUERTA, a, b, y0, y1, Z_V1, z_top)
+            m.box(PUERTA, a, a + 0.07, y0, y1, Z_V0, Z_V1)
+            m.box(PUERTA, b - 0.07, b, y0, y1, Z_V0, Z_V1)
             vidrio(m, a + 0.07, b - 0.07, Z_V0, Z_V1, s * 1.225)
             marco_hueco(m, a + 0.07, b - 0.07, Z_V0, Z_V1, s, g=0.02)
-        m.box(GOMA, xc - 0.01, xc + 0.01, *sorted((s * 1.2, s * HC)), z_um, z_top)
+        if doble:
+            m.box(GOMA, xc - 0.01, xc + 0.01, *sorted((s * 1.2, s * HC)), z_um, z_top)
         yy0, yy1 = sorted((s * HC, s * ANCHO / 2))
-        m.box(GOMA, xc - 0.68, xc - 0.65, yy0, yy1, z_um - 0.02, z_top + 0.03)
-        m.box(GOMA, xc + 0.65, xc + 0.68, yy0, yy1, z_um - 0.02, z_top + 0.03)
-        m.box(GOMA, xc - 0.68, xc + 0.68, yy0, yy1, z_top, z_top + 0.03)
+        m.box(GOMA, xc - semi - 0.03, xc - semi, yy0, yy1, z_um - 0.02, z_top + 0.03)
+        m.box(GOMA, xc + semi, xc + semi + 0.03, yy0, yy1, z_um - 0.02, z_top + 0.03)
+        m.box(GOMA, xc - semi - 0.03, xc + semi + 0.03, yy0, yy1, z_top, z_top + 0.03)
+
+
+def rejillas(m, x0, x1):
+    """Rejillas de ventilación bajas (bajo las ventanas) y altas (sobre ellas), como en las fotos de referencia."""
+    if x1 - x0 < 1.0:
+        return
+    c = (x0 + x1) / 2
+    for s in (1, -1):
+        y0, y1 = sorted((s * HC, s * (HC + 0.004)))
+        for k in range(5):
+            z = 1.14 + 0.06 * k
+            m.box(BASTIDOR, c - 0.35, c + 0.35, y0, y1, z, z + 0.028)
+        for k in range(4):
+            z = 3.02 + 0.06 * k
+            m.box(BASTIDOR, c - 0.45, c + 0.45, y0, y1, z, z + 0.03)
+
+
+def flanco_cabina(m, x0, x1, xp0, xp1):
+    """Costado de la cabina entre la mampara (x0) y la nariz (x1). Con BARRIDO, blanco con la franja naranja que sube
+    en diagonal desde el mentón del frente hacia la zona de ventanas y gris plata debajo de ella (fotos de referencia).
+    Se arma por columnas de unos 12 cm para curvar el borde. El hueco de la puerta (xp0..xp1) se deja libre."""
+    z_um, z_top = Z_PISO + 0.01, Z_PISO + 1.91
+    cortes = sorted({x0, xp0, xp1, x1})
+    cols = []
+    for (sa, sb) in zip(cortes, cortes[1:]):
+        n = max(1, int(math.ceil((sb - sa) / 0.025)))
+        cols += [(sa + (sb - sa) * k / n, sa + (sb - sa) * (k + 1) / n) for k in range(n)]
+    for (xa, xb) in cols:
+        u = ((xa + xb) / 2 - x0) / (x1 - x0)  # 0 junto a la mampara, 1 junto a la nariz
+        if BARRIDO:
+            z_lo = 0.98 + 0.64 * (1 - u) ** 1.4
+            z_hi = z_lo + 0.16 + 1.56 * (1 - u) ** 2.2
+            bandas = [(0.78, 0.98, FALDON), (0.98, z_lo, PLATA), (z_lo, z_hi, NARANJA), (z_hi, 9.0, FRENTE)]
+        else:
+            bandas = [(b0, b1, globals()[nom]) for (b0, b1, nom) in BANDAS]
+        en_hueco = xa >= xp0 - 1e-9 and xb <= xp1 + 1e-9
+        tramos = [(0.78, z_um - 0.04), (z_top + 0.01, Z_TOPE)] if en_hueco else [(0.78, Z_TOPE)]
+        for (za, zb) in tramos:
+            for (b0, b1, mat) in bandas:
+                a, b = max(za, b0), min(zb, b1)
+                if b - a > 1e-6:
+                    for s in (1, -1):
+                        m.box(mat, xa, xb, *sorted((s * (HC - 0.03), s * HC)), a, b)
+            for s in (1, -1):
+                m.box(MARFIL, xa, xb, *sorted((s * 1.19, s * (HC - 0.03))), za, zb)
 
 
 def bogie(m, xc):
@@ -396,10 +460,59 @@ def interior_bahia(m, x0, x1):
         m.box(ACERO, xa, xb, *sorted((s * 0.74, s * 1.19)), Z_PISO + 0.38, Z_PISO + 0.42)
 
 
-def anillo_perfil(x, sy, ztop, zbot=0.78):
-    zmax = PERFIL[7][1]
-    k = (ztop - zbot) / (zmax - zbot)
-    return [(x, y * sy, zbot + (z - zbot) * k) for (y, z) in PERFIL]
+# Nariz de la cabina: anillos con la sección de la caja, cada vez más angostos y con el plano del frente ladeado
+# (parabrisas inclinado). Valores medidos a ojo sobre las fotos de referencia: no son cotas.
+TAN_RAKE = 0.28  # tangente de la inclinación del frente respecto de la vertical (unos 16 grados)
+# (t a lo largo de la nariz, semiancho relativo, altura del techo, peso del ladeo)
+ANILLOS_NARIZ = [(0.00, 1.000, 3.590, 0.00), (0.25, 0.995, 3.585, 0.10), (0.50, 0.980, 3.570, 0.35),
+                 (0.70, 0.955, 3.545, 0.60), (0.85, 0.920, 3.500, 0.80), (0.95, 0.885, 3.430, 0.95),
+                 (1.00, 0.840, 3.300, 1.00)]
+_MITAD_N = [(1.15, 0.78), (HC, 0.90), (HC, 1.14), (HC, Z_TOPE), (1.21, 3.40), (1.06, 3.49), (0.76, 3.555),
+            (0.36, 3.585), (0.0, 3.59)]
+PERFIL_N = _MITAD_N + [(-y, z) for (y, z) in reversed(_MITAD_N[:-1])]  # 17 puntos; el 1 y el 2 limitan el mentón naranja
+
+
+def anillo_nariz(x_base, sy, ztop, w):
+    zb = 0.78
+    k = (ztop - zb) / (3.59 - zb)
+    pts = []
+    for (y, z) in PERFIL_N:
+        zz = zb + (z - zb) * k
+        pts.append((x_base - w * (zz - zb) * TAN_RAKE, y * sy, zz))
+    return pts
+
+
+def mat_arista_nariz(i):
+    j = (i + 1) % len(PERFIL_N)
+    z0, z1 = PERFIL_N[i][1], PERFIL_N[j][1]
+    zm = (z0 + z1) / 2
+    if z0 == z1:
+        return FALDON if z0 < 1.0 else TECHO
+    if zm < 0.90:
+        return FALDON
+    if zm < 1.14:
+        return NARANJA
+    return TECHO if zm >= Z_TOPE else FRENTE
+
+
+def poly_hacia(m, mat, pts, d):
+    """Polígono cuya normal apunta hacia el vector d (fórmula de Newell)."""
+    n = Vector((0.0, 0.0, 0.0))
+    for i in range(len(pts)):
+        a, b = Vector(pts[i]), Vector(pts[(i + 1) % len(pts)])
+        n += Vector(((a.y - b.y) * (a.z + b.z), (a.z - b.z) * (a.x + b.x), (a.x - b.x) * (a.y + b.y)))
+    if n.dot(Vector(d)) < 0:
+        pts = list(pts)[::-1]
+    return m.poly(mat, pts)
+
+
+def rect_redondeado(y0, y1, z0, z1, r, seg=4):
+    pts = []
+    for (cy, cz, a0) in ((y1 - r, z1 - r, 0), (y0 + r, z1 - r, 90), (y0 + r, z0 + r, 180), (y1 - r, z0 + r, 270)):
+        for k in range(seg + 1):
+            ang = math.radians(a0 + 90 * k / seg)
+            pts.append((cy + r * math.cos(ang), cz + r * math.sin(ang)))
+    return pts
 
 
 def construir_coche(tipo, materiales, col):
@@ -431,12 +544,9 @@ def construir_coche(tipo, materiales, col):
 
     # zona de cabina
     if cab:
-        muro(m, x_mamp, x_nariz, 0.78, Z_V0)
-        muro(m, x_mamp, x_nariz, Z_V1, Z_TOPE)
-        muro(m, x_mamp, x_mamp + 0.45, Z_V0, Z_V1)
-        muro(m, x_nariz - 0.30, x_nariz, Z_V0, Z_V1)
-        for s in (1, -1):
-            vidrio(m, x_mamp + 0.47, x_nariz - 0.32, Z_V0, Z_V1, s * 1.235)
+        x_pc = 4.45  # puerta de la cabina, de una hoja (posición supuesta)
+        flanco_cabina(m, x_mamp, x_nariz, x_pc - 0.38, x_pc + 0.38)
+        puerta(m, x_pc, semi=0.38, doble=False, con_muro=False)
         # mampara con puerta de paso
         m.box(MARFIL, x_mamp, x_mamp + 0.05, -1.19, -0.45, Z_PISO, Z_TECHO_INT)
         m.box(MARFIL, x_mamp, x_mamp + 0.05, 0.20, 1.19, Z_PISO, Z_TECHO_INT)
@@ -469,40 +579,46 @@ def construir_coche(tipo, materiales, col):
         fuelle(m, x_f, +1)
 
     if cab:
-        r1 = anillo_perfil(x_nariz, 1.00, PERFIL[7][1])
-        r2 = anillo_perfil(x_f - 0.9, 0.96, 3.30)
-        x_cara = x_f - 0.12  # la cara del frente queda 12 cm atrás: faros y defensa sobresalen sin superficies coplanares
-        r3 = anillo_perfil(x_cara, 0.88, 2.15)
+        x_cara = x_f - 0.12  # la cara del frente queda 12 cm atrás: defensa y faros sobresalen sin pasar de x_f
+        anillos = [anillo_nariz(x_nariz + t * (x_cara - x_nariz), sy, zt, w) for (t, sy, zt, w) in ANILLOS_NARIZ]
+        for (ra, rb) in zip(anillos, anillos[1:]):
+            m.anillo_a_anillo(ra, rb, mat_arista_nariz)
+        # cara del frente: abanico desde el centro del último anillo
+        r = anillos[-1]
+        cx = sum(p[0] for p in r) / len(r)
+        cy = sum(p[1] for p in r) / len(r)
+        cz = sum(p[2] for p in r) / len(r)
+        for i in range(len(r)):
+            poly_hacia(m, FRENTE, ((cx, cy, cz), r[i], r[(i + 1) % len(r)]), (1.0, 0.0, 0.0))
 
-        def mat_visera(i):
-            return TECHO if 3 <= i <= 11 else BLANCA
+        cn = 1.0 / math.sqrt(1.0 + TAN_RAKE ** 2)  # normal del plano del frente: (cn, 0, cn * TAN_RAKE)
 
-        def mat_parab(i):
-            if 4 <= i <= 9:
-                return CRISTAL
-            return TECHO if i in (3, 10) else BLANCA
+        def sobre(p, d):
+            """Punto p desplazado d metros sobre la cara del frente, hacia afuera."""
+            return (p[0] + d * cn, p[1], p[2] + d * cn * TAN_RAKE)
 
-        m.anillo_a_anillo(r1, r2, mat_visera)
-        m.anillo_a_anillo(r2, r3, mat_parab)
-        # forro oscuro interior para que el parabrisas no deje ver el reverso naranja
-        i1 = anillo_perfil(x_nariz, 0.97, PERFIL[7][1] - 0.06, 0.84)
-        i2 = anillo_perfil(x_f - 0.9, 0.93, 3.24, 0.84)
-        i3 = anillo_perfil(x_cara - 0.05, 0.85, 2.10, 0.84)
-        m.anillo_a_anillo(i1, i2, lambda i: OSCURA)
-        m.anillo_a_anillo(i2, i3, lambda i: OSCURA)
-        # tapa del frente
-        cx = sum(p[1] for p in r3) / N_PERF
-        cz = sum(p[2] for p in r3) / N_PERF
-        for i in range(N_PERF):
-            j = (i + 1) % N_PERF
-            m.poly(BLANCA, ((x_cara, cx, cz), r3[i], r3[j]))
-        # carenado inferior que cubre anticabalgamiento y enganche, con las luces integradas (Vía Libre);
-        # la forma exacta es supuesto. Todo queda dentro de x_f para no pasar el largo publicado.
-        m.box(FALDON, x_f - 0.18, x_f - 0.015, -1.00, 1.00, 0.80, 1.00)
-        m.box(FALDON, x_f - 0.12, x_f - 0.015, -0.98, 0.98, 1.00, 1.26)
+        def cara(y, z, d):
+            return sobre((x_cara - (z - 0.78) * TAN_RAKE, y, z), d)
+
+        n_f = (1.0, 0.0, TAN_RAKE)
+        # mentón naranja y faldón oscuro en la parte baja de la cara
+        poly_hacia(m, NARANJA, [sobre(r[k], 0.003) for k in (1, 2, 14, 15)], n_f)
+        poly_hacia(m, FALDON, [sobre(r[k], 0.003) for k in (0, 1, 15, 16)], n_f)
+        # parabrisas: marco negro, luna oscura y pantalla de destino roja arriba
+        for (mat, (y0, y1, z0, z1, rr), d) in ((OSCURA, (-0.96, 0.96, 1.62, 3.04, 0.26), 0.004),
+                                                (PARABRISAS, (-0.91, 0.91, 1.68, 2.99, 0.22), 0.008),
+                                                (PANTALLA, (-0.52, 0.52, 2.80, 2.92, 0.02), 0.012)):
+            pts = [cara(y, z, d) for (y, z) in rect_redondeado(y0, y1, z0, z1, rr, 4 if rr > 0.05 else 2)]
+            poly_hacia(m, mat, pts, n_f)
+        # faros circulares grandes con aro de acero (en las fotos son lo más visible de la cara)
+        zf = 1.30
+        xf = x_cara - (zf - 0.78) * TAN_RAKE
         for s in (1, -1):
-            m.box(LUZ_B, x_f - 0.14, x_f, *sorted((s * 0.60, s * 0.92)), 1.06, 1.18)   # faro
-            m.box(LUZ_R, x_f - 0.14, x_f, *sorted((s * 0.38, s * 0.54)), 1.06, 1.18)   # luz de posición
+            m.cil(ACERO, (xf + 0.010, s * 0.66, zf), 0.14, 0.09, "x", 28)
+            m.cil(LUZ_B, (xf + 0.025, s * 0.66, zf), 0.095, 0.09, "x", 24)
+        # defensa oscura y enganche bajo la cara; todo dentro de x_f para no pasar el largo publicado
+        m.box(FALDON, x_cara - 0.05, x_f, -0.92, 0.92, 0.52, 0.80)
+        m.cil(GOMA, (x_f - 0.08, 0.0, 0.66), 0.14, 0.16, "x", 20)
 
     return m
 
@@ -616,7 +732,15 @@ def preparar_render(res=(1280, 720), muestras=48):
     sc.cycles.transparent_max_bounces = 8
     try:
         sc.view_settings.view_transform = "AgX"
-        sc.view_settings.exposure = -0.7
+        sc.view_settings.exposure = -0.35
+        # AgX apaga el naranja; las fotos de referencia lo muestran saturado, así que se prueba un aspecto con más contraste
+        for look in ("AgX - Punchy", "Punchy", "AgX - High Contrast"):
+            try:
+                sc.view_settings.look = look
+                print("aspecto de color:", look)
+                break
+            except (TypeError, ValueError):
+                continue
     except Exception:
         pass
     w = bpy.data.worlds.new("Cielo")
@@ -718,15 +842,22 @@ def main():
     ap.add_argument("--salida", default="assets-source/nm02_linea2")
     ap.add_argument("--vistas", default="1,2,3,4,5,6,7,8,9")
     ap.add_argument("--muestras", type=int, default=48)
-    ap.add_argument("--librea", choices=("blanca", "naranja"), default="blanca",
-                    help="blanca: carrocería blanca, franja naranja y faldón gris (Wikipedia en español); naranja: todo naranja")
+    ap.add_argument("--librea", choices=("referencia", "blanca", "naranja"), default="referencia",
+                    help="referencia: pintura vista en las fotos que aportó la persona usuaria (cabina blanca, banda naranja, "
+                         "parte baja plata); blanca: carrocería blanca con franja naranja (ficha de Wikipedia en español); "
+                         "naranja: todo naranja")
     ap.add_argument("--sin-render", action="store_true")
     ap.add_argument("--sin-blend", action="store_true")
     a = ap.parse_args()
     os.makedirs(a.salida, exist_ok=True)
-    if a.librea == "naranja":
-        global BLANCA, FALDON
-        BLANCA = FALDON = NARANJA
+    global BLANCA, FALDON, BANDAS, FRENTE, PUERTA, BARRIDO
+    if a.librea in ("naranja", "blanca"):
+        BARRIDO = False
+        BANDAS = [(0.78, 1.10, "FALDON"), (1.10, 1.42, "BLANCA"), (1.42, 1.68, "NARANJA"), (1.68, 9.0, "BLANCA")]
+        if a.librea == "naranja":
+            BLANCA = FALDON = FRENTE = PUERTA = NARANJA
+        else:
+            PUERTA = BLANCA
 
     limpiar()
     materiales = crear_materiales()
