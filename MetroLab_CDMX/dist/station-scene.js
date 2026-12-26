@@ -44,7 +44,7 @@ import {buildNaturalPassengerFrame} from './passenger-journeys.js?v=260';
 import {preparePocketDoors,updatePocketDoor} from './train-doors.js?v=29';
 import {TrainAudio} from './train-audio.js?v=206';
 import {CabinCharacters} from './cabin-characters.js?v=331';
-import {trainPrefix,loadTrainPair} from './train-assets.js?v=34';
+import {trainPrefix,loadTrainPair} from './train-assets.js?v=332';
 const $=id=>document.getElementById(id);
 const readiness214=new WeakMap();
 export class StationScene {
@@ -96,7 +96,7 @@ export class StationScene {
  for(const side of [-1,1]){this.box(fallback,0,.59,side*5.65,150,1.18,4.8,'#c9d0d2');this.box(fallback,0,1.21,side*3.42,150,.02,.24,'#ffcf4b');}
  p.userData.fallback=fallback;
  const url=station.geometria_3d?.url_glb;
- if(!url){p.userData.error=true;return p;}
+ if(!url){if(station.linea===2){p.userData.loaded=true;p.userData.generic313=true;}else p.userData.error=true;return p;}
  p.userData.loadTask=loadCompressedGLB(this.loader,url).then(g=>{
   if(p.parent!==this.stations){disposeStationModel(g.scene);return;}
   retireStationTracks99(g.scene);finishObservatorio209(g.scene,station);prepareStationMaterials(g.scene,this.renderer.capabilities.getMaxAnisotropy());refineSurfaceMaterials100(g.scene,this.renderer.capabilities.getMaxAnisotropy());finishPlatforms160(g.scene,this.renderer.capabilities.getMaxAnisotropy());finishStation213(g.scene,station,this.renderer.capabilities.getMaxAnisotropy());p.userData.solids169=platformSolids169(g.scene);const displays=prepareArrivalDisplays(g.scene);const contacts122=stationContacts122(g.scene),model=batchStationModel(g.scene);model.add(contacts122);p.userData.arrivalDisplays=displays;if(station.linea===8)this.addMapPosters(model,station);p.remove(fallback);p.add(model);p.userData.model=model;p.userData.textureCount=prepareStationTextures(model,this.renderer);p.userData.loaded=true;freezeStatic101(p);this.shellState101=null;
@@ -125,6 +125,7 @@ export class StationScene {
  }
  removeTrain(model){disposeCabDisplay147(model.group);disposeTrainDisplay(model.interiorDisplay);this.scene.remove(model.group);model.ownedGeometries?.forEach(g=>g.dispose());}
  loadLine(line){
+ if(line===2){$('model-status').textContent='Línea 2: andenes genéricos y tren NM-02 sin modelo 3D todavía.';return;}
  const keys=line===1?['NM22_cabina','NM22_intermedio']:['NM79_cabina','NM79_intermedio','MP82_cabina','MP82_intermedio'];
  if(keys.every(k=>this.assets.has(k))){$('model-status').textContent='Modelos actualizados · detalles mecánicos';return;}
  if(this.loading.has(line))return;
@@ -150,7 +151,7 @@ export class StationScene {
  this.loading.set(line,task);
  }
  ready142(){if(readiness214.has(this))return readiness214.get(this);const task=Promise.resolve().then(()=>this.prepareReady214()).finally(()=>{if(readiness214.get(this)===task)readiness214.delete(this);});readiness214.set(this,task);return task;}
- async prepareReady214(){if(this.getState()?.engine.operator){this.cockpit149??=new Cockpit149(this);await this.cockpit149.ready();}for(const [i,p]of this.stationCache)if(p.userData.error){this.disposeStation(p);this.stationCache.delete(i);}this.update(performance.now()/1000);const line=this.getState().currentLine;this.loadLine(line);await this.loading.get(line);const keys=line===1?['NM22_cabina','NM22_intermedio']:['NM79_cabina','NM79_intermedio','MP82_cabina','MP82_intermedio'];if(keys.some(k=>!this.assets.has(k)))throw Error('La flota no terminó de cargar');await this.cabinCharacters.loading;if(this.cabinCharacters.error)await this.cabinCharacters.retry();if(!this.cabinCharacters.ready&&!this.cabinCharacters.catalogEmpty309)throw Error('No se pudieron cargar los personajes. '+(this.cabinCharacters.error?.message||''));if(this.cabinCharacters.warning145)$('model-status').textContent='Trenes listos · recuperando algunos personajes en segundo plano.';await waitUntil142(()=>{const entries=[...this.stationCache.values()].filter(p=>p.visible);if(entries.some(p=>p.userData.error))throw Error('No se pudo cargar el andén');return entries.length&&entries.every(p=>p.userData.loaded);},'andenes');this.update(performance.now()/1000);await prepareFrame142(this);}
+ async prepareReady214(){if(this.getState()?.engine.operator){this.cockpit149??=new Cockpit149(this);await this.cockpit149.ready();}for(const [i,p]of this.stationCache)if(p.userData.error){this.disposeStation(p);this.stationCache.delete(i);}this.update(performance.now()/1000);const line=this.getState().currentLine;this.loadLine(line);await this.loading.get(line);const keys=line===1?['NM22_cabina','NM22_intermedio']:line===2?[]:['NM79_cabina','NM79_intermedio','MP82_cabina','MP82_intermedio'];if(keys.some(k=>!this.assets.has(k)))throw Error('La flota no terminó de cargar');await this.cabinCharacters.loading;if(this.cabinCharacters.error)await this.cabinCharacters.retry();if(!this.cabinCharacters.ready&&!this.cabinCharacters.catalogEmpty309)throw Error('No se pudieron cargar los personajes. '+(this.cabinCharacters.error?.message||''));if(this.cabinCharacters.warning145)$('model-status').textContent='Trenes listos · recuperando algunos personajes en segundo plano.';await waitUntil142(()=>{const entries=[...this.stationCache.values()].filter(p=>p.visible);if(entries.some(p=>p.userData.error))throw Error('No se pudo cargar el andén');return entries.length&&entries.every(p=>p.userData.loaded);},'andenes');this.update(performance.now()/1000);await prepareFrame142(this);}
  modelPrefix(t){return trainPrefix(t);}
  detailedReady(t){const prefix=this.modelPrefix(t);return this.assets.has(prefix+'_cabina')&&this.assets.has(prefix+'_intermedio');}
  buildDetailedTemplate(t){

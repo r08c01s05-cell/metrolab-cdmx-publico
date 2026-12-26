@@ -1,6 +1,6 @@
 # Línea 2: paquete público preliminar
 
-Archivo: `dist/lineas/L2/datos_L2.json`. Se genera con `python3 -I scripts/preparar_linea2.py` desde la raíz del proyecto. No está conectado a `datos.json` ni al simulador, así que no cambia nada de lo que ya funciona.
+Archivo: `dist/lineas/L2/datos_L2.json`. Se genera con `python3 -I scripts/preparar_linea2.py` desde la raíz del proyecto. La etapa 1 de la integración (motor, mapa esquemático y lista de estaciones) lo carga en tiempo de ejecución sin cambiar `datos.json`; ver `docs/linea2-integracion313.md`.
 
 ## Qué contiene
 

@@ -185,3 +185,5 @@ Ropa sin manchas (fondo oscuro mal detectado), mochilas separadas, vida propia e
 - 311: personajes hombre y mujer regenerados con `scripts/personajes/mh_cuerpo.py` + `mh_extras.py` (ropa interior por piezas, pelo con tarjetas). Falta: ropa por capas ajustadas, variantes (niño, adulto mayor, tonos de piel) y afinar peinados largo y chongo.
 
 - 312: efectos visuales en todo el simulador (oclusión ambiental, bloom, niebla por altura, borde Fresnel, dispersión aproximada y tonos ACES) en `dist/visual-effects312.js`, enganchados desde `photographicRenderer130`, `refineMaterials110` e `inheritSurfaceDetail205`. Interruptores: `?efectos=0` y `?tono=neutral`. Sufijo ?v=331 (sync-runtime331.py). Verificado solo por software, sin GPU. Ver docs/revision312.md.
+
+- 313: Línea 2 conectada a la red del simulador (etapa 1): `dist/linea2-313.js` extiende `MetroEngine` sin tocar engine.js, mapa esquemático, 24 estaciones, demanda de julio de 2026 y andenes genéricos en 3D. Falta el NM-02 en la escena y los andenes reales. Sufijo ?v=332 (sync-runtime332.py). Ver docs/linea2-integracion313.md.
