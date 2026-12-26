@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as T from 'three';
 import {refineMaterials110} from '../dist/material-realism110.js';
-import {applySurfaceDetail205,detailTexture205,inheritSurfaceDetail205,surfaceDetailBudget205} from '../dist/surface-detail205.js?v=205';
+import {applySurfaceDetail205,detailTexture205,inheritSurfaceDetail205,surfaceDetailBudget205} from '../dist/surface-detail205.js?v=331';
 import {industrialFinish176} from '../dist/industrial-finish176.js';
 import {depotDetail205} from '../dist/depot-detail205.js';
 import {photographicRenderer130,inspectionShadows130,updateInspectionShadows130} from '../dist/photographic130.js';

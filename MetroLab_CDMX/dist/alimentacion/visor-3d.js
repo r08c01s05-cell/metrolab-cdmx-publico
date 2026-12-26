@@ -2,6 +2,7 @@ import * as T from 'three';
 import { RenderBudget101 } from '../render-budget101.js?v=222';
 import { OrbitControls } from '../vendor/OrbitControls.js';
 import { construirMaqueta } from './escena-3d.js?v=284';
+import { installFx312 } from '../visual-effects312.js?v=312';
 import { predioTransmision, torresCampo, tramosDeAlimentacion } from './circuito-3d.js?v=284';
 import { subestacionGLB, trenDeReferencia, trenGLB } from './modelos-glb.js?v=280';
 
@@ -25,6 +26,7 @@ render.setPixelRatio(Math.min(devicePixelRatio,1.75));
 render.outputColorSpace = T.SRGBColorSpace;
 render.toneMapping = T.ACESFilmicToneMapping;
 render.toneMappingExposure = 1.08;
+installFx312(render, { radius: 2 });
 render.shadowMap.enabled=true;
 render.shadowMap.type=T.PCFShadowMap;
 render.shadowMap.autoUpdate=false;

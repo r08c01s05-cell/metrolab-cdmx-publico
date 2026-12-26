@@ -183,3 +183,5 @@ Ropa sin manchas (fondo oscuro mal detectado), mochilas separadas, vida propia e
 - v310: personaje piloto `oficinista_hombre296` con cuerpo nuevo (SDF) y ropa interior; catálogo de un solo modelo. Generador en scripts/personajes/. Falta rehacer el resto y la ropa.
 
 - 311: personajes hombre y mujer regenerados con `scripts/personajes/mh_cuerpo.py` + `mh_extras.py` (ropa interior por piezas, pelo con tarjetas). Falta: ropa por capas ajustadas, variantes (niño, adulto mayor, tonos de piel) y afinar peinados largo y chongo.
+
+- 312: efectos visuales en todo el simulador (oclusión ambiental, bloom, niebla por altura, borde Fresnel, dispersión aproximada y tonos ACES) en `dist/visual-effects312.js`, enganchados desde `photographicRenderer130`, `refineMaterials110` e `inheritSurfaceDetail205`. Interruptores: `?efectos=0` y `?tono=neutral`. Sufijo ?v=331 (sync-runtime331.py). Verificado solo por software, sin GPU. Ver docs/revision312.md.

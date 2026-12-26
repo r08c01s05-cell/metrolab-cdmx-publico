@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {inheritSurfaceDetail205}from'./surface-detail205.js?v=205';
+import {inheritSurfaceDetail205}from'./surface-detail205.js?v=331';
 import {STATION_REFERENCES213,referenceTexture213}from'./station-reference213.js?v=215';
 import {exteriorMaterial285} from './materiales-exterior285.js?v=285';
 import {texturaCaja} from './alimentacion/superficies-3d.js';

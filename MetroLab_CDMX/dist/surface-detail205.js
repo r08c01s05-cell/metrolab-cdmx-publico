@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {finishUV124} from './surface-finish124.js?v=194';
 import {visualState105,watchVisual105} from './visual-settings105.js?v=105';
+import {inheritMaterialFx312} from './visual-effects312.js?v=312';
 
 // A second, metre-sized layer leaves the authored UV0 artwork and PBR maps intact.
 // RGB stores neutral surface variation; alpha stores signed roughness variation.
@@ -115,6 +116,7 @@ export function applySurfaceDetail205(mesh,material,kind=material?.userData.real
 }
 // Material.clone() preserves metadata and texture maps, but not shader callbacks.
 export function inheritSurfaceDetail205(source,clone){
- const kind=source.userData.surface205?.kind;return kind?bind(clone,kind):clone;
+ const kind=source.userData.surface205?.kind,result=kind?bind(clone,kind):clone;
+ inheritMaterialFx312(source,result);return result;// mismo orden que en refineMaterials110: detalle de superficie y después efectos 312
 }
 export function surfaceDetailBudget205(){return{sets:textures.size,bytes:[...textures.values()].reduce((n,t)=>n+t.image.data.byteLength,0),enabled:enabled.value===1};}
