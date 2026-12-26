@@ -1,4 +1,4 @@
-import {inheritSurfaceDetail205} from './surface-detail205.js?v=205';
+import {inheritSurfaceDetail205} from './surface-detail205.js?v=331';
 import * as T from 'three';
 let rough,normal;
 function microtextures(){if(rough)return;const n=128,r=new Uint8Array(n*n*4),b=new Uint8Array(n*n*4);let seed=200;for(let i=0;i<n*n;i++){seed=(1664525*seed+1013904223)>>>0;const v=(seed>>>24)/255;r.set([0,190+Math.round(v*36),0,255],i*4);b.set([127+Math.round(v*2),127+Math.round(((i%n)%5)/4*2),255,255],i*4);}rough=new T.DataTexture(r,n,n);normal=new T.DataTexture(b,n,n);for(const t of[rough,normal]){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(6,6);t.needsUpdate=true;t.userData.quality100Shared=true;}}

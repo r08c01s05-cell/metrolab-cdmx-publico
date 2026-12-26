@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {puffTexture226,Smoke226} from './fault-realism226.js?v=229';
+import {puffTexture226,Smoke226} from './fault-realism226.js?v=331';
 
 // Animaciones visibles 235: every lab scenario gets its own, clearly readable phenomenon on the
 // 3D model, on top of a shared state beacon and floor ring (green, amber, red). Everything is a

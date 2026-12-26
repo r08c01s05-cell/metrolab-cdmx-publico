@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
+import {installFx312} from './visual-effects312.js?v=312';
 const PIECES=new Set(['cover','obstacle','wheel','fuse','newFuse','newWheel','plug']);
 const DESTINATIONS={cover:['tray','coverSeat'],obstacle:['tray'],wheel:['tray'],fuse:['tray'],newFuse:['fuseSocket'],newWheel:['wheelHub'],plug:['port']};
 export function makeRepairRig(id){
@@ -30,7 +31,7 @@ export function updateRepairRig(rig,state){const p=rig.parts;rig.group.visible=t
 }
 function disposeRig(rig){rig.group.traverse(o=>{o.geometry?.dispose();if(o.material){o.material.map?.dispose();o.material.dispose();}});}
 export class RepairScene{
- constructor(canvas,handlers){this.canvas=canvas;this.handlers=handlers;this.scene=new THREE.Scene();this.scene.background=new THREE.Color('#122333');this.scene.add(new THREE.HemisphereLight(0xe5f4ff,0x314151,2.9));const light=new THREE.DirectionalLight(0xffeac7,3);light.position.set(-3,6,5);this.scene.add(light);this.camera=new THREE.PerspectiveCamera(39,1,.05,40);this.camera.position.set(.8,.8,7.7);this.controls=new OrbitControls(this.camera,canvas);this.controls.target.set(.65,0,0);this.controls.enableRotate=false;this.controls.mouseButtons.LEFT=null;this.controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;this.controls.enableZoom=true;this.controls.minDistance=4;this.controls.maxDistance=12;this.controls.update();this.renderer=new THREE.WebGLRenderer({canvas,antialias:true});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.ray=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.visible=true;this.clock=new THREE.Clock();this.bindInput();new ResizeObserver(()=>this.resize()).observe(canvas);this.resize();this.frame();}
+ constructor(canvas,handlers){this.canvas=canvas;this.handlers=handlers;this.scene=new THREE.Scene();this.scene.background=new THREE.Color('#122333');this.scene.add(new THREE.HemisphereLight(0xe5f4ff,0x314151,2.9));const light=new THREE.DirectionalLight(0xffeac7,3);light.position.set(-3,6,5);this.scene.add(light);this.camera=new THREE.PerspectiveCamera(39,1,.05,40);this.camera.position.set(.8,.8,7.7);this.controls=new OrbitControls(this.camera,canvas);this.controls.target.set(.65,0,0);this.controls.enableRotate=false;this.controls.mouseButtons.LEFT=null;this.controls.mouseButtons.RIGHT=THREE.MOUSE.PAN;this.controls.enableZoom=true;this.controls.minDistance=4;this.controls.maxDistance=12;this.controls.update();this.renderer=new THREE.WebGLRenderer({canvas,antialias:true});this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;installFx312(this.renderer,{radius:.5});this.ray=new THREE.Raycaster();this.pointer=new THREE.Vector2();this.visible=true;this.clock=new THREE.Clock();this.bindInput();new ResizeObserver(()=>this.resize()).observe(canvas);this.resize();this.frame();}
  bindInput(){
  // Primary work gestures never reach OrbitControls (which owns pan/zoom only).
  const canvas=this.canvas;

@@ -1,5 +1,5 @@
 import * as T from 'three';
-import {shadowModel130} from './photographic130.js?v=205';
+import {shadowModel130} from './photographic130.js?v=331';
 
 // Fenómenos 226: physically motivated looks for the fault study scene, replacing cartoon cues.
 // - Real shadows from the key light onto the reference floor.

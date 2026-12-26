@@ -145,7 +145,7 @@ export function openPotencia281(){
  q('[data-close]').onclick=()=>dialog.close();
  q('[data-view]').onclick=()=>document.dispatchEvent(new CustomEvent('metro-energy-open',{detail:{model:trainId}}));
  async function gallery(initial){
-  const {openPowerModels282}=await import('./potencia-visor282.js?v=286');
+  const {openPowerModels282}=await import('./potencia-visor282.js?v=331');
   if(dialog.open&&!document.getElementById('potencia282-modelos'))openPowerModels282(trainId,initial,Number(input.value));
  }
  dialog.querySelectorAll('[data-gallery]').forEach(button=>button.onclick=()=>gallery(button.dataset.gallery));

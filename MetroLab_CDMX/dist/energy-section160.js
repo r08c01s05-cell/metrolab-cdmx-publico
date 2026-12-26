@@ -1,7 +1,8 @@
 import {EnergyDetail249} from './energy-detail249.js?v=286';
 import{RenderBudget101}from'./render-budget101.js?v=222';
 import * as T from 'three';
-import {detailedEnergy162} from './energy-assets162.js?v=286';
+import {installFx312} from './visual-effects312.js?v=312';
+import {detailedEnergy162} from './energy-assets162.js?v=331';
 import {OrbitControls} from './vendor/OrbitControls.js';
 const PARTS=[
  ['track','1 · Vía y retorno','Las pistas soportan los neumáticos. Los rieles de seguridad y las conexiones de retorno son elementos distintos de la barra de alimentación. En rodadura férrea, las ruedas de acero apoyan sobre los rieles.',[0,-.65,0]],
@@ -107,7 +108,7 @@ export function mountEnergy160(){
  return dialog;
 }
 class EnergyViewer160{
- constructor(dialog){this.dialog=dialog;this.canvas=dialog.querySelector('canvas');this.renderer=new T.WebGLRenderer({canvas:this.canvas,antialias:true,powerPreference:'high-performance'});this.budget171=new RenderBudget101(this.renderer,{fps:60});this.renderer.localClippingEnabled=true;this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;this.scene=new T.Scene();this.scene.background=new T.Color('#14272f');this.scene.add(new T.HemisphereLight('#f1f4e8','#394b52',2));const key=new T.DirectionalLight('#fff0d8',3);key.position.set(3,7,5);this.scene.add(key);this.camera=new T.PerspectiveCamera(43,1,.05,80);this.controls=new OrbitControls(this.camera,this.canvas);this.controls.enableDamping=false;this.controls.minDistance=2;this.controls.maxDistance=22;this.controls.addEventListener('change',()=>this.draw());this.ray=new T.Raycaster();this.pointer=new T.Vector2();
+ constructor(dialog){this.dialog=dialog;this.canvas=dialog.querySelector('canvas');this.renderer=new T.WebGLRenderer({canvas:this.canvas,antialias:true,powerPreference:'high-performance'});this.budget171=new RenderBudget101(this.renderer,{fps:60});this.renderer.localClippingEnabled=true;this.renderer.outputColorSpace=T.SRGBColorSpace;this.renderer.toneMapping=T.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.2;installFx312(this.renderer,{radius:.4});this.scene=new T.Scene();this.scene.background=new T.Color('#14272f');this.scene.add(new T.HemisphereLight('#f1f4e8','#394b52',2));const key=new T.DirectionalLight('#fff0d8',3);key.position.set(3,7,5);this.scene.add(key);this.camera=new T.PerspectiveCamera(43,1,.05,80);this.controls=new OrbitControls(this.camera,this.canvas);this.controls.enableDamping=false;this.controls.minDistance=2;this.controls.maxDistance=22;this.controls.addEventListener('change',()=>this.draw());this.ray=new T.Raycaster();this.pointer=new T.Vector2();
   for(const key of['type','architecture'])dialog.querySelector('[data-'+key+']').onchange=()=>this.rebuild();
   dialog.querySelector('[data-model162]').onchange=e=>{dialog.querySelector('[data-architecture]').value=TRAIN_TRACTION[e.target.value].architecture;this.rebuild();};
   dialog.querySelector('[data-section]').onclick=e=>{this.section=!this.section;this.model?.setSection(this.section);e.currentTarget.setAttribute('aria-pressed',this.section);this.draw();};

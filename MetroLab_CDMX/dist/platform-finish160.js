@@ -1,4 +1,4 @@
-import {inheritSurfaceDetail205} from './surface-detail205.js?v=205';
+import {inheritSurfaceDetail205} from './surface-detail205.js?v=331';
 import * as T from 'three';
 // Reusable, metre-scaled terrazzo and raised warning-strip surfaces.
 let surfaces;

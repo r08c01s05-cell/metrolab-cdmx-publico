@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
+import {installFx312} from './visual-effects312.js?v=312';
 import {buildPower282} from './cofre-traccion282.js?v=286';
 import {wave283,symbol283} from './potencia-graficas283.js?v=286';
 
@@ -35,7 +36,7 @@ export function openPowerModels282(train,initial,initialValue){
  try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});}
  catch{status.textContent='La vista 3D requiere WebGL. Vuelve a abrir el visor si el navegador libera recursos.';dialog.addEventListener('close',()=>dialog.remove(),{once:true});return;}
  renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));
- renderer.toneMapping=T.ACESFilmicToneMapping;
+ renderer.toneMapping=T.ACESFilmicToneMapping;installFx312(renderer,{radius:.3});
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(40,1,.001,100),controls=new OrbitControls(camera,canvas);
  scene.add(new T.HemisphereLight('#eaf5ff','#8e7f66',2.3));
  const light=new T.DirectionalLight('#fff1db',3.1);light.position.set(2,4,3);scene.add(light);
