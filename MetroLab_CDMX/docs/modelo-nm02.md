@@ -17,7 +17,7 @@ El NM-02 se arma con 9 coches. La fuente de CAF y Bombardier lo escribe Mc-R-M-M
 | `NM02_tren_9_coches.glb` | Los 9 coches armados, con el coche trasero girado 180 grados |
 | `NM02_Mc_despiece.glb` y `NM02_M_despiece.glb` | Vista explotada de esos dos coches: 22 o 23 piezas funcionales por coche (23 el Mc, 22 el M), cada una un nodo `Pieza_<id>` con su desplazamiento |
 | `NM02_linea2.blend` | Escena de Blender con colecciones por tipo, el tren armado y una fila aparte con los cuatro coches sueltos |
-| `texturas/` | Mapas procedurales que usan los GLB: normales de acero cepillado y piso antideslizante, tres pinturas (color, metal-rugosidad) con una normal de ondulación compartida, y la matriz de puntos de la pantalla de destino |
+| `texturas/` | Mapas procedurales que usan los GLB: normales de acero cepillado y piso antideslizante, tres pinturas (color, metal-rugosidad) con una normal de ondulación compartida, y la matriz de puntos de la pantalla de destino; desde la duodécima pasada, tres mapas de normales más (grano de goma, tejido de butaca y piel de naranja de paneles y techo) |
 | `NM02_modelo.json` | Medidas del modelo, supuestos y fuentes |
 | `renders/` | 33 imágenes: exterior, costados, interior, bogie, detalle del frente, seis vistas de control cercanas (techo desde arriba, puerta de cabina, unión entre coches, trasera del tren, parte baja del frente y cabina vista por la luna), cuatro despieces, el interior del Mc, la ventana y la puerta de cerca, la calcomanía del piso y, desde la décima pasada, cuatro vistas del bogie (costado, desde arriba, llanta con rin, motor con cardán) dos de las paredes (faldón exterior e interior) y, desde la undécima pasada, tres de la cabina del conductor por dentro (tablero y butaca, extintor y botiquín, gabinete eléctrico) y una de la puerta vista desde el salón |
 
@@ -114,15 +114,32 @@ Lo que las fotos muestran y el modelo no lleva a propósito: texto y número de 
 
 El brillo de los renders sale de esa iluminación. El GLB solo guarda rugosidad, metal y barniz, así que cómo se vea en el simulador depende de su luz y de su mapa de entorno, y no se probó allí.
 
+## Efectos de render (duodécima pasada)
+
+Se pidieron doce efectos y se aplicaron diez a los renders de Blender. El reflejo plano y las cáusticas de agua se omitieron a propósito: el modelo no tiene agua ni un piso espejo donde se noten. Los efectos viven en el generador (`efectos_materiales` y `efectos_escena`) y se aplican después de exportar los GLB, así que los GLB solo cambian por los tres mapas de normales nuevos. Con `--sin-efectos` los renders salen como antes (Khronos PBR Neutral con exposición de -1.15, luz de sol de 2 grados y sin niebla ni bloom).
+
+- Ruido procedural: tres ruidos 3D por material (tono por zonas, rugosidad y grano fino) en coordenadas de mundo, así cada coche tiene su propia variación. La amplitud del tono va del 2 % en las pinturas, que ya traen ensuciado horneado, al 12 % en la goma.
+- Normal mapping: tres mapas de normales horneados de 256 px y sin costuras (grano de goma, tejido de butaca y piel de naranja para paneles y techo) que se suman a los de acero, piso y pintura. Van dentro de los GLB. Encima va un bump procedural fino que se apaga entre 7 y 26 m de la cámara, para que no chispee en las vistas lejanas.
+- Mapa de rugosidad: la rugosidad de cada material se multiplica por un ruido de entre 7 % y 25 % según el material; en las pinturas se aplica sobre el mapa metal-rugosidad que ya existía. A los cristales se les suman manchas de hasta 0.10.
+- Oclusión ambiental: nodo AO de Cycles con 0.12 m de distancia y 2 muestras, mezclado del 20 al 70 % con el color base. Marca las juntas, los bajos de los coches y los rincones de los interiores.
+- Sombras direccionales suaves: el disco del sol pasa de 2 a 4.5 grados, lo que da una penumbra de unos 30 cm bajo un coche de 3.6 m.
+- Subsurface scattering: Principled con Random Walk en butacas, goma, paneles marfil, rejillas naranja y lentes de faro, con pesos de 0.06 a 0.25. En la goma negra casi no se nota; se aprecia sobre todo en el cojín naranja y en la butaca de cabina.
+- Borde de Fresnel: emisión tenue (de 1.5 % a 10 %) con el tono propio de cada material, solo en ángulos muy rasantes. Perfila el techo, los óvalos del frente y los bordes de los neumáticos. No se aplicó a los metales.
+- Niebla volumétrica: una caja de aire de 340 x 120 x 25 m con Principled Volume de densidad 0.0014 por metro. A 100 m deja pasar un 87 % de la luz directa, así que solo da perspectiva aérea. Se enciende en las vistas exteriores lejanas (1 a 5, 8, 9, 11 y 13 a 15); en las demás cuesta tiempo y no se ve. Un volumen de mundo no sirvió porque, al ser infinito, tapaba el cielo por completo, y una niebla que baja con la altura multiplicó el tiempo de render por más de diez en CPU, por eso es homogénea. Las cajas de luz de estudio no la iluminan.
+- Bloom emisivo: nodo Glare de tipo Bloom en el compositor, con umbral de 1.0 en luz lineal. Solo actúa sobre lo que emite (pantallas, lámparas y pilotos, con emisión de 4 a 8).
+- ACES: transformación de vista ACES 2.0 con exposición de -0.7 y una saturación previa de 1.10 en el compositor; las vistas interiores (6, 21, 29 a 33) llevan medio paso menos para que los interiores claros no queden quemados. ACES desatura los naranjas intensos: con ACES 1.3 y exposición de -1.0 el naranja de la banda salía amarillo pálido (232, 163, 101 en un punto de la vista 3, contra 244, 130, 67 con Neutral) y con ACES 2.0 más la saturación quedó en 245, 133, 59. El plata queda un poco más oscuro (174 contra 186 en rojo). El cielo que ve la cámara se satura un poco, porque ACES lo blanqueaba.
+
+Costo: con efectos cada vista tarda entre 1.5 y 3 veces más que antes. A 24 muestras y con 2 núcleos, las exteriores tardaron de uno y medio a dos minutos y medio, y los interiores entre cinco y seis. Las 33 juntas pasaron de hora y media. El .blend guarda los materiales con efectos, el compositor y la caja de niebla.
+
 ## Límites
 
-- Los renders son de Cycles en CPU, en un entorno sin GPU. No se probó el GLB en WebGL ni en un visor con GPU.
+- Los renders son de Cycles en CPU, en un entorno sin GPU. No se probó el GLB en WebGL ni en un visor con GPU. Los efectos de la duodécima pasada (ruido, bump, AO, subsurface, borde de Fresnel, niebla y bloom) solo existen en Blender: en el simulador habría que reproducirlos con sus propios recursos.
 - No es fotorrealista ni se promete que lo sea. Tiene detalle alto para un modelo hecho con un script (1.77 millones de triángulos el tren completo), pero menos que los trenes del simulador y menos que las fotos de referencia.
 - El suelo, los rieles y la barra guía de las imágenes son contexto de render, no van en los GLB.
 - Las imágenes del repositorio están en JPG calidad 90. El script las escribe en PNG.
-- Pesos de los archivos tras la undécima pasada: cada coche en GLB pesa entre 6.8 y 7.4 MB (el Mc es el más pesado), el tren de nueve coches 24.7 MB y la escena de Blender 9.3 MB. Si se carga el tren completo en el simulador conviene usar un solo bogie compartido o instancias, porque cada coche lleva dos bogies de unos 53 mil triángulos.
+- Pesos de los archivos tras la duodécima pasada: cada coche en GLB pesa entre 8.0 y 8.6 MB (el Mc es el más pesado), el tren de nueve coches 28.2 MB y la escena de Blender 10.6 MB; los tres mapas de normales nuevos y sus coordenadas UV añadieron cerca de 1.2 MB por coche. Si se carga el tren completo en el simulador conviene usar un solo bogie compartido o instancias, porque cada coche lleva dos bogies de unos 53 mil triángulos.
 - La distribución del motor, los reductores y el cardán del bogie, las tapas de servicio, las juntas de panel, el zócalo interior, todo lo que lleva la cabina del conductor por dentro y las pantallas de aviso, la línea amarilla y los altavoces del salón no salen de planos ni de fotos: son decisiones de modelado.
-- El color de los renders depende del aspecto de color de Blender (Khronos PBR Neutral con exposición reducida, porque AgX desteñía el naranja). El GLB solo guarda el color base de cada material, así que en el simulador el tono final dependerá de la iluminación de allí. El naranja, el gris plata y el gris de las puertas se ajustaron a ojo.
+- El color de los renders depende del aspecto de color de Blender (desde la duodécima pasada, ACES 2.0 con saturación previa de 1.10 y exposición de -0.7; antes Khronos PBR Neutral con exposición reducida, porque AgX y ACES 1.3 desteñían el naranja). El GLB solo guarda el color base de cada material, así que en el simulador el tono final dependerá de la iluminación de allí. El naranja, el gris plata y el gris de las puertas se ajustaron a ojo.
 - Los nombres y la estructura siguen el patrón del simulador, pero el modelo no está integrado ni probado dentro de él: falta ajustar rutas, escala de carga y animación de puertas cuando se integre la Línea 2.
 
 ## Cómo regenerarlo
@@ -133,7 +150,7 @@ Hace falta `bpy` instalado como módulo de Python. No se debe usar `python -I`, 
 python3 scripts/build-nm02-linea2.py --salida assets-source/nm02_linea2 --muestras 32
 ```
 
-Opciones: `--vistas 1,3,6` para elegir imágenes (hay 33; la 23 solo se hace si se pide con `--vistas 23`), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena. Con 2 núcleos y sin GPU, cada imagen de 1400 x 800 tarda entre uno y dos minutos y las treinta y tres juntas pasan de la hora, así que conviene repartirlas en tandas de tres o cuatro (los interiores, el despiece y las vistas del bogie son los más lentos). La exportación de GLB y del .blend con la primera tanda tarda unos cuatro minutos.
+Opciones: `--vistas 1,3,6` para elegir imágenes (hay 33; la 23 solo se hace si se pide con `--vistas 23`; con `--vistas ""` no se renderiza ninguna y solo se exporta y se guarda el .blend ya preparado), `--librea referencia|blanca|naranja` para la pintura (por defecto `referencia`), `--sin-render` para solo exportar, `--sin-blend` para no guardar la escena y `--sin-efectos` para renderizar sin la pasada de efectos. Con 2 núcleos y sin GPU y con efectos, cada imagen tarda de uno y medio a seis minutos (los interiores son los más lentos) y las treinta y tres juntas toman casi dos horas, así que conviene lanzar cada vista por separado y repartirlas en tandas de menos de diez minutos. Generar y exportar los GLB tarda unos diez segundos.
 
 ## Despiece
 

@@ -64,6 +64,7 @@ SUPUESTOS = [
     "Cabina vista por la luna (la luna es semitransparente y el frente tiene hueco): paredes y techo claros, tablero con consola, dos pantallas con marco, botoneras de puertas e interruptores, controlador de marcha con seta de emergencia, butaca con pedestal y reposabrazos, gabinete de interruptores, extintor y botiquín en las paredes, mampara con marco de puerta, gabinete con persiana y cartelera sin texto, cortinilla enrollada y rejilla del desempañador (undécima pasada); todo ilustrativo y sin cotas, no sale de planos ni de fotos de la cabina. Interior de pasajeros, tomado de las fotos del interior renovado que aportó la persona usuaria (solo forma y color): bancas de acero pulido con una tina y un respaldo naranjas por plaza (36 plazas por coche M, R y PR, según Vía Libre; menos en la cabina), tubos curvos de acero en los extremos de cada banca, pasamanos con soportes, un poste central y dos laterales junto a cada puerta, topes naranjas al pie de las jambas, asideros empotrados, piso claro con una calcomanía circular por puerta (dibujo propio, no copia ningún diseño real), paneles de ventilación naranjas con difusor de anillos en el techo, dos lámparas largas a los lados y paredes blanco crema. Posiciones y medidas a ojo. Sin el tren con imagen de Quetzalcóatl.",
     "Método de modelado como los trenes del simulador (NM-22, NM-79, MP-82): geometría por material en nodos con los mismos nombres de grupo (exterior__, wallPos__, wallNeg__, roof__, interior__, mecanica__), bisel por ángulo y normales ponderadas en piezas duras, sombreado suave, barniz tenue en la pintura y mapas de normales para acero cepillado y piso antideslizante, y mapas de color, metal-rugosidad y normal para las pinturas. Los mapas se generan con numpy en este script, no vienen de fotos ni de modelos de terceros. Los grupos nuevos para el despiece (ventanasPos/Neg, rejillasPos/Neg, marcosPuertaPos/Neg, umbrales, techoInterior, asientos, pasamanos, cabinaInterior, bastidor, equipoBajoCaja, bogieTrasero/Delantero, fuelleTrasero/Delantero, frenteCabina) también se exportan en los GLB normales.",
     "Despiece (NM02_Mc_despiece.glb y NM02_M_despiece.glb): copias de las piezas del coche agrupadas en nodos Pieza_<id>, cada uno con su desplazamiento de explosión (techo y cielo hacia arriba, paredes, rejillas, marcos, ventanas y hojas de puerta hacia los lados, bastidor, equipo y bogies hacia abajo, nariz y fuelles a lo largo). Los desplazamientos son una decisión de presentación, no una cota; con los nodos en cero el coche queda armado. La lista de piezas (nombre, grupos, triángulos, materiales, desplazamiento) está en NM02_modelo.json.",
+    "Efectos de render (duodécima pasada): solo en los renders y el .blend, no en los GLB, salvo los tres mapas de normales horneados (grano de goma, tejido de butaca, piel de naranja de paneles y techo). Ruido procedural, bump fino, rugosidad variable, oclusión ambiental, subsurface, borde de Fresnel, niebla en una caja de aire, bloom en el compositor, sombras solares de 4.5 grados y tono ACES 2.0. Se omiten a propósito el reflejo plano y las cáusticas de agua. Los valores se ajustaron a ojo.",
     "Sin textos, logotipos ni numeración.",
 ]
 FUENTES = [
@@ -138,11 +139,22 @@ MATERIALES = {
 # no hay fotografías ni mapas de terceros.
 TEX_ACERO = "acero_cepillado_normal.png"
 TEX_PISO = "piso_antideslizante_normal.png"
+TEX_GRANO = "grano_goma_normal.png"
+TEX_TEJIDO = "tejido_butaca_normal.png"
+TEX_PIEL = "piel_naranja_normal.png"
 TEX_POR_MATERIAL = {
     "Acero inoxidable cepillado": (TEX_ACERO, 0.4, 0.22),
     "Acero mecanico": (TEX_ACERO, 0.4, 0.22),
     "Puerta gris": (TEX_ACERO, 0.4, 0.15),
     "Piso gris antideslizante": (TEX_PISO, 0.5, 1.0),
+    # mapas de normales de la pasada de efectos: grano de goma, tejido de butaca y piel de naranja de los paneles
+    "Goma y juntas": (TEX_GRANO, 0.20, 0.45),
+    "Neumático": (TEX_GRANO, 0.20, 0.40),
+    "Caucho mangueras": (TEX_GRANO, 0.20, 0.35),
+    "Asiento naranja": (TEX_TEJIDO, 0.12, 0.9),
+    "Butaca cabina": (TEX_TEJIDO, 0.12, 0.9),
+    "Panel interior marfil": (TEX_PIEL, 0.30, 0.6),
+    "Techo gris claro": (TEX_PIEL, 0.30, 0.5),
 }  # material: (archivo, lado en metros de un mosaico, intensidad del mapa)
 # Pinturas con acabado propio: color base con ensuciado y vetas de lluvia, rugosidad variable y ondulación suave de la chapa.
 # Un mosaico cubre 4 x 4 m: la dirección vertical (z de 0 a 4 m) no se repite sobre la caja, así que el ensuciado de abajo es único.
@@ -184,6 +196,39 @@ def generar_texturas(carpeta):
     disco = np.clip(1.0 - (r / (celda * 0.34)) ** 2, 0.0, 1.0) ** 0.5        # botones redondos del piso
     disco += 0.04 * rng.random((n, n)).astype(np.float32)
     _normal_png(os.path.join(carpeta, TEX_PISO), disco, 7.0)
+
+
+def _normal_periodico(ruta, altura, fuerza):
+    """Mapa de normales de un mosaico sin costuras: el gradiente usa diferencias centrales con envoltura."""
+    import numpy as np
+    from PIL import Image
+    h = altura.astype(np.float32)
+    gx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 0.5
+    gy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 0.5
+    nx, ny, nz = -gx * fuerza, -gy * fuerza, np.ones_like(h)
+    n = np.sqrt(nx * nx + ny * ny + nz * nz)
+    rgb = np.stack([nx / n, ny / n, nz / n], axis=-1) * 0.5 + 0.5
+    Image.fromarray((rgb * 255 + 0.5).astype(np.uint8)).save(ruta)
+
+
+def generar_texturas_efectos(carpeta):
+    """Tres mapas de normales de mosaico para la pasada de efectos (todos procedurales, sin fotos ni mapas de terceros)."""
+    import numpy as np
+    rng = np.random.default_rng(7117)
+    n = 256
+    # grano de goma: granos finos de dos tamaños, sin dirección
+    h = 1.0 * _ruido_suave(rng, n, 1.3) + 0.6 * _ruido_suave(rng, n, 3.5)
+    _normal_periodico(os.path.join(carpeta, TEX_GRANO), h, 0.55)
+    # tejido de butaca: trama y urdimbre de 8 hilos por lado con un poco de irregularidad
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32)
+    paso = n / 32.0
+    trama = np.sin(2 * np.pi * xx / paso) * np.sin(2 * np.pi * yy / paso)
+    hilo = 0.5 * np.sin(2 * np.pi * xx / (paso * 2)) + 0.5 * np.sin(2 * np.pi * yy / (paso * 2))
+    h = 0.8 * trama + 0.35 * hilo + 0.25 * _ruido_suave(rng, n, 1.5)
+    _normal_periodico(os.path.join(carpeta, TEX_TEJIDO), h, 0.45)
+    # piel de naranja de paneles laminados y techo: ondulación muy suave y corta
+    h = 1.0 * _ruido_suave(rng, n, 2.4) + 0.5 * _ruido_suave(rng, n, 6.0)
+    _normal_periodico(os.path.join(carpeta, TEX_PIEL), h, 0.30)
 
 
 def _ruido_suave(rng, n, sx, sy=None):
@@ -2416,6 +2461,277 @@ def luces_estudio():
         o.hide_render = True  # solo se encienden en las vistas del despiece
 
 
+# ---------------------------------------------------------------- efectos de render
+# Se aplican después de exportar los GLB y solo a los renders y al .blend: los GLB conservan los materiales limpios
+# (color, metal-rugosidad y normal) y los efectos viven en nodos de Blender. Los mapas de normales de acero, piso, goma,
+# butacas y paneles sí van horneados en imágenes (también salen en los GLB); lo demás es procedural y no sale.
+EFECTOS_BASE = dict(color=0.06, rug=0.12, bump=0.08, ao=0.50, rim=0.0, sss=None)
+_PINTURA_E = dict(color=0.02, rug=0.07, bump=0.05, ao=0.40, rim=0.09)
+_GOMA_E = dict(color=0.12, rug=0.12, bump=0.12, ao=0.70, rim=0.015, sss=(0.06, 0.004, (0.3, 0.3, 0.3)))
+EFECTOS_MAT = {
+    "Pintura naranja exterior": _PINTURA_E,
+    "Pintura blanca exterior": _PINTURA_E,
+    "Pintura plata exterior": _PINTURA_E,
+    "Pintura roja de equipo": dict(_PINTURA_E, rim=0.04),
+    "Pintura verde de equipo": dict(_PINTURA_E, rim=0.04),
+    "Puerta gris": dict(color=0.05, rug=0.10, bump=0.05, ao=0.50, rim=0.05),
+    "Faldón gris oscuro": dict(color=0.06, rug=0.12, bump=0.04, ao=0.55, rim=0.03),
+    "Consola cabina": dict(color=0.05, rug=0.12, bump=0.08, ao=0.60, rim=0.03),
+    "Marco de ventana": dict(color=0.04, rug=0.15, bump=0.08, ao=0.55),
+    "Rejilla naranja": dict(color=0.08, rug=0.10, bump=0.10, ao=0.60, rim=0.04, sss=(0.12, 0.010, (1.0, 0.4, 0.2))),
+    "Butaca cabina": dict(color=0.05, rug=0.08, bump=0.25, ao=0.60, rim=0.03, sss=(0.20, 0.012, (0.5, 0.7, 1.0))),
+    "Asiento naranja": dict(color=0.05, rug=0.08, bump=0.25, ao=0.60, rim=0.06, sss=(0.22, 0.012, (1.0, 0.4, 0.15))),
+    "Techo gris claro": dict(color=0.04, rug=0.10, bump=0.06, ao=0.50, rim=0.04),
+    "Faro apagado": dict(color=0.02, rug=0.10, bump=0.0, ao=0.20, sss=(0.25, 0.010, (1.0, 1.0, 1.0))),
+    "Señal amarilla": dict(color=0.08, rug=0.12, bump=0.10, ao=0.50, rim=0.05),
+    "Bastidor y equipos gris carbón": dict(color=0.08, rug=0.18, bump=0.08, ao=0.65, rim=0.02),
+    "Goma y juntas": _GOMA_E,
+    "Neumático": dict(_GOMA_E, bump=0.15, rim=0.01),
+    "Caucho mangueras": _GOMA_E,
+    "Acero inoxidable cepillado": dict(color=0.04, rug=0.22, bump=0.08, ao=0.35),
+    "Acero mecanico": dict(color=0.07, rug=0.25, bump=0.12, ao=0.50),
+    "Pasamanos acero pulido": dict(color=0.02, rug=0.20, bump=0.0, ao=0.30),
+    "Fundicion oscura": dict(color=0.12, rug=0.20, bump=0.15, ao=0.65),
+    "Fundicion lisa": dict(color=0.15, rug=0.20, bump=0.20, ao=0.65),
+    "Cable gris": dict(color=0.10, rug=0.15, bump=0.20, ao=0.60),
+    "Conexiones laton": dict(color=0.10, rug=0.25, bump=0.10, ao=0.50),
+    "Aislador cerámico": dict(color=0.06, rug=0.08, bump=0.05, ao=0.50, rim=0.05),
+    "Tornillería": dict(color=0.05, rug=0.20, bump=0.0, ao=0.40),
+    "Junta de panel": dict(color=0.10, rug=0.15, bump=0.20, ao=0.70),
+    "Piso gris antideslizante": dict(color=0.12, rug=0.12, bump=0.05, ao=0.70),
+    "Piso interior claro": dict(color=0.08, rug=0.15, bump=0.06, ao=0.70),
+    "Panel interior marfil": dict(color=0.05, rug=0.10, bump=0.05, ao=0.65, rim=0.03, sss=(0.12, 0.008, (1.0, 0.85, 0.6))),
+}
+FOG_DENSIDAD = 0.0014     # 1/m; a 100 m el aire deja pasar un 87 % de la luz directa: perspectiva aérea tenue, no neblina cerrada
+FOG_CAJA = ((-140.0, 200.0), (-60.0, 60.0), (-1.0, 24.0))  # x, y, z en metros: contiene el tren, el despiece y todas las cámaras
+SOL_ANGULO_SUAVE = 4.5    # grados del disco solar: penumbras de unos 30 cm bajo un coche de 3.6 m
+TONO_ACES = "ACES 2.0"       # ACES 1.3 también sirve, pero vuelve el naranja amarillo pálido; con 2.0 queda a 3 niveles del tono anterior
+EXPOSICION_ACES = -0.7
+SATURACION_PREVIA = 1.10
+VISTAS_INTERIOR = {6, 21, 29, 30, 31, 32, 33}   # con el tono ACES los interiores claros quedan quemados: medio paso menos
+EXPOSICION_INTERIOR = -0.45                      # se suma a la exposición base en esas vistas
+VISTAS_NIEBLA = {1, 2, 3, 4, 5, 8, 9, 11, 13, 14, 15}  # solo las vistas de exterior lejanas ven la niebla; en el resto cuesta tiempo y no se nota
+EFECTOS_EXPOSICION = None                        # lo fija efectos_escena; None significa sin efectos
+
+
+def _es_socket(v):
+    return isinstance(v, bpy.types.NodeSocket)
+
+
+def _origen(sock):
+    return sock.links[0].from_socket if sock.is_linked else None
+
+
+def _ruido_nodo(nt, pos, escala, detalle, rug=0.55):
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.noise_dimensions = "3D"
+    n.inputs["Scale"].default_value = escala
+    n.inputs["Detail"].default_value = detalle
+    n.inputs["Roughness"].default_value = rug
+    nt.links.new(pos, n.inputs["Vector"])
+    return n.outputs["Factor"]
+
+
+def _mapa(nt, entrada, a0, a1, b0, b1):
+    n = nt.nodes.new("ShaderNodeMapRange")
+    n.clamp = True
+    for i, v in enumerate((a0, a1, b0, b1), start=1):
+        n.inputs[i].default_value = v
+    nt.links.new(entrada, n.inputs[0])
+    return n.outputs[0]
+
+
+def _mate(nt, op, a, b, clamp=False):
+    n = nt.nodes.new("ShaderNodeMath")
+    n.operation = op
+    n.use_clamp = clamp
+    for i, v in enumerate((a, b)):
+        if _es_socket(v):
+            nt.links.new(v, n.inputs[i])
+        else:
+            n.inputs[i].default_value = v
+    return n.outputs[0]
+
+
+def efectos_materiales(materiales):
+    """Ruido procedural, bump fino, rugosidad variable, oclusión ambiental, subsurface y borde de Fresnel por material."""
+    hechos = []
+    for nombre, m in materiales.items():
+        datos = MATERIALES[nombre]
+        if datos[3]:
+            continue  # los emisivos (pantallas, pilotos, luces) no se tocan: los realza el bloom
+        nt = m.node_tree
+        b = nt.nodes["Principled BSDF"]
+        p = dict(EFECTOS_BASE)
+        p.update(EFECTOS_MAT.get(nombre, {}))
+        pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]  # posición de mundo: cada coche tiene su propio ruido
+        rug_sock = b.inputs["Roughness"]
+        rug_src, rug_def = _origen(rug_sock), rug_sock.default_value
+        if datos[0][3] < 1.0:
+            # cristales: manchas de rugosidad (huellas, polvo seco) que abren y cierran el reflejo
+            mancha = _mapa(nt, _ruido_nodo(nt, pos, 38.0, 4.0), 0.45, 0.72, 0.0, 0.10)
+            nt.links.new(_mate(nt, "ADD", rug_src if rug_src else rug_def, mancha, True), rug_sock)
+            hechos.append(nombre)
+            continue
+        cam = nt.nodes.new("ShaderNodeCameraData")
+        lejos = _mapa(nt, cam.outputs["View Distance"], 7.0, 26.0, 1.0, 0.0)  # el grano fino se apaga con la distancia: no chispea
+        grande = _ruido_nodo(nt, pos, 7.0, 5.0)
+        medio = _ruido_nodo(nt, pos, 45.0, 4.0)
+        fino = _ruido_nodo(nt, pos, 220.0, 2.0)
+        col_sock = b.inputs["Base Color"]
+        col_src = col_ini = _origen(col_sock)
+        col_def = tuple(col_sock.default_value)
+
+        def multiplicar(fac, segundo):
+            nonlocal col_src
+            n = nt.nodes.new("ShaderNodeMixRGB")
+            n.blend_type = "MULTIPLY"
+            n.inputs["Fac"].default_value = fac
+            if col_src is not None:
+                nt.links.new(col_src, n.inputs["Color1"])
+            else:
+                n.inputs["Color1"].default_value = col_def
+            nt.links.new(segundo, n.inputs["Color2"])
+            col_src = n.outputs["Color"]
+
+        # 1. ruido procedural: variación de tono por zonas
+        if p["color"] > 0:
+            multiplicar(1.0, _mapa(nt, grande, 0.25, 0.75, 1.0 - p["color"], 1.0 + p["color"]))
+        # 4. oclusión ambiental: oscurece rincones y juntas sin tocar las superficies abiertas
+        if p["ao"] > 0:
+            ao = nt.nodes.new("ShaderNodeAmbientOcclusion")
+            ao.samples = 2
+            ao.inside = False
+            ao.only_local = False
+            ao.inputs["Distance"].default_value = 0.12
+            multiplicar(p["ao"], ao.outputs["Color"])
+        if col_src is not col_ini:  # hubo al menos una mezcla: el resultado sustituye al color base
+            nt.links.new(col_src, col_sock)
+        # 3. mapa de rugosidad: variación sobre el valor base o sobre el mapa metal-rugosidad ya existente
+        if p["rug"] > 0:
+            var = _mapa(nt, medio, 0.25, 0.75, 1.0 - p["rug"], 1.0 + p["rug"])
+            nt.links.new(_mate(nt, "MULTIPLY", rug_src if rug_src else rug_def, var, True), rug_sock)
+        # 2. normal mapping: el mapa horneado (si el material lo lleva) se conserva y recibe un bump procedural encima
+        if p["bump"] > 0:
+            nor_sock = b.inputs["Normal"]
+            nor_src = _origen(nor_sock)
+            bu = nt.nodes.new("ShaderNodeBump")
+            bu.inputs["Distance"].default_value = 0.002
+            nt.links.new(_mate(nt, "MULTIPLY", lejos, p["bump"], True), bu.inputs["Strength"])
+            nt.links.new(fino, bu.inputs["Height"])
+            if nor_src is not None:
+                nt.links.new(nor_src, bu.inputs["Normal"])
+            nt.links.new(bu.outputs["Normal"], nor_sock)
+        # 6. subsurface scattering en butacas, goma, laminados y lentes translúcidos
+        if p["sss"]:
+            peso, escala, radio = p["sss"]
+            b.inputs["Subsurface Weight"].default_value = peso
+            b.inputs["Subsurface Scale"].default_value = escala
+            b.inputs["Subsurface Radius"].default_value = radio
+            try:
+                b.subsurface_method = "RANDOM_WALK"
+            except (TypeError, ValueError):
+                pass
+        # 9. borde de Fresnel: emisión tenue solo en los ángulos rasantes, con el tono del propio material
+        if p["rim"] > 0:
+            lw = nt.nodes.new("ShaderNodeLayerWeight")
+            lw.inputs["Blend"].default_value = 0.35
+            borde = _mapa(nt, lw.outputs["Fresnel"], 0.45, 1.0, 0.0, 1.0)
+            nt.links.new(_mate(nt, "MULTIPLY", borde, p["rim"], True), b.inputs["Emission Strength"])
+            tono = tuple(0.5 * c + 0.5 for c in col_def[:3])
+            b.inputs["Emission Color"].default_value = (*tono, 1.0)
+        hechos.append(nombre)
+    print("efectos de material aplicados a", len(hechos), "materiales", flush=True)
+    return hechos
+
+
+def efectos_escena(sc, tono=TONO_ACES, exposicion=EXPOSICION_ACES):
+    """Sombras solares suaves, tono ACES, niebla volumétrica de mundo y bloom en el compositor."""
+    # 5. sombras direccionales suaves: disco solar de unos 4.5 grados
+    for o in sc.collection.all_objects:
+        if o.type == "LIGHT" and o.data.type == "SUN":
+            o.data.angle = math.radians(SOL_ANGULO_SUAVE)
+    # 12. ACES: la transformación de vista cambia, así que se reajusta la exposición
+    elegido = None
+    for vt in (tono, "ACES 1.3", "Filmic"):
+        try:
+            sc.view_settings.view_transform = vt
+            elegido = vt
+            break
+        except (TypeError, ValueError):
+            continue
+    try:
+        sc.view_settings.look = "None"
+    except (TypeError, ValueError):
+        pass
+    sc.view_settings.exposure = exposicion
+    global EFECTOS_EXPOSICION
+    EFECTOS_EXPOSICION = exposicion
+    print("transformación de vista (efectos):", elegido, "exposición", exposicion, flush=True)
+    # 10. niebla volumétrica: una caja de aire con Principled Volume que encierra el tren y las cámaras. Un volumen de mundo
+    # (infinito) tapaba por completo el fondo, porque el rayo que escapa al cielo recorre una distancia infinita.
+    mat = bpy.data.materials.new("Niebla de aire")
+    mat.use_nodes = True
+    ntv = mat.node_tree
+    for n in list(ntv.nodes):
+        if n.type != "OUTPUT_MATERIAL":
+            ntv.nodes.remove(n)
+    pv = ntv.nodes.new("ShaderNodeVolumePrincipled")
+    pv.inputs["Color"].default_value = (0.86, 0.89, 0.94, 1.0)
+    pv.inputs["Density"].default_value = FOG_DENSIDAD
+    pv.inputs["Anisotropy"].default_value = 0.30
+    ntv.links.new(pv.outputs["Volume"], ntv.nodes["Material Output"].inputs["Volume"])
+    (x0, x1), (y0, y1), (z0, z1) = FOG_CAJA
+    bm = bmesh.new()
+    bmesh.ops.create_cube(bm, size=2.0)
+    for v in bm.verts:
+        v.co = (x1 if v.co.x > 0 else x0, y1 if v.co.y > 0 else y0, z1 if v.co.z > 0 else z0)
+    me = bpy.data.meshes.new("Niebla")
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(mat)
+    caja = bpy.data.objects.new("Niebla", me)
+    sc.collection.objects.link(caja)
+    caja.display_type = "WIRE"
+    sc.cycles.volume_bounces = 0
+    # las cajas de luz de estudio no iluminan la niebla: solo la ve el sol y el cielo, y la neblina no vela el naranja
+    for o in sc.collection.all_objects:
+        if o.type == "LIGHT" and o.data.type == "AREA":
+            try:
+                o.visible_volume_scatter = False
+            except AttributeError:
+                pass
+    # 11. bloom emisivo: Glare en el compositor; solo lo que pasa de 1.0 en luz lineal (pantallas, pilotos, lámparas)
+    cg = bpy.data.node_groups.new("Compositor", "CompositorNodeTree")
+    sc.compositing_node_group = cg
+    cg.interface.new_socket("Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    rl = cg.nodes.new("CompositorNodeRLayers")
+    gl = cg.nodes.new("CompositorNodeGlare")
+    go = cg.nodes.new("NodeGroupOutput")
+    gl.inputs["Type"].default_value = "Bloom"
+    gl.inputs["Threshold"].default_value = 1.0
+    gl.inputs["Strength"].default_value = 0.6
+    gl.inputs["Size"].default_value = 0.55
+    cg.links.new(rl.outputs["Image"], gl.inputs["Image"])
+    # ACES desatura los naranjas intensos hacia el amarillo pálido: se compensa en parte con saturación previa a la vista
+    hs = cg.nodes.new("CompositorNodeHueSat")
+    hs.inputs["Saturation"].default_value = SATURACION_PREVIA
+    cg.links.new(gl.outputs["Image"], hs.inputs["Image"])
+    cg.links.new(hs.outputs["Image"], go.inputs[0])
+    sc.render.use_compositing = True
+    # ACES blanquea el cielo brillante: el cielo que ve la cámara (no el que ilumina) se satura y se baja un poco
+    nw = sc.world.node_tree
+    for n in list(nw.nodes):
+        if n.bl_idname == "ShaderNodeMixRGB" and n.inputs["Fac"].is_linked and \
+                n.inputs["Fac"].links[0].from_socket.name == "Is Camera Ray" and n.inputs["Color2"].is_linked:
+            src = n.inputs["Color2"].links[0].from_socket
+            hs = nw.nodes.new("ShaderNodeHueSaturation")
+            hs.inputs["Saturation"].default_value = 1.6
+            hs.inputs["Value"].default_value = 0.85
+            nw.links.new(src, hs.inputs["Color"])
+            nw.links.new(hs.outputs["Color"], n.inputs["Color2"])
+
+
 def camara(nombre, loc, objetivo, lente=35.0, ortho=None):
     cam = bpy.data.cameras.new(nombre)
     if ortho:
@@ -2514,6 +2830,11 @@ def renderizar(salida, vistas, muestras):
         sc.camera = co
         sc.render.resolution_x, sc.render.resolution_y = cfg["res"]
         sc.cycles.samples = muestras
+        if EFECTOS_EXPOSICION is not None:
+            niebla = bpy.data.objects.get("Niebla")
+            if niebla is not None:
+                niebla.hide_render = k not in VISTAS_NIEBLA
+            sc.view_settings.exposure = EFECTOS_EXPOSICION + (EXPOSICION_INTERIOR if k in VISTAS_INTERIOR else 0.0)
         extra = None
         if k == 6:
             extra = luz_area("Relleno_interior", (P * 2, 0.0, 3.25), 600, 2.0)
@@ -2552,6 +2873,8 @@ def main():
                          "naranja: todo naranja")
     ap.add_argument("--sin-render", action="store_true")
     ap.add_argument("--sin-blend", action="store_true")
+    ap.add_argument("--sin-efectos", action="store_true",
+                    help="renders sin la pasada de efectos (ruido, bump, AO, subsurface, borde Fresnel, niebla, bloom, ACES, sombras suaves)")
     a = ap.parse_args()
     os.makedirs(a.salida, exist_ok=True)
     global BLANCA, FALDON, BANDAS, FRENTE, PUERTA, BARRIDO
@@ -2568,6 +2891,7 @@ def main():
     TEX_DIR = os.path.abspath(os.path.join(a.salida, "texturas"))
     generar_texturas(TEX_DIR)
     generar_texturas_pintura(TEX_DIR)
+    generar_texturas_efectos(TEX_DIR)
     generar_calcomania(TEX_DIR)
     materiales = crear_materiales()
     cols = colecciones()
@@ -2663,6 +2987,9 @@ def main():
             ob.hide_render = True
         entorno(cols, materiales)
         preparar_render(muestras=a.muestras)
+        if not a.sin_efectos:
+            efectos_materiales(materiales)
+            efectos_escena(bpy.context.scene)
         renderizar(a.salida, [int(x) for x in a.vistas.split(",") if x], a.muestras)
     if not a.sin_blend:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath(os.path.join(a.salida, "NM02_linea2.blend")))
