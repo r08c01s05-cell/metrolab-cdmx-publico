@@ -1,4 +1,4 @@
-export const trainPrefix=train=>train.line===1?'NM22':train.model==='MP-82'?'MP82':'NM79';
+export const trainPrefix=train=>train.line===1?'NM22':train.line===2?'NM02':train.model==='MP-82'?'MP82':'NM79';
 export async function loadTrainPair(assets,pending,prefix,loadScene,wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))){
  return Promise.all(['cabina','intermedio'].map(kind=>{
   const key=prefix+'_'+kind;if(assets.has(key))return assets.get(key);
