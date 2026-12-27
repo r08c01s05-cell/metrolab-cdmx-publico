@@ -34,6 +34,10 @@ assert.equal(info.disabled.locks,true,'locks button disabled');
 assert.equal(info.disabled.body,false);
 const lockNames=await page.evaluate(()=>{const names=[];inspection314.root.traverse(n=>{if(n.userData?.familia_visual==='lock92'||/Cerradura_testero_L8/.test(n.name||''))names.push(n.name);});return names;});
 assert.deepEqual(lockNames,[],'no lock nodes survive in the scene');
+const names315=()=>page.evaluate(()=>{const out=[];inspection314.root.traverse(n=>{if(n.name)out.push(n.name.replace(/_/g,' '));});return out;});
+const own=await names315();
+for(const piece of['Panel de focos NM83A','Destino Universidad NM83A','Rotulos del frente NM83A','Puerta de cabina y franja NM83A'])assert(own.some(n=>n.includes(piece)),'NM-83A own piece present: '+piece);
+assert(!own.some(n=>/Bandera/.test(n)),'the L8 flag is gone');
 console.log('315 PASS NM-83A groups',JSON.stringify(info.groups));
 
 // 3. Exploded view works and preserves triangles.
@@ -60,7 +64,8 @@ console.log('315 PASS driving and observing declined with a message');
 // 6. Switching to NM-79 keeps its locks; coming back to the NM-83A removes them again. NM-79 is untouched.
 await page.evaluate(()=>document.querySelector('[data-workshop-model="NM79"]').click());
 await page.waitForFunction(()=>document.getElementById('workshop-title').textContent==='NM-79'&&document.body.dataset.gameScreen==='detail'&&inspection314.ready&&inspection314.meshes.locks?.length>0);await page.waitForTimeout(300);
-info=await parts();assert(info.groups.locks>0,'NM-79 still has its L8 locks');assert.equal(info.disabled.locks,false,'lock button enabled for NM-79');
+info=await parts();assert(info.groups.locks>0,'NM-79 still has its L8 locks');
+const base79=await names315();assert(!base79.some(n=>/NM83A/.test(n)),'NM-79 has none of the NM-83A pieces');assert(base79.some(n=>/Bandera/.test(n)),'NM-79 keeps its flag');assert.equal(info.disabled.locks,false,'lock button enabled for NM-79');
 await page.evaluate(()=>document.querySelector('[data-workshop-model="NM83A"]').click());
 await page.waitForFunction(()=>document.getElementById('workshop-title').textContent==='NM-83A'&&document.body.dataset.gameScreen==='detail'&&inspection314.ready&&inspection314.meshes.cab?.length>0);await page.waitForTimeout(300);
 info=await parts();assert.equal(info.groups.locks||0,0);assert.equal(info.disabled.locks,true,'locks disabled again for NM-83A');
