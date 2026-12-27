@@ -1,0 +1,71 @@
+/* Optional live-browser regression for the NM-83A (Línea 3) in the depot and the workshop.
+ * Start the simulator first, then:
+ * METROLAB_PLAYWRIGHT_PATH=/path/to/playwright METROLAB_CHROMIUM=/path/to/chrome node scripts/verificar_nm83a_taller315.cjs [baseURL]
+ * Draw calls are skipped: this checks DOM, model structure and exploded-view data, not GPU speed or appearance.
+ */
+const assert=require('node:assert/strict');
+const{chromium}=require(process.env.METROLAB_PLAYWRIGHT_PATH||'playwright');
+const EMPTY=['powerPack','collectors','locks','motors'];
+(async()=>{const browser=await chromium.launch({executablePath:process.env.METROLAB_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.setDefaultTimeout(120000);
+page.on('pageerror',error=>errors.push(error.message));
+page.on('console',message=>{if(message.type()==='error'&&!/demand-summary\.json/.test(message.text())&&!/status of 404/.test(message.text()))errors.push(message.text());});
+await page.addInitScript(()=>{for(const C of[window.WebGLRenderingContext,window.WebGL2RenderingContext])if(C)for(const name of['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'])if(C.prototype[name])C.prototype[name]=()=>{};});
+await page.route('**/workshop.js?*',async route=>{const response=await route.fetch();await route.fulfill({response,body:(await response.text()).replace('this.groups={};','this.groups={};window.inspection314=this;')});});
+await page.goto(process.argv[2]||'http://127.0.0.1:8100/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.metroGame&&window.workshopGame);
+const state=()=>page.evaluate(()=>({screen:document.body.dataset.gameScreen,mode:document.body.dataset.workshopMode,title:document.getElementById('workshop-title').textContent,loading:document.getElementById('workshop-loading').hidden?'':document.getElementById('workshop-loading').textContent,line:window.metroViewState?.().currentLine}));
+const parts=()=>page.evaluate(()=>{const v=inspection314;return{groups:Object.fromEntries(Object.entries(v.meshes).map(([k,a])=>[k,a.length])),disabled:Object.fromEntries([...document.querySelectorAll('[data-part]')].map(b=>[b.dataset.part,b.disabled])),units:v.explosion172.units.length};});
+const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='detail'&&window.inspection314?.ready);
+
+// 1. Depot: five trains, NM-83A last and selectable by name, with its line.
+await page.evaluate(()=>metroGame.choose('explore'));
+const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({id:b.id,text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
+assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A']);
+assert(/NM-83A/.test(labels[4].text)&&/Línea 3/.test(labels[4].text),'NM-83A label shows model and line: '+labels[4].text);
+console.log('315 PASS depot lists five trains, NM-83A with Línea 3');
+
+// 2. Workshop: same sets as the NM-79 except the L8 testero locks, which are removed and disabled.
+await page.locator('#train-label-NM83A').click();await ready();await page.waitForTimeout(300);
+assert.equal((await state()).title,'NM-83A');
+let info=await parts();
+for(const key of['body','doors','interior','roof','mechanics','cab','motors'])assert(info.groups[key]>0,key+' has meshes: '+JSON.stringify(info.groups));
+assert.equal(info.groups.locks||0,0,'no L8 locks on the NM-83A');
+assert.equal(info.disabled.locks,true,'locks button disabled');
+assert.equal(info.disabled.body,false);
+const lockNames=await page.evaluate(()=>{const names=[];inspection314.root.traverse(n=>{if(n.userData?.familia_visual==='lock92'||/Cerradura_testero_L8/.test(n.name||''))names.push(n.name);});return names;});
+assert.deepEqual(lockNames,[],'no lock nodes survive in the scene');
+console.log('315 PASS NM-83A groups',JSON.stringify(info.groups));
+
+// 3. Exploded view works and preserves triangles.
+const ex=await page.evaluate(()=>{const e=inspection314.explosion172,out={units:e.units.length,tri:inspection314.root.userData.explosion172};e.apply(1);out.moved=e.units.filter(u=>u.position.length()>.05).length;e.apply(0);out.rest=e.units.map(u=>u.position.length());return out;});
+assert(ex.units>10,'cabin car has exploded units: '+ex.units);
+assert(ex.moved>0,'some units move when exploding');
+assert(ex.rest.every(v=>v<1e-6),'reassembly returns every unit');
+if(ex.tri)assert.equal(ex.tri.triangleCountBefore,ex.tri.triangleCountAfter,'exploding does not add or drop triangles');
+console.log('315 PASS despiece: units',ex.units,'moved',ex.moved);
+
+// 4. Intermediate car loads without cab.
+await page.evaluate(()=>document.querySelector('[data-car-index="3"]').click());
+await page.waitForFunction(()=>document.getElementById('workshop-subtitle').textContent.includes('Carro 4')&&inspection314.ready);await page.waitForTimeout(300);
+info=await parts();assert.equal(info.groups.cab||0,0);assert.equal(info.disabled.cab,true);assert.equal(info.groups.locks||0,0);
+console.log('315 PASS intermediate car without cab or locks');
+
+// 5. Driving and observing are declined with a message that names Line 3; the workshop stays open.
+await page.evaluate(()=>document.getElementById('workshop-launch').click());await page.waitForTimeout(400);
+let now=await state();assert.equal(now.screen,'detail');assert(/Línea 3 todavía no está en la red/.test(now.loading),now.loading);
+await page.evaluate(()=>document.getElementById('workshop-observe').click());await page.waitForTimeout(400);
+now=await state();assert.equal(now.screen,'detail','observing the network stays in the workshop');assert(/Línea 3 todavía no está en la red/.test(now.loading),now.loading);
+console.log('315 PASS driving and observing declined with a message');
+
+// 6. Switching to NM-79 keeps its locks; coming back to the NM-83A removes them again. NM-79 is untouched.
+await page.evaluate(()=>document.querySelector('[data-workshop-model="NM79"]').click());
+await page.waitForFunction(()=>document.getElementById('workshop-title').textContent==='NM-79'&&document.body.dataset.gameScreen==='detail'&&inspection314.ready&&inspection314.meshes.locks?.length>0);await page.waitForTimeout(300);
+info=await parts();assert(info.groups.locks>0,'NM-79 still has its L8 locks');assert.equal(info.disabled.locks,false,'lock button enabled for NM-79');
+await page.evaluate(()=>document.querySelector('[data-workshop-model="NM83A"]').click());
+await page.waitForFunction(()=>document.getElementById('workshop-title').textContent==='NM-83A'&&document.body.dataset.gameScreen==='detail'&&inspection314.ready&&inspection314.meshes.cab?.length>0);await page.waitForTimeout(300);
+info=await parts();assert.equal(info.groups.locks||0,0);assert.equal(info.disabled.locks,true,'locks disabled again for NM-83A');
+console.log('315 PASS switching NM-79 <-> NM-83A keeps each one independent');
+
+assert.deepEqual(errors,[],'no console or page errors');
+console.log('315 PASS NM-83A depot and workshop (software rendering only; no GPU/FPS claim)');
+}finally{await browser.close();}})().catch(error=>{console.error(error);process.exit(1)});

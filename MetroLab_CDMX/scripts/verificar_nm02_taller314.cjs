@@ -20,8 +20,8 @@ const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='det
 // 1. Depot: four trains, NM-02 last and selectable by name.
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({id:b.id,text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.equal(labels.length,4,'depot lists four trains');
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02']);
+assert(labels.length>=4,'depot lists the four trains of the first stage');
+assert.deepEqual(labels.slice(0,4).map(l=>l.bay),['NM22','NM79','MP82','NM02']);
 assert(/NM-02/.test(labels[3].text),'NM-02 label is visible text');
 console.log('314 PASS depot lists NM-22, NM-79, MP-82 and NM-02');
 
