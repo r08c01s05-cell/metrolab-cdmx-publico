@@ -6,6 +6,6 @@ export async function loadCompressedGLB(loader,url){
 export function compressedDownloadPath(path){
  path=path.split('?')[0].split('#')[0];
  if(/^models\/andenes\/.+\.glb$/.test(path))return path+'.gz';
- if(/^models\/(NM22|NM79|MP82)_(cabina|intermedio)\.glb(\.gz)?$/.test(path))return path.replace(/\.gz$/,'')+'.gz';
+ if(/^models\/(NM22|NM79|MP82|NM02)_(cabina|intermedio)\.glb(\.gz)?$/.test(path))return path.replace(/\.gz$/,'')+'.gz';
  return null;
 }

@@ -1,7 +1,11 @@
 import * as T from 'three';
+import {pieceRoute314} from './nm02-taller314.js?v=333';
 const smooth=x=>{x=T.MathUtils.clamp(x,0,1);return x*x*(3-2*x);},ramp=(p,a,b)=>smooth((p-a)/(b-a));
 export function visible172(object){for(let o=object;o;o=o.parent)if(!o.visible)return false;return true;}
 export const routeOffset172=(route,p)=>{
+ // NM-02: cada pieza del modelo se mueve su propio desplazamiento. Primero sube lo de arriba,
+ // luego se abren los lados, después baja lo de abajo y al final se separan bogies, frente y fuelles.
+ if(route.startsWith('pieza|')){const[,,x,y,z]=route.split('|').map((v,i)=>i<2?v:Number(v));return new T.Vector3(x*ramp(p,y<0?.62:.30,y<0?1:.72),y*(y>0?ramp(p,.10,.46):ramp(p,.40,.80)),z*ramp(p,.22,.64));}
  if(route==='roof')return new T.Vector3(0,6*ramp(p,.12,.36),0);
  if(route==='gear')return new T.Vector3(0,-5*ramp(p,.40,.72),0);
  if(route==='tractionPack')return new T.Vector3(0,-3.3*ramp(p,.48,.75),5.6*ramp(p,.70,1));
@@ -36,6 +40,8 @@ function panelRoute(part,name,c){
  return c.y>2.9?'roof':'core';
 }
 function splitPanels(mesh,part){
+ // NM-02: la pieza ya viene separada en el modelo; se mueve completa.
+ const own=pieceRoute314(mesh.userData);if(own){mesh.geometry.computeBoundingBox();return[{mesh,route:own}];}
  // Seats, motors and mechanisms remain rigid; only already-batched panel meshes
  // need their baked material geometry separated back into removable panels.
  const needs=part==='body'||part==='doors'||part==='interior'&&/piso|floor|Panel_|Detalle41|Cartel|Señalización|Interior113_|Remate_|Acero_marco/i.test(mesh.name);
