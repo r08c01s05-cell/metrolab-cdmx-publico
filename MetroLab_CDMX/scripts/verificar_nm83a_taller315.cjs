@@ -40,12 +40,13 @@ for(const piece of['Panel de focos NM83A','Destino Universidad NM83A','Rotulos d
 assert(!own.some(n=>/Bandera/.test(n)),'the L8 flag is gone');
 const leaf=await page.evaluate(()=>{let m=null;inspection314.root.traverse(o=>{if(!m&&o.isMesh&&/Puerta_S1_1_Hoja_-1__Acero/.test(o.name.replace(/ /g,'_')))m=o.material;});return m&&{metal:m.metalness,name:m.name,r:m.color.r};});
 assert(leaf&&leaf.metal<.3&&leaf.r>.3,'door leaf stays light painted gray, not brushed steel: '+JSON.stringify(leaf));
-const finish318=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(/^(Tinte oscuro de ventana|Moldura lustrosa de ventana|Moldura lustrosa de parabrisas|Pintura gris del techo)/.test(m.name))out[m.name.replace(/ NM83A$/,'')]={opacity:m.opacity,transparent:m.transparent,metal:m.metalness,rough:m.roughness,r:m.color.r};}});return out;});
+const finish318=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){if(/^(Tinte oscuro de ventana|Moldura lustrosa de ventana|Moldura lustrosa de parabrisas|Pintura naranja exterior)/.test(m.name))out[m.name.replace(/ NM83A$/,'')]={opacity:m.opacity,transparent:m.transparent,metal:m.metalness,rough:m.roughness,r:m.color.r};}});return out;});
 assert(finish318['Tinte oscuro de ventana']?.transparent&&finish318['Tinte oscuro de ventana'].opacity>.45,'side windows carry dark tinted glass, not the 0.18 clear one: '+JSON.stringify(finish318));
 assert(finish318['Moldura lustrosa de ventana']&&finish318['Moldura lustrosa de ventana'].metal<.6&&finish318['Moldura lustrosa de ventana'].rough<.4,'window frames keep their own satin metal (not reclassified by name to dark steel or matte panel): '+JSON.stringify(finish318));
 assert(finish318['Moldura lustrosa de parabrisas']&&finish318['Moldura lustrosa de parabrisas'].r>.5,'windshield bezel stays light silver: '+JSON.stringify(finish318));
-assert(finish318['Pintura gris del techo']&&finish318['Pintura gris del techo'].r>.25,'roof carries its own lighter gray paint: '+JSON.stringify(finish318));
-assert(own.some(n=>/roof\s+Pintura gris del techo NM83A/.test(n)),'roof rebuilt with smooth normals');
+assert(!own.some(n=>/Pintura gris del techo/.test(n)),'the roof is no longer gray');
+const roofMat=await page.evaluate(()=>{let m=null;inspection314.root.traverse(o=>{if(!m&&o.isMesh&&/^roof\s*Pintura naranja del techo NM83A/.test(o.name.replace(/_/g,' ')))m=o.material;});const body=(()=>{let b=null;inspection314.root.traverse(o=>{if(!b&&o.isMesh&&/^wallPos\s*Pintura naranja exterior/.test(o.name.replace(/_/g,' ')))b=o.material;});return b;})();return m&&{name:m.name,sameAsBody:Boolean(body)&&body.color.getHex()===m.color.getHex(),r:m.color.r,g:m.color.g};});
+assert(roofMat&&/Pintura naranja exterior/.test(roofMat.name)&&roofMat.sameAsBody&&roofMat.r>.8&&roofMat.g<.3,'roof is the same orange paint as the body (photo of unit 498): '+JSON.stringify(roofMat));
 console.log('315 PASS NM-83A groups',JSON.stringify(info.groups));
 
 // 3. Exploded view works and preserves triangles.
