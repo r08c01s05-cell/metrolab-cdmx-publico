@@ -1,4 +1,4 @@
-# NM-83A en el patio y el taller (revisiones 315 a 317)
+# NM-83A en el patio y el taller (revisiones 315 a 318)
 
 El tren de la Línea 3 aparece ahora como quinto carril en la pantalla "Elige un tren" y se puede abrir en el taller, con despiece, interior y prácticas de mantenimiento.
 
@@ -15,6 +15,8 @@ Qué sale de las fotos (revisiones 316 y 317):
 - Rótulo CDMX blanco en el costado, junto a la cabina.
 
 Un detalle que costó una revisión: `dist/material-realism110.js` clasifica los materiales por nombre y, si no reconoce el nombre, por el de la malla. Una hoja con material gris pero malla llamada "Acero inoxidable..." salía con 0.88 de metal y se veía casi negra. Los materiales nuevos del NM-83A se llaman "Pintura ..." o "Junta ..." para evitarlo, y la prueba 315 comprueba que la hoja siga clara.
+
+Revisión 318, acabado: ventanas de 1.02 por 1.06 m con marco de aluminio, rebaje hacia el vidrio y vidrio oscuro tintado (también en las hojas y en la puerta de cabina), molduras de ventanas, puertas, parabrisas, aros de focos y tapa del enganche con acabado metálico propio, techo reconstruido con normales suavizadas y gris más claro, y un realce emisivo muy bajo en el naranja y la franja para que el costado no se vea marrón en el taller. Los materiales metálicos propios llevan una textura blanca de un texel y se llaman "lustrosa" porque el visor reclasifica por nombre los materiales sin mapa y palabras como satinado, cromado o aluminio los vuelven acero oscuro. Los activos van con `?v=318` y los módulos con `?v=337` (`scripts/sync-runtime337.py`).
 
 Qué sigue siendo del NM-79: interior, asientos, bogies, motores, equipo bajo caja y techo. No se tienen fotografías del interior ni de los bajos del NM-83A. El número 461 se tomó de una foto y no corresponde a un dato del STC.
 
