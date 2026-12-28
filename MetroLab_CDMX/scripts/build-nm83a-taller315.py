@@ -13,11 +13,13 @@ Salida:   dist/models/NM83A_cabina.glb.gz y NM83A_intermedio.glb.gz
 Requiere numpy y Pillow. No necesita Blender.
 
 Lo que cambia respecto al NM-79 (todo visible en las fotos):
-  - Pintura naranja más roja y franja lateral verde lima; techo más oscuro.
-  - Hojas de las puertas en gris, no en acero oscuro.
+  - Pintura naranja más roja y franja lateral verde lima; techo gris pardo.
+  - Hojas de las puertas en gris claro con ventana angosta, no en acero oscuro con ventana ancha.
+  - Ventanas laterales de 1.18 x 0.98 m con esquinas redondeadas y marco claro (el NM-79 las trae de 2.0 m con marco negro).
   - Se quitan los rótulos blancos del NM-79 (bandera, "NM79", textos laterales), los focos rojos y el destino
     "GARIBALDI", que es de la Línea 8. Se quitan también las cerraduras de testero de la Línea 8.
-  - Frente: panel gris con cuatro focos redondos, rótulo "CDMX" y número de coche, destino "UNIVERSIDAD".
+  - Frente: marco plateado y vidrio oscuro en el parabrisas, panel gris con cuatro focos redondos, emblema, "CDMX" y número de
+    coche, destino "UNIVERSIDAD", y sin el travesaño ni el enganche que el NM-79 saca al frente.
   - Puertas de cabina cerradas, con ventana angosta, y la franja verde que sube en curva por detrás de la puerta
     de cabina y se abre sobre ella.
   - Rótulo "CDMX" en el costado, junto a la cabina.
@@ -174,6 +176,30 @@ class GLB:
             prim['attributes'][name] = self.add_accessor(data.astype(self.read(acc).dtype), self.js['accessors'][acc]['type'], 34962)
         prim['indices'] = self.add_accessor(remap[tri].astype(np.uint32).ravel(), 'SCALAR', 34963)
         return int((~keep).sum())
+
+    def take_triangles(self, node_index, pick):
+        """Saca de una malla de un solo primitivo los triángulos que cumplen pick(centros) y los devuelve (P, N, I) en el marco GLB."""
+        node = self.nodes[node_index]
+        matrix = local_matrix(node)
+        prim = self.js['meshes'][node['mesh']]['primitives'][0]
+        pos = self.read(prim['attributes']['POSITION'])
+        nrm = self.read(prim['attributes']['NORMAL'])
+        tri = self.read(prim['indices']).ravel().reshape(-1, 3)
+        centers = (pos[tri].mean(axis=1) @ matrix[:3, :3].T) + matrix[:3, 3]
+        chosen = tri[pick(centers)].ravel()
+        P = (pos[chosen] @ matrix[:3, :3].T) + matrix[:3, 3]
+        N = nrm[chosen] @ matrix[:3, :3].T
+        N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        self.filter_triangles(node_index, pick)
+        return P, N, np.arange(len(P)).reshape(-1, 3)
+
+    def world_matrix(self, index):
+        parent = {c: i for i, n in enumerate(self.nodes) for c in n.get('children', [])}
+        m = local_matrix(self.nodes[index])
+        while index in parent:
+            index = parent[index]
+            m = local_matrix(self.nodes[index]) @ m
+        return m
 
     def add_mesh_node(self, name, family, parts, parent=None):
         """parts: lista de (material, P, N, UV, I) en el marco GLB y coordenadas absolutas."""
@@ -376,6 +402,29 @@ def decal(x_or_y, a0, a1, z0, z1, plane, facing):
     return P, np.tile(n, (4, 1)), np.array([(0, 1, 2), (0, 2, 3)]), n
 
 
+def flat_polys(polys, y, side):
+    """Polígonos planos (listas de (x, z) convexas o abanicos) en el plano y = constante, mirando hacia `side`."""
+    P, I = [], []
+    for poly in polys:
+        base = len(P)
+        P += [(x, y, z) for x, z in poly]
+        I += [(base, base + k, base + k + 1) for k in range(1, len(poly) - 1)]
+    P, I = np.array(P, dtype=float), np.array(I)
+    n = np.array([0, side, 0], dtype=float)
+    return P, np.tile(n, (len(P), 1)), face_normals_outward(P, I, n)
+
+
+def rounded_loop(cx, cz, w, h, r, per_corner=7):
+    """Contorno de un rectángulo redondeado (sentido antihorario en x,z)."""
+    pts = []
+    for (ax, az, a0) in ((cx + w / 2 - r, cz + h / 2 - r, 0), (cx - w / 2 + r, cz + h / 2 - r, 90),
+                         (cx - w / 2 + r, cz - h / 2 + r, 180), (cx + w / 2 - r, cz - h / 2 + r, 270)):
+        for k in range(per_corner + 1):
+            a = math.radians(a0 + 90 * k / per_corner)
+            pts.append((ax + r * math.cos(a), az + r * math.sin(a)))
+    return pts
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Rótulos como textura (el taller no carga fuentes)
 # ---------------------------------------------------------------------------------------------------------------
@@ -403,13 +452,35 @@ def text_png(text, color, width_px, height_px, size_px, background=None, letter_
     return buffer.getvalue()
 
 
+def emblem_png(size):
+    """Emblema azul y blanco aproximado del rótulo CDMX de las fotos (disco azul, aro blanco y un símbolo simple)."""
+    image = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    m = size * 0.04
+    draw.ellipse((m, m, size - m, size - m), fill=(255, 255, 255, 255))
+    draw.ellipse((m * 2.6, m * 2.6, size - m * 2.6, size - m * 2.6), fill=(24, 82, 156, 255))
+    cx = cy = size / 2
+    r = size * 0.27
+    draw.ellipse((cx - r, cy - r, cx + r, cy + r), outline=(255, 255, 255, 255), width=int(size * 0.045))
+    draw.line((cx - r, cy, cx + r, cy), fill=(255, 255, 255, 255), width=int(size * 0.04))
+    draw.arc((cx - r * 0.5, cy - r, cx + r * 0.5, cy + r), 90, 270, fill=(255, 255, 255, 255), width=int(size * 0.035))
+    draw.arc((cx - r * 0.5, cy - r, cx + r * 0.5, cy + r), 270, 450, fill=(255, 255, 255, 255), width=int(size * 0.035))
+    buffer = io.BytesIO()
+    image.save(buffer, 'PNG')
+    return buffer.getvalue()
+
+
 # ---------------------------------------------------------------------------------------------------------------
 # Edición común a los dos coches
 # ---------------------------------------------------------------------------------------------------------------
-BODY = [0.84, 0.085, 0.014, 1]     # naranja de las fotos (más rojo que el del NM-79)
+# Ojo con los nombres de material: dist/material-realism110.js clasifica por nombre y, si no reconoce el del material, por el
+# nombre de la malla ('...Acero inoxidable...' lo vuelve acero de 0.88 de metal). 'Pintura ...' lo clasifica como pintura.
+BODY = [0.92, 0.11, 0.02, 1]     # naranja de las fotos (más rojo que el del NM-79)
 LIME = [0.50, 0.70, 0.05, 1]       # franja verde lima
-ROOF = [0.50, 0.105, 0.04, 1]      # techo más oscuro y mate
-DOOR = [0.60, 0.62, 0.63, 1]       # hoja de puerta gris
+ROOF = [0.22, 0.20, 0.19, 1]     # techo gris pardo, mate (las fotos 498 y 499 lo muestran gris, no naranja)
+DOOR = [0.58, 0.60, 0.61, 1]       # hoja de puerta gris
+DOOR_JOINT = [0.30, 0.31, 0.32, 1]  # nervaduras y juntas de la hoja, gris oscuro y no negro
+TRIM = [0.70, 0.72, 0.73, 1]       # marcos claros de ventanas y parabrisas
 
 
 def retint(glb):
@@ -419,11 +490,14 @@ def retint(glb):
     verde = m[glb.material('Verde Línea 8')]
     verde['name'] = 'Verde interior lima NM83A'
     verde['pbrMetallicRoughness']['baseColorFactor'] = [0.40, 0.56, 0.07, 1]
-    door = glb.new_material({'name': 'Hoja de puerta gris NM83A', 'doubleSided': True,
+    door = glb.new_material({'name': 'Pintura gris de puerta NM83A', 'doubleSided': True,
                              'pbrMetallicRoughness': {'baseColorFactor': DOOR, 'metallicFactor': 0.05, 'roughnessFactor': 0.5}})
-    roof = glb.new_material({'name': 'Techo rojizo NM83A', 'doubleSided': True,
+    roof = glb.new_material({'name': 'Pintura gris del techo NM83A', 'doubleSided': True,
                              'pbrMetallicRoughness': {'baseColorFactor': ROOF, 'metallicFactor': 0.05, 'roughnessFactor': 0.6}})
+    joint = glb.new_material({'name': 'Junta de puerta gris NM83A', 'doubleSided': True,
+                              'pbrMetallicRoughness': {'baseColorFactor': DOOR_JOINT, 'metallicFactor': 0.05, 'roughnessFactor': 0.7}})
     steel_door = glb.material('Acero inoxidable cepillado PBR41')
+    rubber = glb.material('Goma y juntas')
     for node in glb.nodes:
         name = node.get('name', '')
         if 'mesh' not in node:
@@ -431,6 +505,8 @@ def retint(glb):
         for prim in glb.js['meshes'][node['mesh']]['primitives']:
             if name.startswith('Puerta_S') and prim.get('material') == steel_door:
                 prim['material'] = door
+            if name.startswith('Puerta_S') and prim.get('material') == rubber:
+                prim['material'] = joint
             if name.startswith('roof__Pintura naranja'):
                 prim['material'] = roof
 
@@ -440,10 +516,105 @@ def clean_l8(glb):
     glb.remove_family('lock92')
 
 
+WIN_W, WIN_H, WIN_Z0, WIN_R, WIN_T = 1.18, 0.98, 2.12, 0.13, 0.04   # ventana de las fotos: más angosta y alta que la del NM-79
+
+
+def rebuild_windows(glb):
+    """Cambia las ventanas laterales del NM-79 (2.0 m de ancho, marco negro y barra) por las de las fotos: 1.18 x 0.98 m,
+    esquinas redondeadas y marco claro. El hueco viejo de la pintura se rellena con paneles naranjas."""
+    paint = glb.material('Pintura naranja exterior')
+    glass = glb.material('Cristal azul gris transparente')
+    trim = glb.new_material({'name': 'Marco claro de ventana NM83A', 'doubleSided': True,
+                             'pbrMetallicRoughness': {'baseColorFactor': TRIM, 'metallicFactor': 0.15, 'roughnessFactor': 0.4}})
+    for side, family in ((1, 'wallPos'), (-1, 'wallNeg')):
+        gnode = glb.node_named(f'{family}__Cristal azul gris transparente')
+        node = glb.nodes[gnode]
+        matrix = glb.world_matrix(gnode)
+        pos = glb.read(glb.js['meshes'][node['mesh']]['primitives'][0]['attributes']['POSITION'])
+        idx = glb.read(glb.js['meshes'][node['mesh']]['primitives'][0]['indices']).ravel().reshape(-1, 3)
+        xs = (pos @ matrix[:3, :3].T + matrix[:3, 3])[:, 0][idx]
+        lo, hi = xs.min(axis=1), xs.max(axis=1)
+        ranges, cur = [], None
+        for k in np.argsort(lo):
+            if cur and lo[k] <= cur[1] + 0.05:
+                cur[1] = max(cur[1], hi[k])
+            else:
+                if cur:
+                    ranges.append(cur)
+                cur = [float(lo[k]), float(hi[k])]
+        ranges.append(cur)
+        for name in ('Cristal azul gris transparente', 'Goma y juntas', 'Acero inoxidable cepillado'):
+            glb.remove_node(glb.node_named(f'{family}__{name}'))
+        y_fill, y_ring, y_glass = side * 1.2575, side * 1.2635, side * 1.235
+        fill, ring_p, glass_p = [], [], []
+        z0, z1 = WIN_Z0, WIN_Z0 + WIN_H
+        for a, b in ranges:
+            c, half = (a + b) / 2, (b - a) / 2 + 0.04
+            x0, x1 = c - WIN_W / 2, c + WIN_W / 2
+            hz0, hz1 = 2.05, 3.22
+            polys = [[(c - half, hz0), (x0, hz0), (x0, hz1), (c - half, hz1)], [(x1, hz0), (c + half, hz0), (c + half, hz1), (x1, hz1)],
+                     [(x0, z1), (x1, z1), (x1, hz1), (x0, hz1)], [(x0, hz0), (x1, hz0), (x1, z0), (x0, z0)]]
+            for bx, bz, ax, az, a0 in ((x1, z1, x1 - WIN_R, z1 - WIN_R, 0), (x0, z1, x0 + WIN_R, z1 - WIN_R, 90),
+                                       (x0, z0, x0 + WIN_R, z0 + WIN_R, 180), (x1, z0, x1 - WIN_R, z0 + WIN_R, 270)):
+                arc = [(ax + WIN_R * math.cos(math.radians(a0 + 90 * k / 7)), az + WIN_R * math.sin(math.radians(a0 + 90 * k / 7))) for k in range(8)]
+                polys.append([(bx, bz)] + arc)
+            fill += polys
+            inner = rounded_loop(c, (z0 + z1) / 2, WIN_W, WIN_H, WIN_R)
+            outer = rounded_loop(c, (z0 + z1) / 2, WIN_W + 2 * WIN_T, WIN_H + 2 * WIN_T, WIN_R + WIN_T)
+            ring_p += [[inner[k], inner[(k + 1) % len(inner)], outer[(k + 1) % len(inner)], outer[k]] for k in range(len(inner))]
+            glass_p.append(inner)
+        parts = []
+        for material, polys, y in ((paint, fill, y_fill), (trim, ring_p, y_ring), (glass, glass_p, y_glass)):
+            P, N, I = flat_polys(polys, y, side)
+            parts.append((material, to_gl(P), to_gl(N), None, I))
+        glb.add_mesh_node(f'{family}__Ventanas NM83A', family, parts)
+
+
+def narrow_door_windows(glb):
+    """Las fotos muestran ventanas angostas y altas en cada hoja: se cierran los lados de la ventana ancha del NM-79 con placas
+    grises que viajan con la hoja (hijas del nodo de la hoja)."""
+    door = glb.material('Pintura gris de puerta NM83A')
+    for index, node in enumerate(list(glb.nodes)):
+        name = node.get('name', '')
+        if not name.startswith('Puerta_S') or 'mesh' in node or '__' in name or not node.get('children'):
+            continue
+        side = -1 if name.startswith('Puerta_S-1') else 1
+        tx = np.array(node.get('translation', [0, 0, 0]), dtype=float)
+        lo, hi = sorted((side * 1.305, side * 1.3185))
+        parts = [box(tx[0] + a, tx[0] + b, lo, hi, 2.30, 3.215) for a, b in ((-0.318, -0.125), (0.125, 0.318))]
+        P, N, I = merge(parts)
+        glb.add_mesh_node(f'{name}__Cierre de ventana NM83A', name, [(door, to_gl(P) - tx, to_gl(N), None, I)], parent=index)
+
+
+def recolor_door_frames(glb):
+    """Las jambas de las puertas vienen en goma negra gruesa; en las fotos son líneas finas grises. Se separan y se recolorean."""
+    centers = {}
+    for node in glb.nodes:
+        name = node.get('name', '')
+        if name.startswith('Puerta_S') and 'mesh' not in node and '__' not in name and node.get('children'):
+            side = -1 if name.startswith('Puerta_S-1') else 1
+            centers.setdefault((side, name.split('_')[2]), []).append(node.get('translation', [0, 0, 0])[0])
+    spans = [(side, sum(xs) / len(xs)) for (side, _n), xs in centers.items()]
+
+    def pick(c):
+        bl = np.stack([c[:, 0], -c[:, 2], c[:, 1]], axis=1)
+        mask = np.zeros(len(c), dtype=bool)
+        for side, cx in spans:
+            mask |= (np.sign(bl[:, 1]) == side) & (np.abs(bl[:, 1]) > 1.20) & (np.abs(bl[:, 1]) < 1.34) & (np.abs(bl[:, 0] - cx) < 0.80) & (bl[:, 2] > 1.1) & (bl[:, 2] < 3.4)
+        return mask
+    frame = glb.new_material({'name': 'Marco de puerta gris NM83A', 'doubleSided': True,
+                              'pbrMetallicRoughness': {'baseColorFactor': [0.40, 0.41, 0.42, 1], 'metallicFactor': 0.05, 'roughnessFactor': 0.6}})
+    fp, fn, fi = glb.take_triangles(glb.node_named('exterior__Goma y juntas'), pick)
+    glb.add_mesh_node('exterior__Marcos de puerta NM83A', 'exterior', [(frame, fp, fn, None, fi)])
+
+
 def build_intermediate(src, dst):
     glb = GLB(src)
     clean_l8(glb)
     retint(glb)
+    rebuild_windows(glb)
+    narrow_door_windows(glb)
+    recolor_door_frames(glb)
     return glb.save(dst)
 
 
@@ -477,6 +648,9 @@ def build_cab(src, dst):
         glb.filter_triangles(glb.node_named(f'{side}__Franja verde limón'), lambda c: c[:, 0] < -7.095)
 
     retint(glb)
+    rebuild_windows(glb)
+    narrow_door_windows(glb)
+    recolor_door_frames(glb)
     paint = glb.material('Pintura naranja exterior')
     lime = glb.material('Franja verde limón')
     glass = glb.material('Cristal azul gris transparente')
@@ -503,14 +677,44 @@ def build_cab(src, dst):
     parts += [(ring, to_gl(rp), to_gl(rn), None, ri), (lens, to_gl(lp), to_gl(ln), None, li)]
     glb.add_mesh_node('exterior__Panel de focos NM83A', 'exterior', parts)
 
-    def textured(png, name, emissive=False):
+    # Marco del parabrisas: en las fotos es plateado, no acero oscuro. Se separan sus triángulos (fuera del vidrio) y se recolorean.
+    def marco(centers):
+        bl = np.stack([centers[:, 0], -centers[:, 2], centers[:, 1]], axis=1)
+        dentro = (bl[:, 1] > -0.97) & (bl[:, 1] < 0.51) & (bl[:, 2] > 2.08) & (bl[:, 2] < 3.33)
+        return (bl[:, 0] < -8.38) & (bl[:, 2] > 1.93) & (bl[:, 2] < 3.5) & (np.abs(bl[:, 1]) < 1.2) & ~dentro
+    silver = glb.new_material({'name': 'Marco plateado NM83A', 'doubleSided': True,
+                               'pbrMetallicRoughness': {'baseColorFactor': TRIM, 'metallicFactor': 0.15, 'roughnessFactor': 0.38}})
+    fp, fn, fi = glb.take_triangles(glb.node_named('exterior__Acero inoxidable cepillado'), marco)
+    glb.add_mesh_node('exterior__Marco del parabrisas NM83A', 'exterior', [(silver, fp, fn, None, fi)])
+
+    # Vidrio oscuro del parabrisas: en las fotos no se ve la cabina. Placa de una sola cara detrás del vidrio y del limpiaparabrisas,
+    # para que desde la cámara de cabina (por dentro) no tape la vista.
+    tint = glb.new_material({'name': 'Parabrisas oscuro NM83A', 'alphaMode': 'BLEND', 'doubleSided': False,
+                             'pbrMetallicRoughness': {'baseColorFactor': [0.012, 0.016, 0.02, 0.93], 'metallicFactor': 0.0, 'roughnessFactor': 0.12}})
+    tp, tn, ti, tnormal = decal(-8.412, -1.0, 0.54, 2.04, 3.37, 'x', -1)
+    glb.add_mesh_node('exterior__Parabrisas oscuro NM83A', 'exterior', [(tint, to_gl(tp), to_gl(tn), None, face_normals_outward(tp, ti, tnormal))])
+
+    # Costado izquierdo del parabrisas (visto de frente): la caja de bandera quitada dejaba ver el interior; en las fotos es naranja liso.
+    np_, nn_, ni_ = box(-8.51, -8.46, 0.58, 1.10, 1.96, 3.40)
+    glb.add_mesh_node('exterior__Fascia lateral NM83A', 'exterior', [(paint, to_gl(np_), to_gl(nn_), None, ni_)])
+
+    # El NM-79 saca un travesaño y la cabeza del enganche 0.4 m delante de la fascia. En las fotos el bajo del frente es un hueco
+    # oscuro sin nada que sobresalga: se cortan esas piezas y se cierra con un faldón.
+    for name in ('exterior__Bastidor y equipos gris carbón', 'exterior__Acero inoxidable cepillado'):
+        glb.filter_triangles(glb.node_named(name), lambda c: c[:, 0] < -8.43)
+    dark = glb.new_material({'name': 'Faldon frontal oscuro NM83A', 'doubleSided': True,
+                             'pbrMetallicRoughness': {'baseColorFactor': [0.045, 0.047, 0.052, 1], 'metallicFactor': 0.1, 'roughnessFactor': 0.6}})
+    kp, kn, ki = box(-8.47, -8.42, -0.98, 0.98, 0.62, 1.30)
+    glb.add_mesh_node('exterior__Faldon frontal NM83A', 'exterior', [(dark, to_gl(kp), to_gl(kn), None, ki)])
+
+    def textured(png, name, emissive=False, strength=1.6):
         tex = glb.add_texture(png, name)
         definition = {'name': name, 'alphaMode': 'BLEND', 'doubleSided': False,
                       'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.5}}
         if emissive:
             definition['emissiveTexture'] = {'index': tex}
             definition['emissiveFactor'] = [1, 1, 1]
-            definition['extensions'] = {'KHR_materials_emissive_strength': {'emissiveStrength': 1.6}}
+            definition['extensions'] = {'KHR_materials_emissive_strength': {'emissiveStrength': strength}}
         return glb.new_material(definition)
 
     def decal_part(material, plane, level, a0, a1, z0, z1, facing, flip_u=False):
@@ -522,13 +726,15 @@ def build_cab(src, dst):
         UV = np.stack([u, np.array([1, 1, 0, 0], dtype=float)], axis=1)
         return (material, to_gl(P), to_gl(N), UV, I)
 
-    # Rótulos del frente: "CDMX" y número de coche, en blanco, a la izquierda de la fascia vista de frente (+Y).
-    white = (246, 246, 240, 255)
-    cdmx_front = textured(text_png('CDMX', white, 1024, 256, 190, letter_spacing=0.06), 'Rotulo CDMX frente NM83A')
-    number_front = textured(text_png(UNIDAD, white, 512, 256, 190, letter_spacing=0.04), 'Rotulo numero frente NM83A')
+    # Rótulos del frente (visto de frente, +Y queda a la izquierda): emblema, "CDMX" y número de coche, en blanco.
+    white = (250, 250, 246, 255)
+    cdmx_front = textured(text_png('CDMX', white, 1024, 416, 330, letter_spacing=0.05), 'Rotulo CDMX frente NM83A', emissive=True, strength=0.45)
+    number_front = textured(text_png(UNIDAD, white, 768, 410, 300, letter_spacing=0.04), 'Rotulo numero frente NM83A', emissive=True, strength=0.45)
+    badge = textured(emblem_png(256), 'Emblema CDMX frente NM83A')
     glb.add_mesh_node('exterior__Rotulos del frente NM83A', 'exterior', [
-        decal_part(cdmx_front, 'x', -8.503, 0.28, 1.04, 1.36, 1.56, -1, flip_u=True),
-        decal_part(number_front, 'x', -8.503, -0.30, 0.10, 1.36, 1.56, -1, flip_u=True)])
+        decal_part(badge, 'x', -8.503, 0.80, 1.06, 1.33, 1.59, -1, flip_u=True),
+        decal_part(cdmx_front, 'x', -8.503, 0.02, 0.76, 1.31, 1.61, -1, flip_u=True),
+        decal_part(number_front, 'x', -8.503, -0.86, -0.30, 1.31, 1.61, -1, flip_u=True)])
 
     # Destino de la Línea 3 en la pantalla del frente (el NM-79 traía "GARIBALDI", de la Línea 8).
     sign = textured(text_png('UNIVERSIDAD', (205, 232, 90, 255), 1536, 160, 130, letter_spacing=0.07), 'Destino Universidad NM83A', emissive=True)
@@ -539,7 +745,7 @@ def build_cab(src, dst):
                       decal_part(sign, 'x', -8.4535, -0.74, 0.28, 3.115, 3.215, -1, flip_u=True)])
 
     # --- Costados: puerta de cabina cerrada, franja curva y rótulo (ambos lados) -------------------------------
-    cdmx_side = textured(text_png('CDMX', white, 768, 192, 150, letter_spacing=0.06), 'Rotulo CDMX costado NM83A')
+    cdmx_side = textured(text_png('CDMX', white, 768, 250, 210, letter_spacing=0.05), 'Rotulo CDMX costado NM83A', emissive=True, strength=0.45)
     door_x0, door_x1, door_z0, door_z1 = -7.77, -7.10, 1.20, 3.14
     win_x0, win_x1, win_z0, win_z1 = -7.58, -7.29, 1.98, 3.04
     swoosh = [(-6.90, 1.43, 0.225), (-7.10, 1.43, 0.225), (-7.20, 1.62, 0.12), (-7.235, 1.98, 0.045), (-7.215, 2.45, 0.022),
@@ -560,7 +766,7 @@ def build_cab(src, dst):
         npp, npn, npi = merge([nose, box(-8.50, -8.20, lo, hi, 1.66, 3.30)])  # cierra el hueco entre el costado y el frente
         parts = [(paint, to_gl(np.concatenate([pp, npp])), to_gl(np.concatenate([pn, npn])), None, np.concatenate([pi, npi + len(pp)])), (trim, to_gl(fp), to_gl(fn), None, fi),
                  (glass, to_gl(gp), to_gl(gn), None, face_normals_outward(gp, gi, g_normal)), (lime, to_gl(sp), to_gl(sn), None, si)]
-        label = decal_part(cdmx_side, 'y', y_deco, -7.0, -6.62, 3.0, 3.1, side, flip_u=(side > 0))
+        label = decal_part(cdmx_side, 'y', y_deco, -7.04, -6.56, 3.03, 3.19, side, flip_u=(side > 0))
         parts.append(label)
         glb.add_mesh_node(f'{family}__Puerta de cabina y franja NM83A', family, parts)
     return glb.save(dst)

@@ -36,8 +36,10 @@ const lockNames=await page.evaluate(()=>{const names=[];inspection314.root.trave
 assert.deepEqual(lockNames,[],'no lock nodes survive in the scene');
 const names315=()=>page.evaluate(()=>{const out=[];inspection314.root.traverse(n=>{if(n.name)out.push(n.name.replace(/_/g,' '));});return out;});
 const own=await names315();
-for(const piece of['Panel de focos NM83A','Destino Universidad NM83A','Rotulos del frente NM83A','Puerta de cabina y franja NM83A'])assert(own.some(n=>n.includes(piece)),'NM-83A own piece present: '+piece);
+for(const piece of['Panel de focos NM83A','Destino Universidad NM83A','Rotulos del frente NM83A','Puerta de cabina y franja NM83A','Ventanas NM83A','Marco del parabrisas NM83A','Parabrisas oscuro NM83A','Faldon frontal NM83A','Fascia lateral NM83A','Marcos de puerta NM83A','Cierre de ventana NM83A'])assert(own.some(n=>n.includes(piece)),'NM-83A own piece present: '+piece);
 assert(!own.some(n=>/Bandera/.test(n)),'the L8 flag is gone');
+const leaf=await page.evaluate(()=>{let m=null;inspection314.root.traverse(o=>{if(!m&&o.isMesh&&/Puerta_S1_1_Hoja_-1__Acero/.test(o.name.replace(/ /g,'_')))m=o.material;});return m&&{metal:m.metalness,name:m.name,r:m.color.r};});
+assert(leaf&&leaf.metal<.3&&leaf.r>.3,'door leaf stays light painted gray, not brushed steel: '+JSON.stringify(leaf));
 console.log('315 PASS NM-83A groups',JSON.stringify(info.groups));
 
 // 3. Exploded view works and preserves triangles.

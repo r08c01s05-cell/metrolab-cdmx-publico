@@ -1,4 +1,4 @@
-# NM-83A en el patio y el taller (revisión 315)
+# NM-83A en el patio y el taller (revisiones 315 a 317)
 
 El tren de la Línea 3 aparece ahora como quinto carril en la pantalla "Elige un tren" y se puede abrir en el taller, con despiece, interior y prácticas de mantenimiento.
 
@@ -6,11 +6,15 @@ El tren de la Línea 3 aparece ahora como quinto carril en la pantalla "Elige un
 
 Primero (revisión 315) el NM-83A reutilizó los coches del NM-79, porque los dos trenes son de la misma familia Concarril y, según la ficha del STC, comparten el ancho de 2.50 m y la altura de 3.60 m. En la revisión 316 se ajustó el exterior a cuatro fotografías de referencia (unidades 461, 498 y 499 y un tren naranja antiguo) y ahora tiene sus propios archivos de coche, `NM83A_cabina.glb.gz` y `NM83A_intermedio.glb.gz`. El NM-79 no se tocó.
 
-Qué sale de las fotos:
-- Frente plano y naranja, sin la caja de bandera del NM-79, con la pantalla de destino dentro del parabrisas (se rotuló UNIVERSIDAD, terminal de la Línea 3), un panel gris con cuatro focos redondos debajo del parabrisas y los rótulos CDMX y 461 en la parte baja.
+Qué sale de las fotos (revisiones 316 y 317):
+- Frente plano y naranja, sin la caja de bandera del NM-79. Parabrisas con marco plateado y vidrio oscuro, pantalla de destino dentro del parabrisas (se rotuló UNIVERSIDAD, terminal de la Línea 3), panel gris con cuatro focos redondos debajo, y en la parte baja un emblema azul y blanco aproximado, CDMX y 461. Se quitaron el travesaño y la cabeza del enganche que el NM-79 saca 0.4 m al frente; en su lugar hay un faldón oscuro, como el hueco oscuro de las fotos.
 - Puerta de cabina cerrada, con ventanilla estrecha, y la franja lima que termina en el borde trasero de esa puerta, sube en curva por su canto y abre una media luna sobre ella. Se cerró el hueco que el NM-79 deja entre el costado y el frente.
-- Puertas de pasajeros grises, techo rojizo oscuro y un naranja más rojizo que el del NM-79.
-- Rótulo CDMX pequeño en el costado, junto a la cabina.
+- Ventanas laterales de 1.18 por 0.98 m con esquinas redondeadas y marco claro, centradas entre puertas. El NM-79 las trae de 2.0 m con marco negro y una barra.
+- Puertas de pasajeros en gris claro con ventana angosta en cada hoja y jambas grises finas (en el NM-79 son de acero oscuro con ventana ancha). Las placas que angostan la ventana son hijas de cada hoja y se mueven con ella.
+- Techo gris pardo, no naranja, y un naranja más rojizo que el del NM-79.
+- Rótulo CDMX blanco en el costado, junto a la cabina.
+
+Un detalle que costó una revisión: `dist/material-realism110.js` clasifica los materiales por nombre y, si no reconoce el nombre, por el de la malla. Una hoja con material gris pero malla llamada "Acero inoxidable..." salía con 0.88 de metal y se veía casi negra. Los materiales nuevos del NM-83A se llaman "Pintura ..." o "Junta ..." para evitarlo, y la prueba 315 comprueba que la hoja siga clara.
 
 Qué sigue siendo del NM-79: interior, asientos, bogies, motores, equipo bajo caja y techo. No se tienen fotografías del interior ni de los bajos del NM-83A. El número 461 se tomó de una foto y no corresponde a un dato del STC.
 
