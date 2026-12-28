@@ -13,9 +13,9 @@ Salida:   dist/models/NM83A_cabina.glb.gz y NM83A_intermedio.glb.gz
 Requiere numpy y Pillow. No necesita Blender.
 
 Lo que cambia respecto al NM-79 (todo visible en las fotos):
-  - Pintura naranja más roja y franja lateral verde lima; techo gris pardo.
+  - Pintura naranja más roja y franja lateral verde lima; el techo va del mismo naranja que el cuerpo.
   - Hojas de las puertas en gris claro con ventana angosta, no en acero oscuro con ventana ancha.
-  - Ventanas laterales de 1.18 x 0.98 m con esquinas redondeadas y marco claro (el NM-79 las trae de 2.0 m con marco negro).
+  - Ventanas laterales de 1.02 x 1.06 m con esquinas pequeñas, marco claro y vidrio oscuro (el NM-79 las trae de 2.0 m con marco negro).
   - Se quitan los rótulos blancos del NM-79 (bandera, "NM79", textos laterales), los focos rojos y el destino
     "GARIBALDI", que es de la Línea 8. Se quitan también las cerraduras de testero de la Línea 8.
   - Frente: marco plateado y vidrio oscuro en el parabrisas, panel gris con cuatro focos redondos, emblema, "CDMX" y número de
@@ -517,7 +517,6 @@ def emblem_png(size):
 # nombre de la malla ('...Acero inoxidable...' lo vuelve acero de 0.88 de metal). 'Pintura ...' lo clasifica como pintura.
 BODY = [0.97, 0.14, 0.025, 1]    # naranja bermellón de las fotos (el visor lo oscurece, por eso va alto)
 LIME = [0.50, 0.70, 0.05, 1]       # franja verde lima
-ROOF = [0.30, 0.285, 0.275, 1]   # techo gris cálido (las fotos 498 y 499 lo muestran gris claro, no naranja)
 DOOR = [0.74, 0.76, 0.77, 1]       # hoja de puerta de aluminio satinado
 DOOR_JOINT = [0.30, 0.31, 0.32, 1]  # nervaduras y juntas de la hoja, gris oscuro y no negro
 TRIM = [0.84, 0.86, 0.88, 1]       # marcos de aluminio satinado de ventanas y parabrisas
@@ -535,8 +534,6 @@ def retint(glb):
     verde['pbrMetallicRoughness']['baseColorFactor'] = [0.40, 0.56, 0.07, 1]
     door = glb.new_material({'name': 'Pintura gris de puerta NM83A', 'doubleSided': True,
                              'pbrMetallicRoughness': {'baseColorFactor': DOOR, 'metallicFactor': 0.05, 'roughnessFactor': 0.5}})
-    roof = glb.new_material({'name': 'Pintura gris del techo NM83A', 'doubleSided': True,
-                             'pbrMetallicRoughness': {'baseColorFactor': ROOF, 'metallicFactor': 0.05, 'roughnessFactor': 0.6}})
     joint = glb.new_material({'name': 'Junta de puerta gris NM83A', 'doubleSided': True,
                               'pbrMetallicRoughness': {'baseColorFactor': DOOR_JOINT, 'metallicFactor': 0.05, 'roughnessFactor': 0.7}})
     steel_door = glb.material('Acero inoxidable cepillado PBR41')
@@ -555,8 +552,6 @@ def retint(glb):
                 prim['material'] = joint
             if name.startswith('Puerta_S') and prim.get('material') == glass_old:
                 prim['material'] = glass_door
-            if name.startswith('roof__Pintura naranja'):
-                prim['material'] = roof
 
 
 def smooth_normals(P, I, angle_deg=40.0):
@@ -583,7 +578,7 @@ def smooth_normals(P, I, angle_deg=40.0):
 
 def polish_roof(glb):
     """El techo del NM-79 es una cáscara de pocas facetas con normales planas: en el visor se ve a bandas oscuras y claras,
-    como sin pintar. Se reconstruye con normales suavizadas y la pintura gris de las fotos."""
+    como sin pintar. Se reconstruye con normales suavizadas y con el mismo naranja del cuerpo (foto de la unidad 498)."""
     node = glb.node_named('roof__Pintura naranja exterior')
     matrix = local_matrix(glb.nodes[node])
     prim = glb.js['meshes'][glb.nodes[node]['mesh']]['primitives'][0]
@@ -598,8 +593,8 @@ def polish_roof(glb):
         if np.dot(n, centers[k] - np.array([0.0, 2.4, 0.0])) < 0:
             I[k] = (a, c, b)
     N = smooth_normals(P, I)
-    roof = glb.material('Pintura gris del techo NM83A')
-    glb.add_mesh_node('roof__Pintura gris del techo NM83A', 'roof', [(roof, P, N, None, I)])
+    roof = glb.material('Pintura naranja exterior')
+    glb.add_mesh_node('roof__Pintura naranja del techo NM83A', 'roof', [(roof, P, N, None, I)])
 
 
 def clean_l8(glb):
