@@ -69,16 +69,18 @@ assert(seats>0,'intermediate car has blue seat meshes: '+seats);
 console.log('321 PASS intermediate car without cab or locks, blue seats:',seats);
 // 4b. Interior (323): chrome arches replace the NM-79 seat-back bars, worn yellow marks on the floor, silver poles, warm light and round grilles.
 const inner=await names();
-for(const piece of['Arcos cromados de respaldo NE92','Marcas del piso NE92','Rejillas circulares de ventilacion NE92'])assert(inner.some(n=>n.includes(piece)),'NE-92 interior piece present: '+piece);
+for(const piece of['Arcos cromados de respaldo NE92','Marcas del piso NE92','Rejillas circulares de ventilacion NE92','Rejillas rectangulares de ventilacion NE92'])assert(inner.some(n=>n.includes(piece)),'NE-92 interior piece present: '+piece);
 assert(!inner.some(n=>/^Barra respaldo/.test(n)),'NM-79 seat-back bars are gone');
 const mats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,metal:m.metalness,opacity:m.opacity,transparent:m.transparent,emissive:m.emissive?m.emissive.r:0,user:o.name};});return out;});
-for(const name of['Arco cromado de respaldo NE92','Tubo lustroso de pasillo NE92','Marcas amarillas de piso NE92','Rejilla circular de ventilacion NE92','Caja gris de difusor NE92'])assert(mats[name],'NE-92 interior material present: '+name);
+for(const name of['Arco cromado de respaldo NE92','Tubo lustroso de pasillo NE92','Marcas amarillas de piso NE92','Rejilla circular de ventilacion NE92','Rejilla rectangular de ventilacion NE92','Caja gris de difusor NE92'])assert(mats[name],'NE-92 interior material present: '+name);
 assert(mats['Arco cromado de respaldo NE92'].metal>0.3,'arches read as chrome: '+mats['Arco cromado de respaldo NE92'].metal);
 assert(mats['Tubo lustroso de pasillo NE92'].r>0.45,'poles are light stainless, not black: '+mats['Tubo lustroso de pasillo NE92'].r);
 assert(mats['Marcas amarillas de piso NE92'].transparent,'floor marks are blended over the floor');
 assert(mats['Difusor opalino estriado141'].emissive>0.3&&mats['Difusor opalino estriado141'].g<mats['Difusor opalino estriado141'].r+0.02,'luminaires are warm');
 assert(!mats['Pasamanos acero referencia39 PBR41'],'the dark NM-79 handrail material is no longer used');
-console.log('323 PASS interior: arches, floor marks, silver poles, warm lights, grilles');
+const floorTex=await page.evaluate(()=>{let found=null;inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m.name==='Marcas amarillas de piso NE92'&&m.map?.image)found={w:m.map.image.width,h:m.map.image.height};});return found;});
+assert(floorTex&&floorTex.w>=2000&&floorTex.h>=300,'floor decal covers the whole floor width with fine speckle: '+JSON.stringify(floorTex));
+console.log('323/324 PASS interior: arches, floor marks and speckle, silver poles, warm lights, round and rectangular grilles');
 
 // 5. Driving and observing are declined with a message that names Line 3 and the NE-92; the workshop stays open.
 await page.evaluate(()=>document.getElementById('workshop-launch').click());await page.waitForTimeout(400);
