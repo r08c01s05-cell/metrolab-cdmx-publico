@@ -15,6 +15,9 @@ Lo que cambia respecto al NM-79 (visible en las fotos):
   - Ventanas laterales casi cuadradas con marco oscuro y rejilla de ventilación debajo; hojas de puerta grises con ventana angosta;
     puerta de cabina cerrada, gris y con ventana angosta.
   - Interior: asientos azules, piso verde, paredes y cielo gris claro y friso gris oscuro (foto interior).
+Revisión 322: laca única con textura y capa transparente, banda baja con suciedad, juntas del techo, frente con forma (piel
+paramétrica con esquinas redondeadas y parabrisas inclinado), vidrio con limpiaparabrisas, faros con alojamiento, rejilla redonda
+y bandera sobre el faldón, y rejillas de ventilador en el cielo. Requiere scipy (interpolación PCHIP del perfil del frente).
 Lo que NO cambia (no hay fotografías): bogies, motores, equipo bajo caja, estructura de las paredes y el techo equipado.
 No hay fotografía de las uniones entre coches ni del lado trasero de la cabina: el testero de atrás es el del NM-79.
 Las cotas del frente salen de las fotos y del modelo del NM-79; son aproximadas, no un plano de fabricante.
@@ -31,6 +34,8 @@ En el GLB el eje vertical es Y y el ancho es -Z (conversión x, z, -y).
 """
 import importlib.util
 import io
+import math
+import re
 import sys
 from pathlib import Path
 
@@ -172,6 +177,436 @@ def add_side_grilles(glb, centers):
         glb.add_mesh_node(f'{family}__Rejillas laterales NM83A', family, parts)
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Revisión 322: pintura (laca brillante continua) y accesorios
+# ---------------------------------------------------------------------------------------------------------------
+LACA = [1.0, 0.21, 0.035, 1]                  # naranja bermellón; la textura de la laca lo oscurece un 3 %
+DOOR_CENTERS = (-5.8, -1.8, 2.2, 6.2)         # centros de las puertas (hojas en centro ± 0.35 m, ver nodos Puerta_S*)
+DOOR_HALF = 0.78                              # medio ancho del hueco de puerta con su marco
+
+
+def tileable_noise(n, seed, sigma):
+    """Ruido continuo que se repite sin costuras (filtro gaussiano en frecuencia)."""
+    rng = np.random.default_rng(seed)
+    spectrum = np.fft.fft2(rng.standard_normal((n, n)))
+    fx = np.fft.fftfreq(n)[:, None]
+    fy = np.fft.fftfreq(n)[None, :]
+    field = np.real(np.fft.ifft2(spectrum * np.exp(-(fx ** 2 + fy ** 2) * 2 * math.pi ** 2 * sigma ** 2)))
+    return (field - field.mean()) / field.std()
+
+
+def lacquer_png():
+    """Textura casi blanca con moteado suave y granito fino: rompe la planitud de la laca sin dibujar paneles."""
+    n = 256
+    value = 0.965 + 0.016 * tileable_noise(n, 11, 22) + 0.007 * tileable_noise(n, 12, 1.1)
+    gray = (np.clip(value, 0.0, 1.0) * 255).astype(np.uint8)
+    return png_bytes(Image.fromarray(gray, 'L'))
+
+
+def planar_uv(P, N, scale=0.6):
+    """UV planares en metros (como hace el visor con las mallas sin UV): la pared de origen trae UV de caja, no sirven."""
+    ax, ay, az = np.abs(N[:, 0]), np.abs(N[:, 1]), np.abs(N[:, 2])
+    uv = np.where((ay >= ax) & (ay >= az))[0], np.where((ax > ay) & (ax >= az))[0], np.where((az > ax) & (az > ay))[0]
+    out = np.zeros((len(P), 2))
+    out[uv[0]] = P[uv[0]][:, [0, 2]]
+    out[uv[1]] = P[uv[1]][:, [2, 1]]
+    out[uv[2]] = P[uv[2]][:, [0, 1]]
+    return (out * scale).astype(np.float32)
+
+
+def flatten_primitive(glb, prim):
+    """Pasa una malla a triángulos sueltos con normal de cara. La pared del NM-79 trae normales de bisel en los vértices de cada
+    panel grande y el visor las interpola: cada panel sale con un tono distinto. Con normal de cara, todo el costado queda parejo."""
+    P = glb.read(prim['attributes']['POSITION'])
+    I = glb.read(prim['indices']).ravel().reshape(-1, 3) if 'indices' in prim else np.arange(len(P)).reshape(-1, 3)
+    tri = P[I.ravel()].astype(float).reshape(-1, 3, 3)
+    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    fn /= np.maximum(np.linalg.norm(fn, axis=1, keepdims=True), 1e-12)
+    prim['attributes'] = {'POSITION': glb.add_accessor(tri.reshape(-1, 3).astype(np.float32), 'VEC3', 34962),
+                          'NORMAL': glb.add_accessor(np.repeat(fn, 3, axis=0).astype(np.float32), 'VEC3', 34962)}
+    prim['indices'] = glb.add_accessor(np.arange(len(tri) * 3, dtype=np.uint32), 'SCALAR', 34963)
+
+
+def apply_lacquer(glb):
+    """Una sola laca brillante para toda la pintura naranja (paredes, franja baja, faldón, puerta de cabina).
+
+    Antes eran dos materiales distintos (la franja llevaba emisivo) y el visor los clasificaba como 'pintura' por el nombre,
+    lo que da un acabado mate y de tonos desiguales entre paneles. Este lleva una textura (por eso el visor respeta lo definido
+    aquí) y se nombra sin palabras que el visor reconozca como pintura, para que conserve el barniz y la rugosidad bajos.
+    Los nombres de los nodos que contenían 'Pintura naranja exterior' o 'Franja' se cambian por la misma razón: el visor también
+    clasifica por el nombre de la malla."""
+    js = glb.js
+    old = {glb.material('Pintura naranja exterior'), glb.material('Franja del color de la carrocería NE92')}
+    tex = glb.add_texture(lacquer_png(), 'Laca de carroceria NE92')
+    js['samplers'][js['textures'][tex]['sampler']].update({'wrapS': 10497, 'wrapT': 10497})
+    material = glb.new_material({
+        'name': 'Laca bermellon de carroceria NE92', 'doubleSided': False,
+        'pbrMetallicRoughness': {'baseColorFactor': LACA, 'baseColorTexture': {'index': tex}, 'metallicFactor': 0.14, 'roughnessFactor': 0.27},
+        'emissiveFactor': [0.085, 0.016, 0.003],      # el taller oscurece los colores: un poco de emisivo mantiene el naranja vivo de las fotos
+        'extensions': {'KHR_materials_clearcoat': {'clearcoatFactor': 0.9, 'clearcoatRoughnessFactor': 0.09}}})
+    renames = (('Pintura naranja exterior', 'Laca bermellon carroceria NE92'), ('Franja verde limón', 'Banda baja de carroceria NE92'))
+    for node in glb.nodes:
+        if 'mesh' not in node:
+            continue
+        mesh = js['meshes'][node['mesh']]
+        hit = False
+        for prim in mesh['primitives']:
+            if prim.get('material') in old:
+                prim['material'] = material
+                hit = True
+                if re.match(r'wall(Pos|Neg)__(Pintura naranja exterior|Franja verde)', node.get('name', '')):
+                    flatten_primitive(glb, prim)      # paneles lisos: sin normales de bisel que ensucien el tono
+                P = glb.read(prim['attributes']['POSITION'])
+                N = glb.read(prim['attributes']['NORMAL'])
+                prim['attributes']['TEXCOORD_0'] = glb.add_accessor(planar_uv(P, N), 'VEC2', 34962)
+        if hit:
+            for old_name, new_name in renames:
+                node['name'] = node.get('name', '').replace(old_name, new_name)
+                mesh['name'] = mesh.get('name', '').replace(old_name, new_name)
+    return material
+
+
+def convex_prism(poly_yz, x0, x1):
+    """Prisma de caras planas: polígono convexo en el plano (y, z) extruido entre x0 y x1 (marco de Blender)."""
+    poly = np.array(poly_yz, dtype=float)
+    center = np.array([(x0 + x1) / 2, poly[:, 0].mean(), poly[:, 1].mean()])
+    faces = [[(x0, y, z) for y, z in poly], [(x1, y, z) for y, z in poly[::-1]]]
+    for k in range(len(poly)):
+        k2 = (k + 1) % len(poly)
+        faces.append([(x0, *poly[k]), (x1, *poly[k]), (x1, *poly[k2]), (x0, *poly[k2])])
+    P, N, I = [], [], []
+    for quad in faces:
+        q = np.array(quad, dtype=float)
+        n = np.cross(q[1] - q[0], q[2] - q[0])
+        n /= max(np.linalg.norm(n), 1e-12)
+        if np.dot(n, q.mean(axis=0) - center) < 0:
+            n = -n
+        base = len(P)
+        P += list(q)
+        N += [n] * len(q)
+        I += [(base, base + k, base + k + 1) for k in range(1, len(q) - 1)]
+    P, N, I = np.array(P), np.array(N), np.array(I)
+    for k, (a, b, c) in enumerate(I):
+        if np.dot(np.cross(P[b] - P[a], P[c] - P[a]), N[a]) < 0:
+            I[k] = (a, c, b)
+    return P, N, I
+
+
+def bar_yz(p0, p1, half_w, x0, x1):
+    """Barra de ancho 2*half_w entre dos puntos (y, z) del plano frontal, con espesor entre x0 y x1."""
+    d = np.array(p1, dtype=float) - np.array(p0, dtype=float)
+    d /= np.linalg.norm(d)
+    perp = np.array([-d[1], d[0]]) * half_w
+    a, b = np.array(p0, dtype=float), np.array(p1, dtype=float)
+    return convex_prism([a - perp, b - perp, b + perp, a + perp], x0, x1)
+
+
+def door_gaps(x_lo, x_hi):
+    """Tramos de pared (x) entre los huecos de puerta, recortados a [x_lo, x_hi]."""
+    edges = [x_lo]
+    spans = []
+    for c in DOOR_CENTERS:
+        lo, hi = c - DOOR_HALF, c + DOOR_HALF
+        if hi < x_lo or lo > x_hi:
+            continue
+        spans.append((max(edges[-1], x_lo), min(lo, x_hi)))
+        edges.append(hi)
+    spans.append((max(edges[-1], x_lo), x_hi))
+    return [(a, b) for a, b in spans if b - a > 0.12]
+
+
+def dirt_png():
+    """Suciedad baja: oscura abajo y transparente hacia arriba, con rayas verticales suaves."""
+    h, w = 128, 128
+    streak = tileable_noise(w, 21, 2.5)[0]
+    v = np.linspace(1.0, 0.0, h)[:, None]                      # fila 0 = arriba del decal
+    alpha = np.clip((1.0 - v) ** 2.2 * (0.80 + 0.35 * streak[None, :]), 0, 1) * 0.42
+    rgba = np.zeros((h, w, 4), dtype=np.uint8)
+    rgba[..., 0], rgba[..., 1], rgba[..., 2] = 42, 30, 22
+    rgba[..., 3] = (alpha * 255).astype(np.uint8)
+    return png_bytes(Image.fromarray(rgba, 'RGBA'))
+
+
+def label_png(text, color):
+    return B.text_png(text, color, 512, 64, 48)
+
+
+def add_lower_dirt(glb, label_text=None):
+    """Suciedad leve al pie de las paredes (entre puertas) y el rótulo M.0xxx que se ve en las fotos del costado."""
+    stripe = glb.node_named('wallPos__Banda baja de carroceria NE92')
+    matrix = glb.world_matrix(stripe)
+    prim = glb.js['meshes'][glb.nodes[stripe]['mesh']]['primitives'][0]
+    W = glb.read(prim['attributes']['POSITION']) @ matrix[:3, :3].T + matrix[:3, 3]
+    z_bottom, x_lo, x_hi = float(W[:, 1].min()), float(W[:, 0].min()), float(W[:, 0].max())
+    tex = glb.add_texture(dirt_png(), 'Suciedad baja de carroceria NE92')
+    dirt = glb.new_material({'name': 'Suciedad leve de carroceria NE92', 'doubleSided': False, 'alphaMode': 'BLEND',
+                             'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.9}})
+    for side, family in ((1, 'wallPos'), (-1, 'wallNeg')):
+        parts = []
+        for a, b in door_gaps(max(x_lo, -7.05), x_hi - 0.02):
+            P, N, I, n = B.decal(side * 1.2648, a, b, z_bottom, z_bottom + 0.36, 'y', side)
+            UV = np.stack([np.array([0, 1, 1, 0], dtype=float), np.array([1, 1, 0, 0], dtype=float)], axis=1)
+            parts.append((dirt, B.to_gl(P), B.to_gl(N), UV, B.face_normals_outward(P, I, n)))
+        glb.add_mesh_node(f'{family}__Suciedad leve NE92', family, parts)
+    if label_text:    # solo el coche con cabina: va entre la puerta de cabina y la primera puerta de pasajeros
+        text_tex = glb.add_texture(label_png(label_text, (96, 34, 18, 255)), 'Rotulo lateral NE92')
+        label = glb.new_material({'name': 'Rotulo lateral de unidad NE92', 'doubleSided': False, 'alphaMode': 'BLEND',
+                                  'pbrMetallicRoughness': {'baseColorTexture': {'index': text_tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.6}})
+        for side, family in ((1, 'wallPos'), (-1, 'wallNeg')):
+            P, N, I, n = B.decal(side * 1.2652, -6.98, -6.60, 1.27, 1.34, 'y', side)
+            u = np.array([1, 0, 0, 1], dtype=float) if side > 0 else np.array([0, 1, 1, 0], dtype=float)   # el texto se lee de izquierda a derecha visto desde fuera
+            UV = np.stack([u, np.array([1, 1, 0, 0], dtype=float)], axis=1)
+            glb.add_mesh_node(f'{family}__Rotulo lateral NE92', family, [(label, B.to_gl(P), B.to_gl(N), UV, B.face_normals_outward(P, I, n))])
+
+
+def fan_grille_png():
+    size = 256
+    image = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    c = size // 2
+    draw.ellipse((6, 6, size - 6, size - 6), fill=(46, 48, 50, 255), outline=(150, 152, 154, 255), width=6)
+    for r in range(104, 10, -17):
+        draw.ellipse((c - r, c - r, c + r, c + r), outline=(98, 100, 104, 255), width=5)
+    draw.ellipse((c - 11, c - 11, c + 11, c + 11), fill=(120, 122, 126, 255))
+    return png_bytes(image)
+
+
+def interior_touches(glb):
+    """Cielo más claro y rejillas circulares de ventilación, como en la foto del interior del NE-92."""
+    ceiling = glb.js['materials'][glb.material('Panel cielo gris claro NE92')]
+    ceiling['emissiveFactor'] = [0.30, 0.31, 0.32]    # en el taller no hay luminarias que lo alumbren: en las fotos se ve gris claro
+    tex = glb.add_texture(fan_grille_png(), 'Rejilla circular de ventilacion NE92')
+    material = glb.new_material({'name': 'Rejilla circular de ventilacion NE92', 'doubleSided': False, 'alphaMode': 'BLEND',
+                                 'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.2, 'roughnessFactor': 0.5}})
+    parts = []
+    for cx in (-1.8, 2.2):   # entre las rejillas rectangulares de ventilación (en x = -3.8, 0.2 y 4.2)
+        r, z = 0.30, 3.2585
+        P = np.array([(cx - r, -r, z), (cx + r, -r, z), (cx + r, r, z), (cx - r, r, z)], dtype=float)
+        UV = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], dtype=float)
+        n = np.array([0, 0, -1.0])
+        parts.append((material, B.to_gl(P), B.to_gl(np.tile(n, (4, 1))), UV, B.face_normals_outward(P, np.array([(0, 1, 2), (0, 2, 3)]), n)))
+    glb.add_mesh_node('interior__Rejillas circulares de ventilacion NE92', 'interior', parts)
+
+
+def roof_seams(glb):
+    """Juntas transversales finas en el techo (las fotos muestran el techo en tramos), siguiendo la curvatura."""
+    node = glb.node_named('roof__Pintura gris oxford del techo NE92')
+    prim = glb.js['meshes'][glb.nodes[node]['mesh']]['primitives'][0]
+    P = glb.read(prim['attributes']['POSITION']).astype(float)
+    N = glb.read(prim['attributes']['NORMAL']).astype(float)
+    I = glb.read(prim['indices']).ravel().reshape(-1, 3) if 'indices' in prim else np.arange(len(P)).reshape(-1, 3)
+    mat = glb.new_material({'name': 'Junta de techo NE92', 'doubleSided': True, 'pbrMetallicRoughness': {'baseColorFactor': [0.06, 0.065, 0.07, 1], 'metallicFactor': 0.1, 'roughnessFactor': 0.6}})
+    out_p, out_n, out_i = [], [], []
+    for x0 in (-6.4, -4.2, -2.1, 0.0, 2.1, 4.2, 6.4):
+        pts = []
+        for tri in I:
+            a, b, c = P[tri]
+            xs = np.array([a[0], b[0], c[0]])
+            if xs.min() > x0 or xs.max() < x0 or (a[1] + b[1] + c[1]) / 3 < 3.0:
+                continue
+            nrm = np.cross(b - a, c - a)
+            if nrm[1] <= 0:
+                continue
+            for p, q in ((a, b), (b, c), (c, a)):
+                if (p[0] - x0) * (q[0] - x0) < 0:
+                    t = (x0 - p[0]) / (q[0] - p[0])
+                    pts.append(p + t * (q - p))
+        if len(pts) < 8:
+            continue
+        pts = np.array(pts)
+        pts = pts[np.argsort(pts[:, 2])]
+        keep = [pts[0]]
+        for p in pts[1:]:
+            if abs(p[2] - keep[-1][2]) > 0.02:
+                keep.append(p)
+        line = np.array(keep)
+        tangent = np.gradient(line[:, [1, 2]], axis=0)
+        tangent /= np.maximum(np.linalg.norm(tangent, axis=1, keepdims=True), 1e-9)
+        normal = np.stack([np.zeros(len(line)), tangent[:, 1] * -1.0, tangent[:, 0]], axis=1)
+        normal[normal[:, 1] < 0] *= -1
+        normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
+        base = len(out_p)
+        for k, (p, n) in enumerate(zip(line, normal)):
+            for dx in (-0.007, 0.007):
+                out_p.append(p + n * 0.004 + np.array([dx, 0, 0]))
+                out_n.append(n)
+        for k in range(len(line) - 1):
+            i0 = base + 2 * k
+            out_i += [(i0, i0 + 1, i0 + 3), (i0, i0 + 3, i0 + 2)]
+    if out_p:
+        P2, N2, I2 = np.array(out_p), np.array(out_n), np.array(out_i)
+        for k, (a, b, c) in enumerate(I2):
+            if np.dot(np.cross(P2[b] - P2[a], P2[c] - P2[a]), N2[a]) < 0:
+                I2[k] = (a, c, b)
+        glb.add_mesh_node('roof__Juntas del techo NE92', 'roof', [(mat, P2, N2, None, I2)])
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Revisión 322: frente con forma (esquinas redondeadas, parabrisas inclinado, faldón que se esconde, visera)
+# ---------------------------------------------------------------------------------------------------------------
+class Nose:
+    """Piel del frente como superficie paramétrica en el marco de Blender (X largo, frente en -X; Y ancho; Z arriba).
+
+    Perfil lateral (x del centro del frente según la altura): faldón que se recoge hacia abajo, panel casi vertical, parabrisas
+    inclinado unos 7° hacia atrás y visera que se curva hasta el techo. En planta el frente es una 'D': cara ligeramente abombada y
+    esquinas con radio de 0.40 m que enlazan con los costados. Las cotas se tomaron de las fotos (frente 3/4 de las unidades 520 y
+    542) y son aproximadas."""
+    W_BODY = 1.2625
+    X_JOIN = -7.77            # borde delantero de la puerta de cabina: ahí empieza la pared plana
+    X_ROOF = -8.19            # el techo empieza en x = -8.18
+    # (z - z_bottom, x) en el tramo bajo; (z, x) absolutos de 1.40 hacia arriba
+    LOW = [(0.0, -8.28), (0.04, -8.39), (0.10, -8.47), (0.17, -8.52)]
+    CONTROL = [(1.40, -8.535), (2.06, -8.525), (2.08, -8.523),
+               (3.26, -8.37), (3.41, -8.355), (3.47, -8.34), (3.55, -8.28), (3.63, -8.22), (3.69, -8.19), (3.72, -8.18)]
+
+    def __init__(self, z_bottom):
+        from scipy.interpolate import PchipInterpolator
+        control = [(z_bottom + dz, x) for dz, x in self.LOW if z_bottom + dz < 1.36] + [(z, x) for z, x in self.CONTROL]
+        control.sort()
+        cz = np.array([c[0] for c in control])
+        cx = np.array([c[1] for c in control])
+        # PCHIP: monótona entre puntos y sin los rizos que da Catmull-Rom cuando los puntos están muy desiguales (2.06/2.08)
+        spline = PchipInterpolator(cz, cx)
+        rows = []
+        for z0, z1 in zip(cz[:-1], cz[1:]):
+            steps = max(1, int(math.ceil((z1 - z0) / 0.06)))
+            rows += list(np.linspace(z0, z1, steps, endpoint=False))
+        rows.append(cz[-1])
+        self.zs = np.array(rows)
+        self.xs = spline(self.zs)
+        self.z_bottom = z_bottom
+
+    def xf(self, z):
+        return float(np.interp(z, self.zs, self.xs))
+
+    def width(self, z):
+        arch = 1.24 * math.sqrt(max((3.72 - z) / 0.25, 0.0))
+        return max(min(self.W_BODY, arch), 0.01)
+
+    def x_join(self, z):
+        return self.X_JOIN if z <= 3.412 else self.X_ROOF
+
+    def radius(self, z):
+        w = self.width(z)
+        return max(0.02, min(0.40, 0.85 * w, self.x_join(z) - self.xf(z)))
+
+    def bow(self, z):
+        return 0.06 * min(1.0, self.width(z) / self.W_BODY)
+
+    def x_at(self, y, z):
+        """x de la superficie en el punto (y, z) del frente (válido en la cara y en las esquinas)."""
+        w, rc, xf = self.width(z), self.radius(z), self.xf(z)
+        flat = max(w - rc, 1e-6)
+        ay = abs(y)
+        if ay <= flat:
+            return xf - self.bow(z) * (1 - (ay / flat) ** 2)
+        phi = math.asin(min((ay - flat) / rc, 1.0))
+        return xf + rc * (1 - math.cos(phi))
+
+    def point(self, y, z, off=0.0):
+        """Punto de la superficie, desplazado `off` hacia afuera según la normal."""
+        base = np.array([self.x_at(y, z), y, z])
+        if off == 0.0:
+            return base
+        d = 1e-3
+        dy = np.array([self.x_at(y + d, z) - self.x_at(y - d, z), 2 * d, 0.0])
+        dz = np.array([self.x_at(y, z + d) - self.x_at(y, z - d), 0.0, 2 * d])
+        n = np.cross(dy, dz)
+        n /= max(np.linalg.norm(n), 1e-12)
+        if n[0] > 0:
+            n = -n
+        return base + n * off
+
+    def plan_curve(self, z):
+        w, rc, xf = self.width(z), self.radius(z), self.xf(z)
+        flat, cx, xj = max(w - rc, 1e-6), xf + rc, self.x_join(z)
+        left = [(xj + (cx - xj) * k / 2, w) for k in range(3)]
+        arc = [(cx - rc * math.cos(math.radians(a)), flat + rc * math.sin(math.radians(a))) for a in np.linspace(90, 0, 10)[1:]]
+        ys = np.linspace(flat, -flat, 11)[1:-1]
+        face = [(xf - self.bow(z) * (1 - (y / flat) ** 2), y) for y in ys]
+        arc_r = [(x, -y) for x, y in reversed(arc)]
+        right = [(x, -w) for x, _ in reversed(left)]
+        return left + arc + face + arc_r + right
+
+    def skin(self):
+        """Malla de la piel completa (P, N, I) en el marco de Blender, con normales suaves y orientadas hacia afuera."""
+        zs = sorted(set(np.round(self.zs, 4)))
+        zs = [z for z in zs if z >= self.z_bottom - 1e-9]
+        rows = [self.plan_curve(min(z, 3.7195)) for z in zs]
+        n = len(rows[0])
+        P = np.array([[(x, y, z) for x, y in row] for z, row in zip(zs, rows)], dtype=float).reshape(-1, 3)
+        I = []
+        for i in range(len(zs) - 1):
+            for j in range(n - 1):
+                a, b, c, d = i * n + j, i * n + j + 1, (i + 1) * n + j + 1, (i + 1) * n + j
+                I += [(a, b, c), (a, c, d)]
+        I = np.array(I)
+        tri = P[I.ravel()]
+        idx = np.arange(len(tri)).reshape(-1, 3)
+        # orientación: hacia afuera respecto del eje interior del coche
+        for k, (a, b, c) in enumerate(idx):
+            nrm = np.cross(tri[b] - tri[a], tri[c] - tri[a])
+            if np.linalg.norm(nrm) < 1e-14:
+                continue
+            ref = np.array([-7.0, 0.0, float(np.clip(tri[[a, b, c]][:, 2].mean(), 1.0, 3.3))])
+            if np.dot(nrm, tri[[a, b, c]].mean(axis=0) - ref) < 0:
+                idx[k] = (a, c, b)
+        keep = [k for k, (a, b, c) in enumerate(idx) if np.linalg.norm(np.cross(tri[b] - tri[a], tri[c] - tri[a])) > 1e-12]
+        idx = idx[keep]
+        N = B.smooth_normals(tri, idx, 50.0)
+        return tri, N, idx
+
+    def patch(self, y0, y1, z0, z1, off, ny=14, nz=6, flip_u=True):
+        """Parche sobre la piel: rectángulo (y0..y1, z0..z1) que sigue la curvatura, `off` m por fuera. UV con u hacia -Y (como se lee desde fuera).
+        Las filas incluyen las alturas de la piel, para que el parche siga sus mismos tramos rectos y no se hunda en las curvas."""
+        ys = np.linspace(y0, y1, max(ny, int(math.ceil(abs(y1 - y0) / 0.06)) + 1))
+        lo, hi = min(z0, z1), max(z0, z1)
+        extra = self.zs[(self.zs > lo + 1e-6) & (self.zs < hi - 1e-6)]
+        zs = np.unique(np.round(np.concatenate([np.linspace(z0, z1, nz), extra]), 6))
+        if z1 < z0:
+            zs = zs[::-1]
+        nz, ny = len(zs), len(ys)
+        P = np.array([self.point(y, z, off) for z in zs for y in ys])
+        UV = np.array([(1 - (y - y0) / (y1 - y0) if flip_u else (y - y0) / (y1 - y0), 1 - (z - z0) / (z1 - z0)) for z in zs for y in ys])
+        I = []
+        for i in range(nz - 1):
+            for j in range(ny - 1):
+                a, b, c, d = i * ny + j, i * ny + j + 1, (i + 1) * ny + j + 1, (i + 1) * ny + j
+                I += [(a, b, c), (a, c, d)]
+        I = np.array(I)
+        tri_n = np.array([np.cross(P[b] - P[a], P[c] - P[a]) for a, b, c in I])
+        for k, (a, b, c) in enumerate(I):
+            if tri_n[k][0] > 0:
+                I[k] = (a, c, b)
+        N = B.smooth_normals(P[I.ravel()], np.arange(len(I) * 3).reshape(-1, 3), 60.0)
+        P2, UV2 = P[I.ravel()], UV[I.ravel()]
+        return P2, N, np.arange(len(I) * 3).reshape(-1, 3), UV2
+
+    def ribbon(self, pts_yz, half_w, off):
+        """Cinta de ancho 2*half_w sobre la piel a lo largo de una polilínea (y, z). Devuelve (P, N, I)."""
+        pts = np.array(pts_yz, dtype=float)
+        dense = [pts[0]]
+        for a, b in zip(pts[:-1], pts[1:]):
+            steps = max(1, int(math.ceil(np.linalg.norm(b - a) / 0.05)))
+            dense += [a + (b - a) * k / steps for k in range(1, steps + 1)]
+        pts = np.array(dense)
+        tang = np.gradient(pts, axis=0)
+        tang /= np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-9)
+        perp = np.stack([-tang[:, 1], tang[:, 0]], axis=1) * half_w
+        P, I = [], []
+        for k, (p, q) in enumerate(zip(pts, perp)):
+            P += [self.point(*(p + q), off), self.point(*(p - q), off)]
+            if k:
+                i0 = 2 * (k - 1)
+                I += [(i0, i0 + 1, i0 + 3), (i0, i0 + 3, i0 + 2)]
+        P, I = np.array(P), np.array(I)
+        for k, (a, b, c) in enumerate(I):
+            if np.cross(P[b] - P[a], P[c] - P[a])[0] > 0:
+                I[k] = (a, c, b)
+        N = B.smooth_normals(P[I.ravel()], np.arange(len(I) * 3).reshape(-1, 3), 60.0)
+        return P[I.ravel()], N, np.arange(len(I) * 3).reshape(-1, 3)
+
+
 def build_intermediate(src, dst):
     glb = B.GLB(src)
     B.clean_l8(glb)
@@ -184,6 +619,10 @@ def build_intermediate(src, dst):
     add_side_grilles(glb, centers)
     B.narrow_door_windows(glb)
     B.recolor_door_frames(glb)
+    apply_lacquer(glb)
+    add_lower_dirt(glb)
+    roof_seams(glb)
+    interior_touches(glb)
     finish(glb)
     return glb.save(dst)
 
@@ -211,6 +650,14 @@ def build_cab(src, dst):
         if name.startswith('exterior__') and 'mesh' in glb.nodes[node]:
             glb.filter_triangles(node, bandera)
 
+    # Altura del borde bajo de la carrocería (la piel del frente arranca ahí).
+    _stripe = glb.node_named('wallPos__Franja verde limón')
+    _prim = glb.js['meshes'][glb.nodes[_stripe]['mesh']]['primitives'][0]
+    _W = glb.world_matrix(_stripe)
+    _P = glb.read(_prim['attributes']['POSITION']) @ _W[:3, :3].T + _W[:3, 3]
+    z_bottom = float(_P[:, 1].min())
+    nose = Nose(z_bottom)
+
     # Ventanilla de la puerta de cabina del NM-79: la reemplaza la puerta cerrada de abajo.
     def ventanilla_vieja(centers):
         blender = np.stack([centers[:, 0], -centers[:, 2], centers[:, 1]], axis=1)
@@ -219,6 +666,8 @@ def build_cab(src, dst):
         glb.filter_triangles(glb.node_named(name), ventanilla_vieja)
     for side in ('wallPos', 'wallNeg'):  # la franja (ya del color del cuerpo) no debe asomar sobre la puerta de cabina
         glb.filter_triangles(glb.node_named(f'{side}__Franja verde limón'), lambda c: c[:, 0] < -7.095)
+        # el tramo de pared delante de la puerta de cabina lo reemplaza la piel redondeada del frente
+        glb.filter_triangles(glb.node_named(f'{side}__Pintura naranja exterior'), lambda c: c[:, 0] < -7.76)
 
     B.retint(glb)
     recolor(glb)
@@ -260,7 +709,7 @@ def build_cab(src, dst):
     # --- Frente -----------------------------------------------------------------------------------------------
     # El NM-79 saca un travesaño y la cabeza del enganche 0.4 m delante de la fascia; en las fotos del NE-92 no sobresale nada.
     for name in ('exterior__Bastidor y equipos gris carbón', 'exterior__Acero inoxidable cepillado'):
-        glb.filter_triangles(glb.node_named(name), lambda c: c[:, 0] < -8.43)
+        glb.filter_triangles(glb.node_named(name), lambda c: c[:, 0] < -8.20)
     # Marco de acero del parabrisas del NM-79 (queda tapado por el nuevo; se quita para que no asome).
     def marco(centers):
         bl = np.stack([centers[:, 0], -centers[:, 2], centers[:, 1]], axis=1)
@@ -268,45 +717,96 @@ def build_cab(src, dst):
         return (bl[:, 0] < -8.38) & (bl[:, 2] > 1.93) & (bl[:, 2] < 3.5) & (np.abs(bl[:, 1]) < 1.2) & ~dentro
     glb.take_triangles(glb.node_named('exterior__Acero inoxidable cepillado'), marco)
 
-    # Lo que dejó la caja de bandera: panel naranja liso.
-    p, n, i = B.box(-8.51, -8.46, 0.58, 1.10, 1.96, 3.40)
-    glb.add_mesh_node('exterior__Fascia lateral NE92', 'exterior', [(paint, B.to_gl(p), B.to_gl(n), None, i)])
+    # Vidrio, juntas y marcos del frente plano del NM-79 (el parabrisas nuevo va inclinado y los reemplaza).
+    glb.remove_node(glb.node_named('exterior__Pintura naranja exterior'))
+    for name in ('exterior__Cristal azul gris transparente', 'exterior__Goma y juntas', 'exterior__Acero inoxidable cepillado'):
+        node = glb.node_named(name)
+        try:
+            glb.filter_triangles(node, lambda c: (c[:, 0] < -8.2) & (c[:, 1] > 1.45) & (np.abs(c[:, 2]) < 1.3))
+        except ValueError:      # la pieza era solo del frente: no queda nada
+            glb.remove_node(node)
 
-    # Faldón naranja bajo el panel, con rejilla y bandera de México; debajo, un hueco oscuro.
-    p, n, i = B.box(-8.53, -8.455, -1.14, 1.14, 0.80, 1.40)
-    glb.add_mesh_node('exterior__Faldon naranja NE92', 'exterior', [(paint, B.to_gl(p), B.to_gl(n), None, i)])
+    def patch_part(material, y0, y1, z0, z1, off, ny=8, nz=3):
+        PP, NN, II, UV = nose.patch(y0, y1, z0, z1, off, ny, nz)
+        return (material, B.to_gl(PP), B.to_gl(NN), UV, II)
+
+    def disc_part(material, yc, zc, r, off, segs=28, rings=3):
+        pts = [(yc, zc)] + [(yc + r * k / rings * math.cos(t), zc + r * k / rings * math.sin(t))
+                             for k in range(1, rings + 1) for t in np.linspace(0, 2 * math.pi, segs, endpoint=False)]
+        PP = np.array([nose.point(y, z, off) for y, z in pts])
+        II = [(0, 1 + j, 1 + (j + 1) % segs) for j in range(segs)]
+        for k in range(1, rings):
+            a0, b0 = 1 + (k - 1) * segs, 1 + k * segs
+            for j in range(segs):
+                j2 = (j + 1) % segs
+                II += [(a0 + j, b0 + j, b0 + j2), (a0 + j, b0 + j2, a0 + j2)]
+        II = np.array(II)
+        for k, (a_, b_, c_) in enumerate(II):
+            if np.cross(PP[b_] - PP[a_], PP[c_] - PP[a_])[0] > 0:
+                II[k] = (a_, c_, b_)
+        NN = np.tile(nose.point(yc, zc, 1.0) - nose.point(yc, zc, 0.0), (len(PP), 1))
+        return (material, B.to_gl(PP), B.to_gl(NN), B.const_uv(PP), II)
+
+    def ribbon_part(material, pts, half_w, off):
+        PP, NN, II = nose.ribbon(pts, half_w, off)
+        return (material, B.to_gl(PP), B.to_gl(NN), None, II)
+
+    # Piel del frente: faldón que se recoge, panel, parabrisas inclinado, esquinas redondeadas y visera hasta el techo.
+    PP, NN, II = nose.skin()
+    glb.add_mesh_node('exterior__Piel del frente NE92', 'exterior', [(paint, B.to_gl(PP), B.to_gl(NN), None, II)])
+    # Bajos del frente: pieza oscura detrás del faldón para que no se vea el hueco desde abajo.
     dark = solid('Hueco oscuro bajo el frente NE92', [0.045, 0.047, 0.052, 1], 0.1, 0.6)
-    p, n, i = B.box(-8.47, -8.42, -1.0, 1.0, 0.62, 0.80)
+    p, n, i = B.box(-8.26, -7.80, -1.05, 1.05, z_bottom - 0.20, z_bottom + 0.03)
     glb.add_mesh_node('exterior__Hueco bajo el frente NE92', 'exterior', [(dark, B.to_gl(p), B.to_gl(n), None, i)])
-    grille = textured(grille_png(), 'Rejilla del faldon NE92', opaque=True)
-    flag = textured(flag_png(), 'Bandera de Mexico NE92', opaque=True)
-    glb.add_mesh_node('exterior__Rejilla y bandera del frente NE92', 'exterior', [
-        decal_part(grille, -8.5315, 0.30, 0.80, 0.98, 1.28), decal_part(flag, -8.5315, -0.56, -0.14, 1.03, 1.25)])
 
     # Panel gris debajo del parabrisas, con faros y número.
     gray = solid('Panel frontal gris NE92', PANEL_GRAY, 0.15, 0.55)
-    p, n, i = B.box(-8.535, -8.50, -1.12, 1.12, 1.40, 2.06)
-    glb.add_mesh_node('exterior__Panel frontal gris NE92', 'exterior', [(gray, B.to_gl(p), B.to_gl(n), None, i)])
+    glb.add_mesh_node('exterior__Panel frontal gris NE92', 'exterior', [patch_part(gray, -1.16, 1.16, 1.50, 2.06, 0.006, 20, 5)])
     white_lamp = solid('Faro blanco NE92', [0.9, 0.93, 0.96, 1], 0.0, 0.15, emissive=[0.85, 0.87, 0.9])
     red_lamp = solid('Luz roja de cola NE92', [0.75, 0.03, 0.02, 1], 0.0, 0.3, emissive=[0.45, 0.0, 0.0])
     ring = B.satin(glb, 'Aro lustroso de faro NE92', [0.55, 0.57, 0.6, 1], 0.5, 0.3)
-    wp, wn, wi = B.merge([B.cylinder_x(-8.535, y, 1.66, 0.062, -8.556, -8.535) for y in (-0.93, 0.93)])
-    rp, rn, ri = B.merge([B.cylinder_x(-8.535, y, 1.66, 0.046, -8.552, -8.535) for y in (-0.75, 0.75)])
-    gp, gn, gi = B.merge([B.cylinder_x(-8.535, y, 1.66, 0.082, -8.545, -8.535) for y in (-0.93, 0.93, -0.75, 0.75)])
-    glb.add_mesh_node('exterior__Faros NE92', 'exterior', [(white_lamp, B.to_gl(wp), B.to_gl(wn), None, wi), (red_lamp, B.to_gl(rp), B.to_gl(rn), None, ri),
-                                                        (ring, B.to_gl(gp), B.to_gl(gn), B.const_uv(gp), gi)])
+    housing = solid('Alojamiento oscuro de faros NE92', [0.02, 0.022, 0.025, 1], 0.2, 0.5)
+    lamp_parts = [patch_part(housing, 0.64, 1.04, 1.64, 1.82, 0.009, 6, 2), patch_part(housing, -1.04, -0.64, 1.64, 1.82, 0.009, 6, 2)]
+    for sgn in (1, -1):
+        lamp_parts += [disc_part(ring, sgn * 0.93, 1.73, 0.082, 0.012), disc_part(ring, sgn * 0.75, 1.73, 0.062, 0.012),
+                       disc_part(white_lamp, sgn * 0.93, 1.73, 0.062, 0.018), disc_part(red_lamp, sgn * 0.75, 1.73, 0.046, 0.018)]
+    glb.add_mesh_node('exterior__Faros NE92', 'exterior', lamp_parts)
     white = (250, 250, 246, 255)
     number = textured(B.text_png(UNIDAD, white, 768, 410, 300, letter_spacing=0.04), 'Rotulo numero frente NE92', emissive=True, strength=0.45)
-    glb.add_mesh_node('exterior__Numero del frente NE92', 'exterior', [decal_part(number, -8.5365, -0.66, -0.12, 1.50, 1.82)])
+    glb.add_mesh_node('exterior__Numero del frente NE92', 'exterior', [patch_part(number, -0.66, -0.12, 1.60, 1.92, 0.010, 8, 3)])
 
-    # Parabrisas oscuro, de lado a lado (opaco por delante; no tapa la vista desde dentro de la cabina porque se ve solo por fuera).
-    glass = solid('Parabrisas oscuro NE92', [0.010, 0.014, 0.018, 1], 0.35, 0.07)
-    p, n, i = B.box(-8.522, -8.50, -1.06, 1.06, 2.08, 3.26)
-    glb.add_mesh_node('exterior__Parabrisas oscuro NE92', 'exterior', [(glass, B.to_gl(p), B.to_gl(n), None, i)])
+    # Faldón: bandera de México al centro y rejilla redonda a la izquierda (vista desde fuera), como en las fotos.
+    flag = textured(flag_png(), 'Bandera de Mexico NE92', opaque=True)
+    vent_dark = solid('Fondo de rejilla redonda NE92', [0.03, 0.032, 0.035, 1], 0.1, 0.6)
+    vent_metal = B.satin(glb, 'Aro y lamas de rejilla NE92', [0.50, 0.52, 0.55, 1], 0.45, 0.35)
+    vy, vz = 0.62, 1.36
+    glb.add_mesh_node('exterior__Rejilla y bandera del frente NE92', 'exterior', [
+        patch_part(flag, -0.17, 0.17, 1.275, 1.445, 0.004, 8, 3),
+        disc_part(vent_metal, vy, vz, 0.100, 0.005), disc_part(vent_dark, vy, vz, 0.084, 0.008)] +
+        [ribbon_part(vent_metal, [(vy - 0.072, vz + k), (vy + 0.072, vz + k)], 0.0045, 0.011) for k in (-0.050, -0.025, 0.0, 0.025, 0.050)])
+
+    # Parabrisas: fondo oscuro opaco (no se ve la cabina equipada del NM-79), vidrio tintado con reflejo por delante, burlete negro
+    # alrededor y un limpiaparabrisas de brazo único (fotos de la unidad 520). Todo sigue el parabrisas inclinado y curvo.
+    backing = solid('Fondo oscuro del parabrisas NE92', [0.008, 0.011, 0.015, 1], 0.2, 0.4)
+    glb.add_mesh_node('exterior__Parabrisas oscuro NE92', 'exterior', [patch_part(backing, -1.06, 1.06, 2.08, 3.26, 0.004, 18, 8)])
+    tinted = solid('Tinte oscuro de parabrisas NE92', [0.030, 0.042, 0.052, 0.62], 0.30, 0.04, alpha=True)
+    glb.js['materials'][tinted]['doubleSided'] = False
+    glb.add_mesh_node('exterior__Vidrio del parabrisas NE92', 'exterior', [patch_part(tinted, -1.06, 1.06, 2.08, 3.26, 0.012, 18, 8)])
+    seal = solid('Burlete de parabrisas NE92', [0.014, 0.015, 0.017, 1], 0.0, 0.85)
+    glb.add_mesh_node('exterior__Burlete del parabrisas NE92', 'exterior', [
+        patch_part(seal, -1.09, 1.09, 3.26, 3.29, 0.014, 18, 2), patch_part(seal, -1.09, 1.09, 2.05, 2.08, 0.014, 18, 2),
+        patch_part(seal, 1.06, 1.09, 2.05, 3.29, 0.014, 2, 8), patch_part(seal, -1.09, -1.06, 2.05, 3.29, 0.014, 2, 8)])
+    wiper_metal = B.satin(glb, 'Brazo de limpiaparabrisas NE92', [0.20, 0.21, 0.23, 1], 0.6, 0.4)
+    blade = solid('Escobilla de goma NE92', [0.012, 0.012, 0.014, 1], 0.0, 0.8)
+    pivot = np.array([0.46, 2.13])
+    direction = np.array([-0.54, 0.53]) / np.linalg.norm([-0.54, 0.53])
+    glb.add_mesh_node('exterior__Limpiaparabrisas NE92', 'exterior', [
+        ribbon_part(wiper_metal, [pivot, pivot + direction * 0.62], 0.0085, 0.020), disc_part(wiper_metal, pivot[0], pivot[1], 0.026, 0.024),
+        ribbon_part(blade, [pivot + direction * 0.26, pivot + direction * 1.05], 0.0135, 0.019)])
     # Destino de la Línea 3 en una placa verde amarillenta arriba del parabrisas.
     sign = textured(B.text_png('UNIVERSIDAD', (22, 42, 12, 255), 1280, 200, 128, background=(196, 224, 108, 255), letter_spacing=0.06),
                     'Destino Universidad NE92', emissive=True, strength=0.55)
-    glb.add_mesh_node('exterior__Destino Universidad NE92', 'exterior', [decal_part(sign, -8.5255, -0.50, 0.50, 3.05, 3.22)])
+    glb.add_mesh_node('exterior__Destino Universidad NE92', 'exterior', [patch_part(sign, -0.50, 0.50, 3.05, 3.22, 0.018, 12, 3)])
 
     # --- Costados: puerta de cabina cerrada y gris, con ventana angosta (ambos lados) --------------------------
     door_x0, door_x1, door_z0, door_z1 = -7.77, -7.10, 1.20, 3.14
@@ -326,12 +826,18 @@ def build_cab(src, dst):
                        B.box(win_x0, win_x1, tlo, thi, win_z0 - 0.022, win_z0), B.box(win_x0, win_x1, tlo, thi, win_z1, win_z1 + 0.022)]
         fp, fn, fi = B.merge(frame_parts)
         gp, gn, gi, g_normal = B.decal(y_glass, win_x0, win_x1, win_z0, win_z1, 'y', side)
-        nose = B.box(-8.50, door_x0, lo, hi, 1.20, 1.66)
-        npp, npn, npi = B.merge([nose, B.box(-8.50, -8.20, lo, hi, 1.66, 3.30)])
+        # zócalo bajo la puerta de cabina (la franja baja se cortó ahí)
+        npp, npn, npi = B.merge([B.box(door_x0, door_x1 - 0.005, lo, hi, z_bottom, door_z0)])
+        hlo, hhi = sorted((y_out, side * 1.2755))
+        hp_, hn_, hi_ = B.merge([B.box(-7.185, -7.160, hlo, hhi, 1.92, 2.46), B.box(-7.185, -7.160, hlo, hhi, 1.92, 1.95), B.box(-7.185, -7.160, hlo, hhi, 2.43, 2.46)])
         parts = [(door_gray, B.to_gl(pp), B.to_gl(pn), None, pi), (paint, B.to_gl(npp), B.to_gl(npn), None, npi),
-                 (frame_mat, B.to_gl(fp), B.to_gl(fn), B.const_uv(fp), fi),
+                 (frame_mat, B.to_gl(fp), B.to_gl(fn), B.const_uv(fp), fi), (frame_mat, B.to_gl(hp_), B.to_gl(hn_), B.const_uv(hp_), hi_),
                  (tint, B.to_gl(gp), B.to_gl(gn), None, B.face_normals_outward(gp, gi, g_normal))]
         glb.add_mesh_node(f'{family}__Puerta de cabina NE92', family, parts)
+    apply_lacquer(glb)
+    add_lower_dirt(glb, 'M. ' + '0' + UNIDAD)
+    roof_seams(glb)
+    interior_touches(glb)
     finish(glb)
     return glb.save(dst)
 

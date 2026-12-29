@@ -36,7 +36,8 @@ Un punto donde las fuentes escritas y las fotos no coinciden: los textos hablan 
 ## Lo que todavía no hay
 
 - Bogies, motores, equipo bajo caja y el testero trasero de la cabina son los del NM-79. No hay fotografías de los bajos ni de las uniones entre coches.
-- El frente es una placa plana. En las fotos es más anguloso e inclinado, y sus medidas son aproximadas, no de un plano de fabricante.
+- El frente ya tiene forma (revisión 322), pero sus curvas y medidas salen de cuatro fotografías y son aproximadas, no de un plano de fabricante.
+- Faltan los arcos cromados de los respaldos de los asientos que se ven en las fotos del interior.
 - El número 542 sale de una foto. No es un dato del STC.
 - La Línea 3 no está en la red del simulador. "Conducir" y "Observar la red" muestran un aviso y dejan abierto el taller.
 - La página de información de trenes y los selectores de fallos y de energía no incluyen el NE-92.
@@ -46,3 +47,30 @@ Un punto donde las fuentes escritas y las fotos no coinciden: los textos hablan 
 - `scripts/verificar_ne92_taller321.cjs`: seis etiquetas en el patio, piezas propias del NE-92 y ningún nombre de NM-83A, colores (techo gris, cuerpo naranja, asientos azules, piso verde), ventanas tintadas, despiece, coche intermedio sin cabina, avisos al conducir y observar, y cambio independiente entre NM-79, NM-83A y NE-92.
 - `scripts/verificar_nm83a_taller315.cjs` y `scripts/verificar_exploracion195.cjs` se ajustaron a seis trenes (y siete cuadros en la lista de exploración).
 - Todo se revisó con render por software (SwiftShader). No hay medición de GPU ni de cuadros por segundo, y el parecido con las fotos se juzgó en capturas de software. Los grises se ven algo más oscuros en el taller por la iluminación del entorno.
+
+## Revisión 322: pintura, forma del frente y accesorios
+
+Se pidió afinar los detalles, mejorar la pintura y los accesorios, y después dijo que el modelo se veía muy cuadrado. Se compararon los renders con las cuatro fotos y esto es lo que cambió en `scripts/build-ne92-taller321.py`.
+
+Pintura
+- Las paredes y la franja baja comparten un solo material de laca bermellón con una textura de moteado muy suave, brillo medio y capa transparente. Antes eran dos materiales distintos y se notaba una cuadrícula de paneles.
+- Las normales de las paredes se aplanaron por cara. Las normales suavizadas del NM-79 hacían que cada panel grande tuviera un tono distinto.
+- Una banda baja con suciedad leve entre las puertas y un rótulo lateral "M. 0542". El formato sale de una foto de la unidad 520 ("M. 0520"); el 542 viene de otra foto, no del STC.
+- Juntas finas transversales en el techo, siguiendo su arco.
+
+Forma del frente
+- La placa plana se cambió por una piel paramétrica: en planta es una D con esquinas de 0.40 m de radio y la cara ligeramente abombada; de perfil el faldón se recoge hacia abajo, el parabrisas se inclina unos 7 grados y la visera se curva hasta el techo.
+- El panel gris, los faros, el número, la bandera, la rejilla, el vidrio, el burlete, el limpiaparabrisas y la placa de destino siguen esa superficie, con filas que coinciden con las de la piel para que no se hundan en las curvas.
+- El perfil usa interpolación monótona (PCHIP). Con Catmull-Rom, los puntos muy desiguales hacían rizos y bordes dentados en el panel gris.
+- Se quitaron del NM-79 el travesaño delantero y los restos de goma que asomaban bajo el faldón y junto a los faros.
+
+Accesorios
+- Parabrisas con fondo oscuro, vidrio tintado translúcido, burlete negro y un limpiaparabrisas de brazo único.
+- Alojamientos oscuros para los faros, con aro y lente blanco o rojo.
+- Rejilla redonda con lamas a la izquierda y bandera de México al centro del faldón.
+- Manija en la puerta de cabina y zócalo bajo ella.
+- Interior: el cielo gris claro emite un poco de luz y lleva dos rejillas circulares de ventilador, como en las fotos.
+
+Versiones: activos `?v=322` (`dist/depot86.js`), módulos `?v=341` (`scripts/sync-runtime341.py`). La descripción del taller (`NE92_DESCRIPTION`) menciona los detalles nuevos.
+
+Verificación: `scripts/verificar_ne92_taller321.cjs` ahora comprueba las piezas nuevas, que la laca tenga textura, capa transparente y brillo, que paredes y banda baja compartan material, y que el vidrio del parabrisas sea translúcido. También pasan las pruebas de NM-83A, NM-02, exploración, apartados, giro, referencias, realismo, colaboración e imports. Todo se vio con render por software (SwiftShader): no hay medición de GPU ni de cuadros por segundo, y el parecido con las fotos se juzgó en capturas, no en pantalla real. Siguen fallando, igual que en `main`, `verificar_depot86.mjs`, `verificar_carga88.mjs` y `verificar_game86.mjs`.
