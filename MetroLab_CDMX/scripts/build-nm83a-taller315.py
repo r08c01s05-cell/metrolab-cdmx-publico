@@ -30,6 +30,7 @@ En el GLB el eje vertical es Y y el ancho es -Z (conversión x, z, -y).
 """
 import gzip
 import io
+import re
 import json
 import math
 import struct
@@ -457,12 +458,17 @@ def const_uv(P):
 def satin(glb, name, color, metal, rough):
     """Metal satinado propio. Lleva una textura blanca de un texel porque el visor reclasifica por nombre los materiales sin
     mapa (ver material-realism110.js) y los lleva a acero oscuro o a plástico mate; con mapa respeta lo definido aquí."""
+    if not hasattr(glb, 'satin_cache'):
+        glb.satin_cache = {}
+    if name in glb.satin_cache:
+        return glb.satin_cache[name]
     if not hasattr(glb, 'satin_tex'):
         buf = io.BytesIO()
         Image.new('RGB', (4, 4), (255, 255, 255)).save(buf, 'PNG')
         glb.satin_tex = glb.add_texture(buf.getvalue(), 'Satinado NM83A')
-    return glb.new_material({'name': name, 'doubleSided': True, 'pbrMetallicRoughness': {
+    glb.satin_cache[name] = glb.new_material({'name': name, 'doubleSided': True, 'pbrMetallicRoughness': {
         'baseColorFactor': color, 'baseColorTexture': {'index': glb.satin_tex}, 'metallicFactor': metal, 'roughnessFactor': rough}})
+    return glb.satin_cache[name]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -552,6 +558,9 @@ def retint(glb):
                 prim['material'] = joint
             if name.startswith('Puerta_S') and prim.get('material') == glass_old:
                 prim['material'] = glass_door
+                # El visor clasifica también por el nombre de la malla: con "Cristal" lo vuelve vidrio claro (opacidad 0.18).
+                node['name'] = name.replace('Cristal azul gris transparente', 'Tinte oscuro de puerta NM83A')
+                glb.js['meshes'][node['mesh']]['name'] = node['name']
 
 
 def smooth_normals(P, I, angle_deg=40.0):
@@ -664,20 +673,58 @@ def rebuild_windows(glb):
         glb.add_mesh_node(f'{family}__Ventanas NM83A', family, parts)
 
 
+DOOR_WIN_W, DOOR_WIN_H, DOOR_WIN_Z, DOOR_WIN_R = 0.24, 0.82, 2.76, 0.045   # ventana angosta de cada hoja (fotos de las unidades 461 y 499)
+
+
+def plate_with_hole(xa, xb, za, zb, cx, cz, w, h, r):
+    """Placa rectangular con un hueco de esquinas redondeadas, como polígonos convexos (listas de (x, z))."""
+    x0, x1, z0, z1 = cx - w / 2, cx + w / 2, cz - h / 2, cz + h / 2
+    polys = [[(xa, za), (x0, za), (x0, zb), (xa, zb)], [(x1, za), (xb, za), (xb, zb), (x1, zb)],
+             [(x0, z1), (x1, z1), (x1, zb), (x0, zb)], [(x0, za), (x1, za), (x1, z0), (x0, z0)]]
+    for bx, bz, ax, az, a0 in ((x1, z1, x1 - r, z1 - r, 0), (x0, z1, x0 + r, z1 - r, 90), (x0, z0, x0 + r, z0 + r, 180), (x1, z0, x1 - r, z0 + r, 270)):
+        polys.append([(bx, bz)] + [(ax + r * math.cos(math.radians(a0 + 90 * k / 7)), az + r * math.sin(math.radians(a0 + 90 * k / 7))) for k in range(8)])
+    return polys
+
+
 def narrow_door_windows(glb):
-    """Las fotos muestran ventanas angostas y altas en cada hoja: se cierran los lados de la ventana ancha del NM-79 con placas
-    grises que viajan con la hoja (hijas del nodo de la hoja)."""
+    """Las fotos muestran una ventana angosta y alta, con marco fino y vidrio oscuro, en cada hoja. La del NM-79 es ancha y lleva
+    una junta negra gruesa abajo: se quita esa junta y se cierra el hueco con una placa gris por fuera y otra por dentro, ambas con
+    la ventana angosta. Todo es hijo del nodo de la hoja y viaja con ella."""
     door = glb.material('Pintura gris de puerta NM83A')
+    frame = satin(glb, 'Moldura lustrosa de puerta NM83A', [0.74, 0.76, 0.78, 1], 0.28, 0.24)
     for index, node in enumerate(list(glb.nodes)):
         name = node.get('name', '')
         if not name.startswith('Puerta_S') or 'mesh' in node or '__' in name or not node.get('children'):
             continue
         side = -1 if name.startswith('Puerta_S-1') else 1
         tx = np.array(node.get('translation', [0, 0, 0]), dtype=float)
-        lo, hi = sorted((side * 1.305, side * 1.3185))
-        parts = [box(tx[0] + a, tx[0] + b, lo, hi, 2.30, 3.215) for a, b in ((-0.318, -0.125), (0.125, 0.318))]
-        P, N, I = merge(parts)
-        glb.add_mesh_node(f'{name}__Cierre de ventana NM83A', name, [(door, to_gl(P) - tx, to_gl(N), None, I)], parent=index)
+        cx = tx[0]
+        # 1) fuera la junta negra de la ventana ancha (se conserva el sello del borde donde se juntan las hojas)
+        for child in node['children']:
+            if glb.nodes[child].get('name', '').endswith('__Goma y juntas'):
+                def pick(c):  # take_triangles entrega los centros en el marco de la hoja (x local), con la z absoluta
+                    bl = np.stack([c[:, 0], -c[:, 2], c[:, 1]], axis=1)
+                    return (np.abs(bl[:, 0]) < 0.33) & (bl[:, 2] > 2.18) & (bl[:, 2] < 3.30)
+                glb.take_triangles(child, pick)
+        # 1b) el sello metálico y la junta inferior del vidrio ancho (piezas de detalle del NM-79) quedarían sueltos, como una barra negra
+        for child in list(node['children']):
+            if re.search(r'(puerta|vidrio)45$', glb.nodes[child].get('name', '')):
+                glb.remove_node(child)
+        # 2) placa exterior (8 mm por delante de la hoja), marco fino y rebaje hasta el vidrio
+        polys = plate_with_hole(cx - 0.343, cx + 0.343, 2.18, 3.26, cx, DOOR_WIN_Z, DOOR_WIN_W, DOOR_WIN_H, DOOR_WIN_R)
+        parts = []
+        P, N, I = flat_polys(polys, side * 1.300, side)
+        parts.append((door, to_gl(P) - tx, to_gl(N), None, I))
+        inner = rounded_loop(cx, DOOR_WIN_Z, DOOR_WIN_W, DOOR_WIN_H, DOOR_WIN_R)
+        outer = rounded_loop(cx, DOOR_WIN_Z, DOOR_WIN_W + 0.03, DOOR_WIN_H + 0.03, DOOR_WIN_R + 0.015)
+        P, N, I = strip(inner, side * 1.3015, outer, side * 1.3015, lambda q, s=side: np.array([0, s, 0.0]))
+        parts.append((frame, to_gl(P) - tx, to_gl(N), const_uv(P), I))
+        P, N, I = strip(inner, side * 1.3015, inner, side * 1.279, lambda q, c=cx, z=DOOR_WIN_Z, s=side: np.array([c - q[0], 0.15 * s, z - q[2]]))
+        parts.append((frame, to_gl(P) - tx, to_gl(N), const_uv(P), I))
+        glb.add_mesh_node(f'{name}__Cierre de ventana NM83A', name, parts, parent=index)
+        # 3) placa interior, con la misma ventana, para que la cara de adentro también sea angosta
+        P, N, I = flat_polys(plate_with_hole(cx - 0.343, cx + 0.343, 2.18, 3.26, cx, DOOR_WIN_Z, DOOR_WIN_W, DOOR_WIN_H, DOOR_WIN_R), side * 1.224, -side)
+        glb.add_mesh_node(f'{name}__Cierre interior de ventana NM83A', name, [(door, to_gl(P) - tx, to_gl(N), None, I)], parent=index)
 
 
 def recolor_door_frames(glb):
