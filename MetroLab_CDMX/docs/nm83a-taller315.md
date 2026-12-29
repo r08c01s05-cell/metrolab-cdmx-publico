@@ -1,4 +1,4 @@
-# NM-83A en el patio y el taller (revisiones 315 a 319)
+# NM-83A en el patio y el taller (revisiones 315 a 320)
 
 El tren de la Línea 3 aparece ahora como quinto carril en la pantalla "Elige un tren" y se puede abrir en el taller, con despiece, interior y prácticas de mantenimiento.
 
@@ -19,6 +19,8 @@ Un detalle que costó una revisión: `dist/material-realism110.js` clasifica los
 Revisión 318, acabado: ventanas de 1.02 por 1.06 m con marco de aluminio, rebaje hacia el vidrio y vidrio oscuro tintado (también en las hojas y en la puerta de cabina), molduras de ventanas, puertas, parabrisas, aros de focos y tapa del enganche con acabado metálico propio, techo reconstruido con normales suavizadas, y un realce emisivo muy bajo en el naranja y la franja para que el costado no se vea marrón en el taller. Los materiales metálicos propios llevan una textura blanca de un texel y se llaman "lustrosa" porque el visor reclasifica por nombre los materiales sin mapa y palabras como satinado, cromado o aluminio los vuelven acero oscuro. Los activos van con `?v=318` y los módulos con `?v=337` (`scripts/sync-runtime337.py`).
 
 Revisión 319: el techo vuelve al naranja del cuerpo, con el mismo material `Pintura naranja exterior` (la foto de la unidad 498 lo muestra naranja). Activos `?v=319`, módulos `?v=338` (`scripts/sync-runtime338.py`).
+
+Revisión 320, puertas: cada hoja lleva una ventana angosta de 0.24 por 0.82 m con marco fino y vidrio oscuro, hecha con una placa gris por fuera y otra por dentro (hijas de la hoja, viajan con ella). Se quitaron la junta negra del hueco ancho y las piezas `Sello metalico puerta45` y `Junta inferior vidrio45` del NM-79, que dejaban una barra negra bajo la ventana. El vidrio de las hojas se llama `Tinte oscuro de puerta`: con `Cristal` en el nombre de la malla el visor lo clasifica como vidrio claro (`material-realism110.js` mira también el nombre de la malla) y se veía transparente. Activos `?v=320`, módulos `?v=339` (`scripts/sync-runtime339.py`).
 
 Qué sigue siendo del NM-79: interior, asientos, bogies, motores, equipo bajo caja y techo. No se tienen fotografías del interior ni de los bajos del NM-83A. El número 461 se tomó de una foto y no corresponde a un dato del STC.
 
