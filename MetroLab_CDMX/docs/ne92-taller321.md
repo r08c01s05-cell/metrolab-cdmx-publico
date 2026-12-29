@@ -103,3 +103,19 @@ Límites. El moteado y la suciedad imitan lo que se ve en una sola foto, no son 
 Versiones: activos `?v=324` (`dist/depot86.js`), módulos `?v=343` (`scripts/sync-runtime343.py`).
 
 Verificación: `scripts/verificar_ne92_taller321.cjs` comprueba además la pieza y el material de las rejillas rectangulares y que la calcomanía del piso mida al menos 2000 x 300 px. Mismas pruebas de regresión que en la revisión 323. Render por software (SwiftShader), sin GPU ni cuadros por segundo.
+
+## Revisión 325: cabina del conductor
+
+Referencia nueva: una foto de la cabina del NE-92 (pupitre curvo gris azulado con palancas, tablero y paredes azules, puerta lateral azul con ventanilla, asiento gris) y otra del frente de la unidad 44 con el enganche a la vista. Hasta aquí la cabina era el pupitre recto, simétrico y negro del NM-79.
+
+- Se quitan unas 100 piezas del pupitre del NM-79 (cubierta, faldón, tres relojes con marcas y agujas, pulsadores, palancas, radio, tapas).
+- Pupitre nuevo (`Pupitre curvo y tablero NE92`, familia `cab`): cubierta inclinada con borde trasero curvo y alas que abrazan al conductor, faldón gris azulado y moldura negra. La cubierta lleva una textura dibujada con teclado, luces testigo, pantalla verde, llave, interruptores, botones y soporte del micrófono. Dos palancas sobre bases grises: la de la izquierda con asa en T y la de la derecha con perilla.
+- Tablero azul de pared a pared con dos relojes grandes y uno chico, matriz de luces testigo, rótulos y una pantalla blanca. Es una textura de 1170 x 260 px.
+- Paredes del frente de la cabina y panel superior en azul cobalto (`Pared azul de cabina NE92`). Asiento del operador en gris (`Asiento operador gris NE92`).
+- El fondo oscuro del parabrisas pasa a una sola cara: desde afuera sigue opaco y desde la cabina ya no se ve un rectángulo negro, sino el vidrio tintado con la luz de afuera, como en la foto.
+
+Límites. La disposición del pupitre es una interpretación de una sola foto: el conductor queda al centro, con el pupitre simétrico, y los relojes, rótulos y luces no tienen los textos ni la distribución reales. La puerta lateral de la cabina sigue gris por dentro (la hoja es una sola pieza para ambas caras). El enganche del frente de la unidad 44 no se modeló: las fotos del NE-92 con la que se hizo el frente muestran la fascia naranja cerrada con rejilla y bandera, y no hay forma de saber si son dos estados de la misma unidad. Los bajos y bogies siguen sin fotos.
+
+Versiones: activos `?v=325` (`dist/depot86.js`), módulos `?v=344` (`scripts/sync-runtime344.py`). El GLB de la cabina crece unos 0.1 MB.
+
+Verificación: `scripts/verificar_ne92_taller321.cjs` comprueba que exista el pupitre nuevo, que no quede ninguna pieza del pupitre del NM-79, los materiales de cabina y que las paredes sean azules. Mismas regresiones que en la revisión 324. Render por software (SwiftShader), sin GPU ni cuadros por segundo.
