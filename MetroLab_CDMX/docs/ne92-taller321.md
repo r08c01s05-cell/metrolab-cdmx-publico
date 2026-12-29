@@ -91,3 +91,15 @@ Límites. Los asientos no son cubetas dobles. Los arcos y los postes son aproxim
 Versiones: activos `?v=323` (`dist/depot86.js`), módulos `?v=342` (`scripts/sync-runtime342.py`).
 
 Verificación: `scripts/verificar_ne92_taller321.cjs` comprueba ahora las piezas `Arcos cromados de respaldo NE92`, `Marcas del piso NE92` y `Rejillas circulares de ventilacion NE92`, que no queden las barras del NM-79, y los materiales de arco, tubo, marcas, rejilla y caja. También pasan NM-83A, NM-02, exploración, apartados, giro, referencias, realismo, colaboración, integración e imports. Todo con render por software (SwiftShader), sin medición de GPU ni de cuadros por segundo. Siguen fallando, igual que en `main`, `verificar_depot86.mjs`, `verificar_carga88.mjs` y `verificar_game86.mjs`.
+
+## Revisión 324: piso y rejillas del cielo
+
+- Piso: la calcomanía `Marcas del piso NE92` ahora cubre todo el ancho del piso (no solo el pasillo) con un moteado fino claro y oscuro, suciedad más marcada junto a las paredes y bajo los asientos, el desgaste claro del centro y las dos marcas amarillas. En la foto el piso verde no es liso. La textura es de 2368 x 380 px en paleta de 64 colores: en RGBA pleno cada GLB crecía 1.1 MB y con la paleta crece unos 0.15 MB.
+- Cielo: dos rejillas rectangulares de lamas (`Rejillas rectangulares de ventilacion NE92`) entre las tres redondas. La foto muestra varias a lo largo del techo; su número y posición exactos son aproximados.
+- Despiece: se revisó con la vista explotada. Arcos, calcomanía del piso y rejillas se mueven con sus conjuntos.
+
+Límites. El moteado y la suciedad imitan lo que se ve en una sola foto, no son mediciones. La paleta reducida deja las manchas de suciedad algo escalonadas de cerca. Sigue sin haber fotos de bogies, bajos, cabina del conductor ni testero trasero del NE-92; por eso esas partes siguen siendo las del NM-79 y no se tocaron. Una búsqueda de datos técnicos del NE-92 (CAF, 1994, tracción chopper, 750 V de corriente continua) tampoco dio medidas de bogies ni motores.
+
+Versiones: activos `?v=324` (`dist/depot86.js`), módulos `?v=343` (`scripts/sync-runtime343.py`).
+
+Verificación: `scripts/verificar_ne92_taller321.cjs` comprueba además la pieza y el material de las rejillas rectangulares y que la calcomanía del piso mida al menos 2000 x 300 px. Mismas pruebas de regresión que en la revisión 323. Render por software (SwiftShader), sin GPU ni cuadros por segundo.

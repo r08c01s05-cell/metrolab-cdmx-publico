@@ -21,6 +21,8 @@ y bandera sobre el faldón, y rejillas de ventilador en el cielo. Requiere scipy
 Revisión 323 (interiores): un arco cromado por pareja de respaldos en lugar de las barras del NM-79, azul de asiento más intenso,
 piso verde más claro con rayas amarillas gastadas junto al pasillo, difusores de luz amarillentos, postes y barras de acero
 inoxidable claro, rejillas circulares con lamas y emisión propia bajo el friso, y cajas del difusor en gris oscuro mate.
+Revisión 324: piso con moteado fino claro y oscuro, suciedad junto a las paredes y bajo los asientos (calcomanía de 2368 x 380 px
+en paleta de 64 colores para no engordar el GLB) y rejillas rectangulares de lamas entre las redondas del cielo.
 Lo que NO cambia (no hay fotografías): bogies, motores, equipo bajo caja, estructura de las paredes y el techo equipado.
 No hay fotografía de las uniones entre coches ni del lado trasero de la cabina: el testero de atrás es el del NM-79.
 Las cotas del frente salen de las fotos y del modelo del NM-79; son aproximadas, no un plano de fabricante.
@@ -374,6 +376,18 @@ def fan_grille_png():
     return png_bytes(image)
 
 
+def louver_vent_png():
+    """Rejilla rectangular de lamas horizontales en un recuadro gris oscuro: las rejillas chicas que se ven en el cielo de la foto."""
+    w, h = 256, 144
+    image = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((3, 3, w - 4, h - 4), radius=8, fill=(58, 60, 64, 255), outline=(170, 172, 177, 255), width=6)
+    for y in range(20, h - 14, 12):
+        draw.rectangle((16, y, w - 17, y + 6), fill=(122, 124, 130, 255))
+        draw.rectangle((16, y + 6, w - 17, y + 8), fill=(30, 31, 34, 255))
+    return png_bytes(image)
+
+
 def interior_touches(glb):
     """Cielo más claro y rejillas circulares de ventilación, como en la foto del interior del NE-92."""
     ceiling = glb.js['materials'][glb.material('Panel cielo gris claro NE92')]
@@ -391,6 +405,19 @@ def interior_touches(glb):
         n = np.array([0, 0, -1.0])
         parts.append((material, B.to_gl(P), B.to_gl(np.tile(n, (4, 1))), UV, B.face_normals_outward(P, np.array([(0, 1, 2), (0, 2, 3)]), n)))
     glb.add_mesh_node('interior__Rejillas circulares de ventilacion NE92', 'interior', parts)
+    # Rejillas rectangulares de lamas entre las redondas (la foto muestra varias a lo largo del cielo).
+    vtex = glb.add_texture(louver_vent_png(), 'Rejilla rectangular de ventilacion NE92')
+    vent = glb.new_material({'name': 'Rejilla rectangular de ventilacion NE92', 'doubleSided': False, 'alphaMode': 'BLEND',
+                             'pbrMetallicRoughness': {'baseColorTexture': {'index': vtex}, 'metallicFactor': 0.2, 'roughnessFactor': 0.5},
+                             'emissiveTexture': {'index': vtex}, 'emissiveFactor': [0.45, 0.45, 0.45]})
+    vparts = []
+    for cx in (-1.8, 2.2):
+        hx, hy, z = 0.32, 0.18, 3.255
+        P = np.array([(cx - hx, -hy, z), (cx + hx, -hy, z), (cx + hx, hy, z), (cx - hx, hy, z)], dtype=float)
+        UV = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], dtype=float)
+        n = np.array([0, 0, -1.0])
+        vparts.append((vent, B.to_gl(P), B.to_gl(np.tile(n, (4, 1))), UV, B.face_normals_outward(P, np.array([(0, 1, 2), (0, 2, 3)]), n)))
+    glb.add_mesh_node('interior__Rejillas rectangulares de ventilacion NE92', 'interior', vparts)
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -474,25 +501,58 @@ def seat_arches(glb):
     return len(parts)
 
 
+FLOOR_HALF = 1.19      # semiancho cubierto por la calcomanía del piso (m)
+
+
 def floor_marks_png():
-    """Marcas amarillas gastadas a los lados del pasillo y desgaste claro al centro (foto del interior del NE-92).
-    El eje horizontal cubre x de -7.4 a 7.4 y el vertical y de -0.55 a 0.55."""
-    w, h = 2368, 176
-    ys = np.linspace(-0.55, 0.55, h)[:, None]
+    """Piso del NE-92 según la foto interior: moteado fino claro y oscuro, suciedad junto a las paredes y bajo los asientos,
+    desgaste claro al centro y dos marcas amarillas gastadas a los lados del pasillo.
+    El eje horizontal cubre x de -7.4 a 7.4 y el vertical y de -FLOOR_HALF a FLOOR_HALF (160 px por metro)."""
+    w, h = 2368, 380
+    rng = np.random.default_rng(92)
+    ys = np.linspace(-FLOOR_HALF, FLOOR_HALF, h)[:, None]
     along = np.interp(np.linspace(0, 511, w), np.arange(512), tileable_noise(512, 31, 18)[0])[None, :]       # desgaste a lo largo del coche
     grain = np.interp(np.linspace(0, 511, w), np.arange(512), tileable_noise(512, 33, 1.0)[3])[None, :]
-    alpha = np.zeros((h, w))
-    for side in (-1, 1):
-        band = np.clip(1.0 - (np.abs(ys - side * 0.30) - 0.026) / 0.008, 0.0, 1.0)                           # franja de 5 cm con borde suave
-        alpha = alpha + band * np.clip(0.55 + 0.45 * along + 0.25 * grain, 0.0, 1.0) * 0.78
+    layers = []                                                                                              # (color RGB, alfa) de abajo hacia arriba
+
+    # Suciedad: más oscura hacia las paredes y bajo los asientos, con manchas irregulares.
+    edge = np.clip((np.abs(ys) - 0.50) / 0.65, 0.0, 1.0) ** 1.2
+    patch = np.clip(0.55 + 0.45 * along + 0.30 * rng.standard_normal((h, 1)) * 0.0, 0.0, 1.0)
+    blotch = np.array(Image.fromarray((rng.random((h // 8, w // 8)) * 255).astype(np.uint8)).resize((w, h), Image.BICUBIC)) / 255.0
+    layers.append((np.array([24, 32, 28], dtype=float), np.clip(edge * (0.16 + 0.22 * patch) * (0.6 + 0.8 * blotch), 0.0, 0.5)))
+
+    # Moteado: puntos de 1 a 2 px, claros y oscuros, en todo el piso.
+    for colour, density, strength in (((178, 214, 176), 0.050, 0.34), ((20, 54, 40), 0.060, 0.36), ((206, 198, 96), 0.008, 0.40)):
+        dots = (rng.random((h, w)) < density).astype(float)
+        dots = np.maximum(dots, np.roll(dots, 1, axis=1) * (rng.random((h, w)) < 0.5))
+        layers.append((np.array(colour, dtype=float), dots * strength * (0.6 + 0.4 * rng.random((h, w)))))
+
+    # Desgaste claro al centro del pasillo.
     centre = np.clip(1.0 - np.abs(ys) / 0.20, 0.0, 1.0) ** 1.5 * np.clip(0.35 + 0.25 * along, 0.0, 1.0) * 0.20
+    layers.append((np.array([196, 214, 168], dtype=float), centre + 0.0 * along))
+
+    # Marcas amarillas gastadas, de 5 cm, a ambos lados del pasillo.
+    stripes = np.zeros((h, w))
+    for side in (-1, 1):
+        band = np.clip(1.0 - (np.abs(ys - side * 0.30) - 0.026) / 0.008, 0.0, 1.0)
+        stripes = stripes + band * np.clip(0.55 + 0.45 * along + 0.25 * grain, 0.0, 1.0) * 0.78
+    layers.append((np.array([214, 196, 74], dtype=float), np.clip(stripes, 0.0, 1.0)))
+
+    rgb = np.zeros((h, w, 3))
+    alpha = np.zeros((h, w))
+    for colour, a in layers:
+        a = np.broadcast_to(a, (h, w))
+        rgb = rgb + colour[None, None, :] * (a * (1.0 - alpha))[..., None]
+        alpha = alpha + a * (1.0 - alpha)
+    straight = np.where(alpha[..., None] > 1e-4, rgb / np.maximum(alpha[..., None], 1e-4), 0.0)
     rgba = np.zeros((h, w, 4), dtype=np.uint8)
-    yellow = alpha > centre
-    rgba[..., 0] = np.where(yellow, 214, 196)
-    rgba[..., 1] = np.where(yellow, 196, 214)
-    rgba[..., 2] = np.where(yellow, 74, 168)
-    rgba[..., 3] = (np.clip(np.maximum(alpha, centre), 0, 1) * 255).astype(np.uint8)
-    return png_bytes(Image.fromarray(rgba, 'RGBA'))
+    rgba[..., :3] = np.clip(straight, 0, 255).astype(np.uint8)
+    rgba[..., 3] = (np.clip(alpha, 0, 1) * 255).astype(np.uint8)
+    # Paleta de 64 colores con transparencia: el moteado en RGBA pleno pesaba 1.1 MB por GLB y así pesa unos 170 KB.
+    indexed = Image.fromarray(rgba, 'RGBA').quantize(colors=64, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)
+    buffer = io.BytesIO()
+    indexed.save(buffer, 'PNG', optimize=True)
+    return buffer.getvalue()
 
 
 def interior_detail(glb):
@@ -532,7 +592,7 @@ def interior_detail(glb):
     mark_tex = glb.add_texture(floor_marks_png(), 'Marcas del piso NE92')
     mark = glb.new_material({'name': 'Marcas amarillas de piso NE92', 'doubleSided': False, 'alphaMode': 'BLEND',
                              'pbrMetallicRoughness': {'baseColorTexture': {'index': mark_tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.85}})
-    x0, x1, hw = -7.4, 7.4, 0.55
+    x0, x1, hw = -7.4, 7.4, FLOOR_HALF
     P = np.array([(x0, -hw, FLOOR_TOP), (x1, -hw, FLOOR_TOP), (x1, hw, FLOOR_TOP), (x0, hw, FLOOR_TOP)], dtype=float)
     UV = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], dtype=float)
     n = np.array([0.0, 0.0, 1.0])
