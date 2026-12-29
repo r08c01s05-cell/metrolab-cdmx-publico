@@ -74,4 +74,3 @@ Accesorios
 Versiones: activos `?v=322` (`dist/depot86.js`), módulos `?v=341` (`scripts/sync-runtime341.py`). La descripción del taller (`NE92_DESCRIPTION`) menciona los detalles nuevos.
 
 Verificación: `scripts/verificar_ne92_taller321.cjs` ahora comprueba las piezas nuevas, que la laca tenga textura, capa transparente y brillo, que paredes y banda baja compartan material, y que el vidrio del parabrisas sea translúcido. También pasan las pruebas de NM-83A, NM-02, exploración, apartados, giro, referencias, realismo, colaboración e imports. Todo se vio con render por software (SwiftShader): no hay medición de GPU ni de cuadros por segundo, y el parecido con las fotos se juzgó en capturas, no en pantalla real. Siguen fallando, igual que en `main`, `verificar_depot86.mjs`, `verificar_carga88.mjs` y `verificar_game86.mjs`.
-
