@@ -17,10 +17,10 @@ const state=()=>page.evaluate(()=>({screen:document.body.dataset.gameScreen,mode
 const parts=()=>page.evaluate(()=>{const v=inspection314;return{groups:Object.fromEntries(Object.entries(v.meshes).map(([k,a])=>[k,a.length])),disabled:Object.fromEntries([...document.querySelectorAll('[data-part]')].map(b=>[b.dataset.part,b.disabled])),units:v.explosion172.units.length};});
 const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='detail'&&window.inspection314?.ready);
 
-// 1. Depot: five trains, NM-83A last and selectable by name, with its line.
+// 1. Depot: the five trains of this stage come first; NM-83A is selectable by name, with its line.
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({id:b.id,text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A']);
+assert.deepEqual(labels.slice(0,5).map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A']);
 assert(/NM-83A/.test(labels[4].text)&&/Línea 3/.test(labels[4].text),'NM-83A label shows model and line: '+labels[4].text);
 console.log('315 PASS depot lists five trains, NM-83A with Línea 3');
 
