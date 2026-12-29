@@ -23,6 +23,9 @@ piso verde más claro con rayas amarillas gastadas junto al pasillo, difusores d
 inoxidable claro, rejillas circulares con lamas y emisión propia bajo el friso, y cajas del difusor en gris oscuro mate.
 Revisión 324: piso con moteado fino claro y oscuro, suciedad junto a las paredes y bajo los asientos (calcomanía de 2368 x 380 px
 en paleta de 64 colores para no engordar el GLB) y rejillas rectangulares de lamas entre las redondas del cielo.
+Revisión 325 (cabina del conductor): se quita el pupitre recto del NM-79 y se construye uno curvo gris azulado con teclado, pantalla,
+llave, interruptores y dos palancas; tablero azul con relojes, luces testigo y pantalla; paredes del frente y panel superior azules;
+asiento del operador gris; el fondo del parabrisas ya no se ve desde la cabina (se mira a través del vidrio tintado).
 Lo que NO cambia (no hay fotografías): bogies, motores, equipo bajo caja, estructura de las paredes y el techo equipado.
 No hay fotografía de las uniones entre coches ni del lado trasero de la cabina: el testero de atrás es el del NM-79.
 Las cotas del frente salen de las fotos y del modelo del NM-79; son aproximadas, no un plano de fabricante.
@@ -37,6 +40,7 @@ Requiere numpy y Pillow. No necesita Blender.
 Ejes del modelo (marco de Blender): X = largo, frente de la cabina en -X; Y = ancho (+Y lado "wallPos"); Z = arriba.
 En el GLB el eje vertical es Y y el ancho es -Z (conversión x, z, -y).
 """
+import copy
 import importlib.util
 import io
 import math
@@ -848,6 +852,282 @@ def finish(glb):
                 item['name'] = item['name'].replace('NM83A', 'NE92')
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Revisión 325: cabina del conductor según la foto de la cabina del NE-92 (pupitre curvo gris azulado con palancas,
+# tablero azul con relojes y luces testigo, paredes azules y asiento gris). Reemplaza el pupitre recto del NM-79.
+# ---------------------------------------------------------------------------------------------------------------
+DESK_X0 = -7.50          # borde delantero del pupitre, pegado al tablero
+DESK_Y = 1.12            # semiancho del pupitre
+DASH_Y = 1.17            # semiancho del tablero (de pared a pared)
+DASH_Z0, DASH_Z1 = 2.20, 2.72
+NM79_PUPITRE = ('Chapa inclinada pupitre', 'Faldon pupitre', 'Panel instrumentos', 'Instrumento cabina', 'Marco indicador', 'Marca escala',
+                'Aguja indicador', 'Rotulo INDICADOR', 'Tornillo bisel', 'Pulsador', 'Bisel pulsador', 'Placa manipulador', 'Palanca de mando',
+                'Empunadura', 'Radio e interfonia', 'Cable radio', 'Tapa registro pupitre', 'Fijacion tapa')
+
+
+def _smooth(t):
+    t = np.clip(t, 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def desk_back(y):
+    """Borde trasero del pupitre: recto frente al conductor y con alas que lo abrazan."""
+    return -6.62 + 0.32 * _smooth((np.abs(y) - 0.40) / 0.55)
+
+
+def desk_top_z(x):
+    """Cubierta inclinada hacia el conductor: 2.30 m al frente y 2.10 m en la punta de las alas."""
+    return 2.30 - 0.20 * np.clip((x - DESK_X0) / 1.2, 0.0, None) ** 1.5
+
+
+def desk_top_nz(x):
+    t = np.clip((x - DESK_X0) / 1.2, 1e-6, None)
+    return -0.25 * np.sqrt(t)          # dz/dx
+
+
+def grid_mesh(P, N, UV=None):
+    """Malla de cuadrícula (R x C) con los triángulos orientados según las normales de los vértices."""
+    R, C = P.shape[:2]
+    idx = np.arange(R * C).reshape(R, C)
+    flat_p, flat_n = P.reshape(-1, 3), N.reshape(-1, 3)
+    tris = []
+    for i in range(R - 1):
+        for j in range(C - 1):
+            a, b, c, d = idx[i, j], idx[i + 1, j], idx[i + 1, j + 1], idx[i, j + 1]
+            for tri in ((a, b, c), (a, c, d)):
+                face = np.cross(flat_p[tri[1]] - flat_p[tri[0]], flat_p[tri[2]] - flat_p[tri[0]])
+                if np.dot(face, flat_n[list(tri)].sum(axis=0)) < 0:
+                    tri = (tri[0], tri[2], tri[1])
+                tris.append(tri)
+    return flat_p, flat_n, (None if UV is None else UV.reshape(-1, 2)), np.array(tris)
+
+
+def gauge(draw, cx, cy, r, needle_deg):
+    draw.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(16, 17, 20, 255), outline=(120, 122, 128, 255), width=2)
+    f = r * 0.86
+    draw.ellipse((cx - f, cy - f, cx + f, cy + f), fill=(238, 238, 234, 255))
+    for k in range(21):
+        a = math.radians(210 - 240 * k / 20)
+        r0 = f * (0.64 if k % 5 == 0 else 0.76)
+        draw.line((cx + f * 0.92 * math.cos(a), cy - f * 0.92 * math.sin(a), cx + r0 * math.cos(a), cy - r0 * math.sin(a)),
+                  fill=(20, 20, 24, 255), width=2 if k % 5 == 0 else 1)
+    a = math.radians(needle_deg)
+    draw.line((cx, cy, cx + f * 0.80 * math.cos(a), cy - f * 0.80 * math.sin(a)), fill=(196, 32, 30, 255), width=3)
+    draw.ellipse((cx - 4, cy - 4, cx + 4, cy + 4), fill=(30, 30, 34, 255))
+
+
+def desk_top_png():
+    """Cubierta del pupitre vista desde arriba (400 px por metro; y de -1.12 a 1.12 en horizontal, x de -7.50 a -6.30 hacia abajo)."""
+    S, W, H = 400.0, 896, 480
+    rng = np.random.default_rng(325)
+    base = np.zeros((H, W, 3))
+    base[:] = (46, 55, 74)
+    base += np.array(Image.fromarray((rng.random((H // 6, W // 6)) * 255).astype(np.uint8)).resize((W, H), Image.BICUBIC))[..., None] / 255.0 * 6.0 - 3.0
+    base += np.linspace(5.0, -5.0, H)[:, None, None]          # un poco más claro al frente
+    image = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), 'RGB').convert('RGBA')
+    d = ImageDraw.Draw(image)
+
+    def px(y): return (y + DESK_Y) * S
+    def py(x): return (x - DESK_X0) * S
+    def rect(y0, y1, x0, x1, **kw): d.rectangle((px(y0), py(x0), px(y1), py(x1)), **kw)
+    def dot(y, x, r, fill): d.ellipse((px(y) - r * S, py(x) - r * S, px(y) + r * S, py(x) + r * S), fill=fill, outline=(14, 14, 18, 255), width=2)
+
+    # Teclado y luces testigo (ala izquierda)
+    rect(-1.05, -0.62, -7.46, -7.14, fill=(128, 131, 138, 255), outline=(22, 24, 30, 255), width=3)
+    for k, colour in enumerate(((220, 40, 36), (238, 170, 30), (60, 190, 80), (232, 232, 236))):
+        dot(-1.00 + k * 0.07, -7.415, 0.016, colour + (255,))
+    for r in range(3):
+        for c in range(5):
+            y0, x0 = -1.02 + c * 0.075, -7.35 + r * 0.065
+            rect(y0, y0 + 0.058, x0, x0 + 0.045, fill=(34, 36, 42, 255), outline=(192, 194, 200, 255), width=1)
+    rect(-1.05, -0.62, -7.05, -6.95, fill=(150, 152, 158, 255), outline=(22, 24, 30, 255), width=2)
+    for k in range(5):
+        rect(-1.02 + k * 0.08, -1.02 + k * 0.08 + 0.05, -7.03, -7.02, fill=(40, 42, 48, 255))
+    # Pantalla central y llave
+    rect(-0.24, 0.24, -7.46, -7.27, fill=(14, 16, 20, 255), outline=(152, 154, 160, 255), width=4)
+    for k, ln in enumerate((0.36, 0.28, 0.40, 0.22)):
+        rect(-0.20, -0.20 + ln, -7.43 + k * 0.04, -7.416 + k * 0.04, fill=(96, 232, 124, 255))
+    dot(0.0, -7.17, 0.040, (58, 60, 66, 255))
+    dot(0.0, -7.17, 0.022, (196, 198, 204, 255))
+    d.line((px(0.0), py(-7.17) - 7, px(0.0), py(-7.17) + 7), fill=(30, 30, 34, 255), width=3)
+    # Interruptores, botones y soporte del micrófono (ala derecha)
+    for k in range(6):
+        y0 = 0.50 + k * 0.08
+        rect(y0, y0 + 0.035, -7.43, -7.36, fill=(212, 214, 218, 255), outline=(20, 20, 24, 255), width=2)
+    for y, colour in ((0.62, (214, 36, 34)), (0.74, (58, 186, 78)), (0.86, (232, 232, 236))):
+        dot(y, -7.27, 0.028, colour + (255,))
+    rect(0.55, 0.93, -7.14, -7.02, fill=(28, 30, 36, 255), outline=(112, 114, 120, 255), width=3)
+    return png_bytes(image)
+
+
+def dash_png():
+    """Tablero azul visto de frente (500 px por metro; y de -1.17 a 1.17, z de 2.72 arriba a 2.20 abajo)."""
+    S, W, H = 500.0, 1170, 260
+    gradient = np.linspace(0.0, 1.0, H)[:, None, None]
+    pixels = (np.array((36, 70, 150)) * (1 - gradient) + np.array((24, 50, 118)) * gradient) * np.ones((H, W, 1))
+    image = Image.fromarray(pixels.astype(np.uint8), 'RGB').convert('RGBA')
+    d = ImageDraw.Draw(image)
+
+    def px(y): return (y + DASH_Y) * S
+    def pz(z): return (DASH_Z1 - z) * S
+    def rect(y0, y1, z0, z1, **kw): d.rectangle((px(y0), pz(z1), px(y1), pz(z0)), **kw)
+    def lamp(y, z, r, fill): d.ellipse((px(y) - r * S, pz(z) - r * S, px(y) + r * S, pz(z) + r * S), fill=fill, outline=(14, 14, 18, 255), width=1)
+
+    # Rótulo blanco y matriz de luces testigo (izquierda)
+    rect(-1.05, -0.62, 2.55, 2.68, fill=(234, 234, 238, 255), outline=(20, 22, 28, 255), width=2)
+    for k, ln in enumerate((0.30, 0.22, 0.34)):
+        rect(-1.02, -1.02 + ln, 2.64 - k * 0.035, 2.652 - k * 0.035, fill=(40, 44, 56, 255))
+    colours = ((70, 200, 90), (238, 176, 30), (216, 40, 36), (236, 236, 240))
+    for row in range(2):
+        for col in range(9):
+            lamp(-0.52 + col * 0.045, 2.655 - row * 0.05, 0.012, colours[(col + row) % 4] + (255,))
+    # Dos relojes grandes al frente del conductor y uno chico a la izquierda
+    gauge(d, px(-0.22), pz(2.44), 0.088 * S, 120)
+    gauge(d, px(0.22), pz(2.44), 0.088 * S, 80)
+    gauge(d, px(-0.72), pz(2.44), 0.058 * S, 100)
+    # Pantalla de la derecha y tira de luces
+    rect(0.46, 0.98, 2.34, 2.60, fill=(238, 240, 242, 255), outline=(20, 22, 28, 255), width=3)
+    for k, ln in enumerate((0.40, 0.30, 0.44, 0.24, 0.36)):
+        rect(0.50, 0.50 + ln, 2.56 - k * 0.045, 2.572 - k * 0.045, fill=(40, 44, 56, 255))
+    for k in range(10):
+        lamp(0.48 + k * 0.05, 2.675, 0.011, ((238, 176, 30), (70, 200, 90))[k % 2] + (255,))
+    # Placas de rótulo
+    for y0 in (-1.05, 0.12):
+        rect(y0, y0 + 0.18, 2.24, 2.27, fill=(214, 216, 220, 255))
+    return png_bytes(image)
+
+
+def own_mesh(glb, index):
+    """Da al nodo su propia copia de la malla, para recolorear sin tocar otros nodos que la compartan."""
+    node = glb.nodes[index]
+    glb.js['meshes'].append(copy.deepcopy(glb.js['meshes'][node['mesh']]))
+    node['mesh'] = len(glb.js['meshes']) - 1
+    return glb.js['meshes'][node['mesh']]
+
+
+def node_blender_x(glb, index):
+    node = glb.nodes[index]
+    prim = glb.js['meshes'][node['mesh']]['primitives'][0]
+    acc = glb.js['accessors'][prim['attributes']['POSITION']]
+    lo, hi = np.array(acc['min']), np.array(acc['max'])
+    corners = np.array([[x, y, z, 1.0] for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])])
+    world = (glb.world_matrix(index) @ corners.T).T[:, :3]
+    return float(world[:, 0].min()), float(world[:, 0].max())
+
+
+def cab_rebuild(glb):
+    js = glb.js
+    removed = 0
+    for index, node in enumerate(glb.nodes):
+        if node.get('name', '').startswith(NM79_PUPITRE) and (node.get('extras') or {}).get('familia_visual') == 'cab':
+            glb.remove_node(index)
+            removed += 1
+    assert removed >= 90, f'pupitre del NM-79: se esperaban más piezas ({removed})'
+
+    wall = B.satin(glb, 'Pared azul de cabina NE92', [0.06, 0.16, 0.44, 1], 0.08, 0.42)
+    js['materials'][wall]['emissiveFactor'] = [0.02, 0.05, 0.14]
+    seat = B.satin(glb, 'Asiento operador gris NE92', [0.36, 0.37, 0.40, 1], 0.05, 0.78)
+    js['materials'][seat]['emissiveFactor'] = [0.05, 0.05, 0.055]
+    for index, node in enumerate(glb.nodes):
+        name = node.get('name', '')
+        if 'mesh' not in node:
+            continue
+        target = None
+        if name.startswith('Panel testero claro39') and node_blender_x(glb, index)[1] < 0:
+            target = wall
+        elif name.startswith('Panel superior cabina147'):
+            target = wall
+        elif name.startswith(('Cojin butaca operador', 'Respaldo butaca operador')):
+            target = seat
+        if target is not None:
+            for prim in own_mesh(glb, index)['primitives']:
+                prim['material'] = target
+
+    # Materiales propios
+    skirt = B.satin(glb, 'Pupitre gris azulado NE92', [0.13, 0.16, 0.24, 1], 0.10, 0.50)
+    js['materials'][skirt]['emissiveFactor'] = [0.05, 0.06, 0.09]
+    trim = B.satin(glb, 'Moldura negra de pupitre NE92', [0.03, 0.03, 0.035, 1], 0.20, 0.40)
+    base = B.satin(glb, 'Base gris de palanca NE92', [0.62, 0.63, 0.66, 1], 0.55, 0.35)
+    black = B.satin(glb, 'Palanca negra NE92', [0.025, 0.025, 0.03, 1], 0.25, 0.35)
+    desk_tex = glb.add_texture(desk_top_png(), 'Mesa del pupitre NE92')
+    desk_mat = glb.new_material({'name': 'Mesa del pupitre NE92', 'doubleSided': False,
+                                 'pbrMetallicRoughness': {'baseColorTexture': {'index': desk_tex}, 'metallicFactor': 0.05, 'roughnessFactor': 0.38},
+                                 'emissiveTexture': {'index': desk_tex}, 'emissiveFactor': [0.30, 0.30, 0.30]})
+    dash_tex = glb.add_texture(dash_png(), 'Tablero de instrumentos NE92')
+    dash_mat = glb.new_material({'name': 'Tablero de instrumentos NE92', 'doubleSided': False,
+                                 'pbrMetallicRoughness': {'baseColorTexture': {'index': dash_tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.45},
+                                 'emissiveTexture': {'index': dash_tex}, 'emissiveFactor': [0.45, 0.45, 0.45]})
+
+    parts = []
+
+    def gl_part(material, P, N, I, UV=None):
+        parts.append((material, B.to_gl(P), B.to_gl(N), B.const_uv(P) if UV is None else UV, I))
+
+    # Cubierta del pupitre
+    ys = np.linspace(-DESK_Y, DESK_Y, 81)
+    rows = 9
+    P = np.zeros((rows, len(ys), 3))
+    N = np.zeros_like(P)
+    UV = np.zeros((rows, len(ys), 2))
+    for j, y in enumerate(ys):
+        xs = np.linspace(DESK_X0, desk_back(y), rows)
+        for i, x in enumerate(xs):
+            P[i, j] = (x, y, desk_top_z(x))
+            n = np.array([-desk_top_nz(x), 0.0, 1.0])
+            N[i, j] = n / np.linalg.norm(n)
+            UV[i, j] = ((y + DESK_Y) / (2 * DESK_Y), (x - DESK_X0) / 1.2)
+    p, n, uv, tri = grid_mesh(P, N, UV)
+    parts.append((desk_mat, B.to_gl(p), B.to_gl(n), uv, tri))
+
+    # Faldón curvo, tapas laterales y moldura del borde trasero
+    xb = desk_back(ys)
+    dxb = np.gradient(xb, ys)
+    outward = np.stack([np.ones_like(ys), -dxb, np.zeros_like(ys)], axis=1)
+    outward /= np.linalg.norm(outward, axis=1, keepdims=True)
+    P = np.zeros((2, len(ys), 3))
+    N = np.zeros_like(P)
+    for j, y in enumerate(ys):
+        P[0, j] = (xb[j], y, FLOOR_TOP)
+        P[1, j] = (xb[j], y, desk_top_z(xb[j]))
+        N[0, j] = N[1, j] = outward[j]
+    p, n, _, tri = grid_mesh(P, N)
+    gl_part(skirt, p, n, tri)
+    for side in (-1, 1):
+        y = side * DESK_Y
+        xs = np.linspace(DESK_X0, desk_back(y), 9)
+        P = np.array([[(x, y, FLOOR_TOP), (x, y, desk_top_z(x))] for x in xs])
+        N = np.tile(np.array([0.0, float(side), 0.0]), (P.shape[0], 2, 1))
+        p, n, _, tri = grid_mesh(P, N)
+        gl_part(skirt, p, n, tri)
+    edge = [(xb[j], ys[j], desk_top_z(xb[j]) + 0.002) for j in range(len(ys))]
+    tp, tn, ti = tube(edge, 0.011, 8)
+    gl_part(trim, tp, tn, ti)
+
+    # Tablero azul (caja contra la pared delantera y cara con los instrumentos)
+    bp, bn, bi = B.box(-7.60, -7.505, -DASH_Y, DASH_Y, DASH_Z0, DASH_Z1)
+    gl_part(wall, bp, bn, bi)
+    face = np.array([(-7.503, -DASH_Y, DASH_Z0), (-7.503, DASH_Y, DASH_Z0), (-7.503, DASH_Y, DASH_Z1), (-7.503, -DASH_Y, DASH_Z1)], dtype=float)
+    uv = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], dtype=float)
+    normal = np.array([1.0, 0.0, 0.0])
+    parts.append((dash_mat, B.to_gl(face), B.to_gl(np.tile(normal, (4, 1))), uv, B.face_normals_outward(face, np.array([(0, 1, 2), (0, 2, 3)]), normal)))
+
+    # Palancas: la de tracción a la izquierda (asa en T) y la de freno a la derecha (perilla)
+    lx = -6.97
+    zt = float(desk_top_z(lx))
+    for side in (-1, 1):
+        y = side * 0.55
+        bp, bn, bi = B.box(lx - 0.085, lx + 0.085, y - 0.055, y + 0.055, zt - 0.002, zt + 0.012)
+        gl_part(base, bp, bn, bi)
+        sp, sn, si = tube([(lx, y, zt + 0.012), (lx + 0.045, y, zt + 0.20)], 0.011, 10)
+        gl_part(black, sp, sn, si)
+        if side < 0:
+            hp, hn, hi = B.box(lx + 0.03, lx + 0.06, y - 0.06, y + 0.06, zt + 0.195, zt + 0.225)
+        else:
+            hp, hn, hi = B.cylinder_x(lx + 0.055, y, zt + 0.205, 0.022, lx + 0.035, lx + 0.08, 20)
+        gl_part(black, hp, hn, hi)
+    glb.add_mesh_node('cab__Pupitre curvo y tablero NE92', 'cab', parts)
+
+
 def build_cab(src, dst):
     glb = B.GLB(src)
     B.clean_l8(glb)
@@ -1001,6 +1281,7 @@ def build_cab(src, dst):
     # Parabrisas: fondo oscuro opaco (no se ve la cabina equipada del NM-79), vidrio tintado con reflejo por delante, burlete negro
     # alrededor y un limpiaparabrisas de brazo único (fotos de la unidad 520). Todo sigue el parabrisas inclinado y curvo.
     backing = solid('Fondo oscuro del parabrisas NE92', [0.008, 0.011, 0.015, 1], 0.2, 0.4)
+    glb.js['materials'][backing]['doubleSided'] = False    # opaco desde afuera; desde la cabina no se ve y se mira a través del vidrio tintado
     glb.add_mesh_node('exterior__Parabrisas oscuro NE92', 'exterior', [patch_part(backing, -1.06, 1.06, 2.08, 3.26, 0.004, 18, 8)])
     tinted = solid('Tinte oscuro de parabrisas NE92', [0.030, 0.042, 0.052, 0.62], 0.30, 0.04, alpha=True)
     glb.js['materials'][tinted]['doubleSided'] = False
@@ -1052,6 +1333,7 @@ def build_cab(src, dst):
     roof_seams(glb)
     interior_touches(glb)
     interior_detail(glb)
+    cab_rebuild(glb)
     finish(glb)
     return glb.save(dst)
 

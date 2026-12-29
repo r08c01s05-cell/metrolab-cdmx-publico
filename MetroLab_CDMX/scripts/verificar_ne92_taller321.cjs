@@ -36,6 +36,15 @@ const names=()=>page.evaluate(()=>{const out=[];inspection314.root.traverse(n=>{
 const own=await names();
 for(const piece of['Laca bermellon carroceria NE92','Banda baja de carroceria NE92','Suciedad leve NE92','Rotulo lateral NE92','Juntas del techo NE92','Destino Universidad NE92','Pintura gris oxford del techo NE92','Piel del frente NE92','Panel frontal gris NE92','Faros NE92','Numero del frente NE92','Parabrisas oscuro NE92','Vidrio del parabrisas NE92','Burlete del parabrisas NE92','Limpiaparabrisas NE92','Rejilla y bandera del frente NE92','Puerta de cabina NE92','Rejillas laterales NE92','Ventanas NE92','Marcos de puerta NE92'])assert(own.some(n=>n.includes(piece)),'NE-92 own piece present: '+piece);
 assert(!own.some(n=>/Bandera blanco/.test(n)),'the L8 flag box is gone');
+// 325: the NM-79 straight console is replaced by a curved NE-92 console with a blue dash, blue walls and a grey operator seat.
+assert(own.some(n=>n.includes('Pupitre curvo y tablero NE92')),'NE-92 curved console present');
+assert(!own.some(n=>/Chapa inclinada pupitre|Faldon pupitre|Panel instrumentos|Palanca de mando/.test(n)),'NM-79 straight console pieces are gone');
+const cabMats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,hasMap:!!m.map,w:m.map?.image?.width||0};});return out;});
+for(const name of['Mesa del pupitre NE92','Tablero de instrumentos NE92','Pared azul de cabina NE92','Pupitre gris azulado NE92','Asiento operador gris NE92','Palanca negra NE92'])assert(cabMats[name],'NE-92 cab material present: '+name);
+assert(cabMats['Mesa del pupitre NE92'].hasMap&&cabMats['Tablero de instrumentos NE92'].w>=1000,'console top and dash carry their drawn panels');
+assert(cabMats['Pared azul de cabina NE92'].b>cabMats['Pared azul de cabina NE92'].r*2,'cab walls are blue: '+JSON.stringify(cabMats['Pared azul de cabina NE92']));
+assert(!cabMats['Pintura negra pupitre147'],'the black NM-79 console paint is no longer used');
+console.log('325 PASS cab: curved console, blue dash and walls, grey operator seat');
 assert(!own.some(n=>/Cerradura_testero_L8/.test(n)),'no lock nodes survive');
 assert(!own.some(n=>/NM83A/.test(n)),'no NM83A-named piece leaks into the NE-92');
 const finish=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,opacity:m.opacity,transparent:m.transparent,metal:m.metalness,rough:m.roughness,coat:m.clearcoat||0,map:!!m.map,user:o.name};}});return out;});
