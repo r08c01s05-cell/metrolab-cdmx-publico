@@ -18,6 +18,9 @@ Lo que cambia respecto al NM-79 (visible en las fotos):
 Revisión 322: laca única con textura y capa transparente, banda baja con suciedad, juntas del techo, frente con forma (piel
 paramétrica con esquinas redondeadas y parabrisas inclinado), vidrio con limpiaparabrisas, faros con alojamiento, rejilla redonda
 y bandera sobre el faldón, y rejillas de ventilador en el cielo. Requiere scipy (interpolación PCHIP del perfil del frente).
+Revisión 323 (interiores): un arco cromado por pareja de respaldos en lugar de las barras del NM-79, azul de asiento más intenso,
+piso verde más claro con rayas amarillas gastadas junto al pasillo, difusores de luz amarillentos, postes y barras de acero
+inoxidable claro, rejillas circulares con lamas y emisión propia bajo el friso, y cajas del difusor en gris oscuro mate.
 Lo que NO cambia (no hay fotografías): bogies, motores, equipo bajo caja, estructura de las paredes y el techo equipado.
 No hay fotografía de las uniones entre coches ni del lado trasero de la cabina: el testero de atrás es el del NM-79.
 Las cotas del frente salen de las fotos y del modelo del NM-79; son aproximadas, no un plano de fabricante.
@@ -50,10 +53,10 @@ MODELS = B.MODELS
 UNIDAD = '542'                                # número de coche rotulado en el frente (foto de la unidad 542)
 BODY = B.BODY
 OXFORD = [0.20, 0.21, 0.23, 1]                # techo gris oscuro; el taller lo oscurece, por eso no va más bajo
-OXFORD_INTERIOR = [0.13, 0.14, 0.16, 1]
+OXFORD_INTERIOR = [0.19, 0.20, 0.22, 1]
 WALL = [0.66, 0.68, 0.69, 1]                  # paredes y cielo gris claro
-SEAT_BLUE = [0.02, 0.09, 0.42, 1]
-FLOOR_TINT = [0.45, 0.95, 0.66, 1]            # el piso trae una textura gris de grano fino; esto la vuelve verde
+SEAT_BLUE = [0.03, 0.12, 0.52, 1]
+FLOOR_TINT = [0.62, 1.00, 0.80, 1]            # el piso trae una textura gris de grano fino; esto la vuelve verde
 FRAME_DARK = [0.045, 0.05, 0.055, 1]          # marco oscuro de ventanas
 PANEL_GRAY = [0.27, 0.28, 0.27, 1]            # panel frontal gris oscuro, mate
 
@@ -364,28 +367,177 @@ def fan_grille_png():
     image = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     c = size // 2
-    draw.ellipse((6, 6, size - 6, size - 6), fill=(46, 48, 50, 255), outline=(150, 152, 154, 255), width=6)
-    for r in range(104, 10, -17):
-        draw.ellipse((c - r, c - r, c + r, c + r), outline=(98, 100, 104, 255), width=5)
-    draw.ellipse((c - 11, c - 11, c + 11, c + 11), fill=(120, 122, 126, 255))
+    draw.ellipse((6, 6, size - 6, size - 6), fill=(62, 64, 68, 255), outline=(176, 178, 182, 255), width=7)
+    for r in range(106, 10, -11):
+        draw.ellipse((c - r, c - r, c + r, c + r), outline=(132, 134, 139, 255), width=4)
+    draw.ellipse((c - 12, c - 12, c + 12, c + 12), fill=(210, 212, 216, 255))
     return png_bytes(image)
 
 
 def interior_touches(glb):
     """Cielo más claro y rejillas circulares de ventilación, como en la foto del interior del NE-92."""
     ceiling = glb.js['materials'][glb.material('Panel cielo gris claro NE92')]
+    glb.js['materials'][glb.material('Friso gris oscuro interior NE92')]['emissiveFactor'] = [0.11, 0.115, 0.125]    # el friso del cielo, si no, queda negro
     ceiling['emissiveFactor'] = [0.30, 0.31, 0.32]    # en el taller no hay luminarias que lo alumbren: en las fotos se ve gris claro
     tex = glb.add_texture(fan_grille_png(), 'Rejilla circular de ventilacion NE92')
     material = glb.new_material({'name': 'Rejilla circular de ventilacion NE92', 'doubleSided': False, 'alphaMode': 'BLEND',
-                                 'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.2, 'roughnessFactor': 0.5}})
+                                 'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.2, 'roughnessFactor': 0.5},
+                                 'emissiveTexture': {'index': tex}, 'emissiveFactor': [0.55, 0.55, 0.55]})   # el cielo no recibe luz en el taller: sin emisivo se ve negro
     parts = []
-    for cx in (-1.8, 2.2):   # entre las rejillas rectangulares de ventilación (en x = -3.8, 0.2 y 4.2)
-        r, z = 0.30, 3.2585
+    for cx in (-3.8, 0.2, 4.2):   # centro de cada difusor del cielo; el friso oscuro baja hasta z = 3.19 y las rejillas van justo debajo
+        r, z = 0.29, 3.185
         P = np.array([(cx - r, -r, z), (cx + r, -r, z), (cx + r, r, z), (cx - r, r, z)], dtype=float)
         UV = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], dtype=float)
         n = np.array([0, 0, -1.0])
         parts.append((material, B.to_gl(P), B.to_gl(np.tile(n, (4, 1))), UV, B.face_normals_outward(P, np.array([(0, 1, 2), (0, 2, 3)]), n)))
     glb.add_mesh_node('interior__Rejillas circulares de ventilacion NE92', 'interior', parts)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Revisión 323: interiores (arcos cromados en los respaldos, marcas del piso, luces cálidas, rejillas redondas, pasamanos claros)
+# ---------------------------------------------------------------------------------------------------------------
+FLOOR_TOP = 1.2535      # el piso llega a z = 1.25; las marcas van 3.5 mm arriba
+
+
+def tube(points, radius, segments=10):
+    """Tubo de sección circular a lo largo de una polilínea (marco de Blender). Devuelve (P, N, I) con normales suaves hacia afuera."""
+    pts = np.asarray(points, dtype=float)
+    tang = np.gradient(pts, axis=0)
+    tang /= np.maximum(np.linalg.norm(tang, axis=1, keepdims=True), 1e-12)
+    ref = np.array([1.0, 0.0, 0.0]) if abs(tang[0][0]) < 0.9 else np.array([0.0, 1.0, 0.0])
+    u = np.cross(tang[0], ref)
+    u /= np.linalg.norm(u)
+    P, N = [], []
+    for c, t in zip(pts, tang):
+        u = u - np.dot(u, t) * t
+        u /= np.linalg.norm(u)
+        v = np.cross(t, u)
+        for a in np.linspace(0, 2 * math.pi, segments, endpoint=False):
+            d = math.cos(a) * u + math.sin(a) * v
+            P.append(c + radius * d)
+            N.append(d)
+    I = []
+    for k in range(len(pts) - 1):
+        for j in range(segments):
+            a, b = k * segments + j, k * segments + (j + 1) % segments
+            c, d = (k + 1) * segments + (j + 1) % segments, (k + 1) * segments + j
+            I += [(a, b, c), (a, c, d)]
+    P, N, I = np.array(P), np.array(N), np.array(I)
+    for k, (a, b, c) in enumerate(I):                      # orientación hacia afuera del tubo
+        if np.dot(np.cross(P[b] - P[a], P[c] - P[a]), N[a] + N[b] + N[c]) < 0:
+            I[k] = (a, c, b)
+    return P, N, I
+
+
+def seat_backs(glb):
+    """Respaldos de los asientos: una entrada por carcasa, con la posición del borde alto del respaldo (marco de Blender)."""
+    found = []
+    for i, node in enumerate(glb.nodes):
+        if node.get('name') != 'Carcasa inyectada continua157' or 'mesh' not in node:
+            continue
+        W = glb.world_matrix(i)
+        prim = glb.js['meshes'][node['mesh']]['primitives'][0]
+        pos = glb.read(prim['attributes']['POSITION']).astype(float)
+        w = pos @ W[:3, :3].T + W[:3, 3]
+        b = np.stack([w[:, 0], -w[:, 2], w[:, 1]], axis=1)
+        top = b[:, 2] >= b[:, 2].max() - 0.03
+        centre = (b.min(axis=0) + b.max(axis=0)) / 2
+        offset = b[top].mean(axis=0) - centre
+        along_x = abs(offset[0]) >= abs(offset[1])      # respaldo en un extremo en X (asientos transversales) o en Y (a lo largo de la pared)
+        a_back, a_span = (0, 1) if along_x else (1, 0)
+        found.append({'axis': 'x' if along_x else 'y', 'ztop': float(b[:, 2].max()), 'back': float(b[top][:, a_back].mean()),
+                      'lo': float(b[:, a_span].min()), 'hi': float(b[:, a_span].max()), 'cross': float(centre[a_span])})
+    return found
+
+
+def seat_arches(glb):
+    """Arco cromado sobre cada respaldo (o par de respaldos), como en la foto del interior: tubo en U invertida de unos 12 cm."""
+    groups = {}
+    for seat in seat_backs(glb):
+        key = (seat['axis'], round(seat['back'], 1), seat['cross'] > 0 if seat['axis'] == 'x' else round(seat['cross'], 1))
+        g = groups.setdefault(key, dict(seat))
+        g['lo'], g['hi'] = min(g['lo'], seat['lo']), max(g['hi'], seat['hi'])
+    chrome = B.satin(glb, 'Arco cromado de respaldo NE92', [0.86, 0.88, 0.90, 1], 0.45, 0.22)
+    parts = []
+    for g in groups.values():
+        span = g['hi'] - g['lo']
+        half, mid = min(0.30, span * 0.34), (g['lo'] + g['hi']) / 2
+        z0 = g['ztop'] - 0.045
+        curve = []
+        for t in np.linspace(math.pi, 0.0, 26):
+            along, z = mid + half * math.cos(t), z0 + 0.125 * math.sin(t)
+            curve.append((g['back'], along, z) if g['axis'] == 'x' else (along, g['back'], z))
+        P, N, I = tube(curve, 0.0125)
+        parts.append((chrome, B.to_gl(P), B.to_gl(N), None, I))
+    if parts:
+        glb.add_mesh_node('interior__Arcos cromados de respaldo NE92', 'interior', parts)
+    return len(parts)
+
+
+def floor_marks_png():
+    """Marcas amarillas gastadas a los lados del pasillo y desgaste claro al centro (foto del interior del NE-92).
+    El eje horizontal cubre x de -7.4 a 7.4 y el vertical y de -0.55 a 0.55."""
+    w, h = 2368, 176
+    ys = np.linspace(-0.55, 0.55, h)[:, None]
+    along = np.interp(np.linspace(0, 511, w), np.arange(512), tileable_noise(512, 31, 18)[0])[None, :]       # desgaste a lo largo del coche
+    grain = np.interp(np.linspace(0, 511, w), np.arange(512), tileable_noise(512, 33, 1.0)[3])[None, :]
+    alpha = np.zeros((h, w))
+    for side in (-1, 1):
+        band = np.clip(1.0 - (np.abs(ys - side * 0.30) - 0.026) / 0.008, 0.0, 1.0)                           # franja de 5 cm con borde suave
+        alpha = alpha + band * np.clip(0.55 + 0.45 * along + 0.25 * grain, 0.0, 1.0) * 0.78
+    centre = np.clip(1.0 - np.abs(ys) / 0.20, 0.0, 1.0) ** 1.5 * np.clip(0.35 + 0.25 * along, 0.0, 1.0) * 0.20
+    rgba = np.zeros((h, w, 4), dtype=np.uint8)
+    yellow = alpha > centre
+    rgba[..., 0] = np.where(yellow, 214, 196)
+    rgba[..., 1] = np.where(yellow, 196, 214)
+    rgba[..., 2] = np.where(yellow, 74, 168)
+    rgba[..., 3] = (np.clip(np.maximum(alpha, centre), 0, 1) * 255).astype(np.uint8)
+    return png_bytes(Image.fromarray(rgba, 'RGBA'))
+
+
+def interior_detail(glb):
+    """Interior del NE-92 más cercano a la foto: arcos en los respaldos, marcas del piso, luces cálidas y pasamanos de acero inoxidable claro (en el visor el acero de origen se ve casi negro)."""
+    js = glb.js
+    # 1. Las barras horizontales sobre los respaldos (NM-79) se sustituyen por los arcos cromados.
+    for i, node in enumerate(list(glb.nodes)):
+        if node.get('name', '').startswith('Barra respaldo'):
+            glb.remove_node(i)
+    seat_arches(glb)
+    # 2. Pasamanos y barras: acero inoxidable satinado, más claro.
+    rails = B.satin(glb, 'Tubo lustroso de pasillo NE92', [0.80, 0.82, 0.84, 1], 0.26, 0.30)
+    old = glb.material('Pasamanos acero referencia39 PBR41')
+    for node in glb.nodes:
+        if 'mesh' in node:
+            for prim in js['meshes'][node['mesh']]['primitives']:
+                if prim.get('material') == old:
+                    prim['material'] = rails
+    # 3. Luces: tubos fluorescentes amarillentos.
+    diffuser = js['materials'][glb.material('Difusor opalino estriado141')]
+    diffuser['pbrMetallicRoughness']['baseColorFactor'] = [0.86, 0.82, 0.58, 1]
+    diffuser['emissiveFactor'] = [0.80, 0.72, 0.40]
+    # 3b. Panel del difusor del cielo: de marrón casi negro a gris oscuro (en la foto es un recuadro gris oscuro alrededor de la rejilla).
+    rename_material(glb, 'Pintura marron difusor140', 'Panel gris oscuro de difusor NE92', [0.30, 0.31, 0.33, 1], metallicFactor=0.10, roughnessFactor=0.50)
+    js['materials'][glb.material('Panel gris oscuro de difusor NE92')]['emissiveFactor'] = [0.12, 0.125, 0.135]
+    # 3c. Las cajas negras del difusor (caucho y rejilla de ventilación de origen) pasan a gris oscuro mate, como el recuadro de la foto.
+    box = B.satin(glb, 'Caja gris de difusor NE92', [0.24, 0.25, 0.27, 1], 0.10, 0.60)
+    js['materials'][box]['emissiveFactor'] = [0.10, 0.105, 0.115]
+    dark = {glb.material('Ventilacion interior referencia39')}
+    for node in glb.nodes:
+        if 'mesh' not in node:
+            continue
+        for prim in js['meshes'][node['mesh']]['primitives']:
+            if prim.get('material') in dark or (node.get('name', '').startswith('Difusor_L8_referencia140') and prim.get('material') == glb.material('Caucho junta y cajeados140')):
+                prim['material'] = box
+    # 4. Marcas del piso.
+    mark_tex = glb.add_texture(floor_marks_png(), 'Marcas del piso NE92')
+    mark = glb.new_material({'name': 'Marcas amarillas de piso NE92', 'doubleSided': False, 'alphaMode': 'BLEND',
+                             'pbrMetallicRoughness': {'baseColorTexture': {'index': mark_tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.85}})
+    x0, x1, hw = -7.4, 7.4, 0.55
+    P = np.array([(x0, -hw, FLOOR_TOP), (x1, -hw, FLOOR_TOP), (x1, hw, FLOOR_TOP), (x0, hw, FLOOR_TOP)], dtype=float)
+    UV = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], dtype=float)
+    n = np.array([0.0, 0.0, 1.0])
+    glb.add_mesh_node('interior__Marcas del piso NE92', 'interior',
+                      [(mark, B.to_gl(P), B.to_gl(np.tile(n, (4, 1))), UV, B.face_normals_outward(P, np.array([(0, 1, 2), (0, 2, 3)]), n))])
 
 
 def roof_seams(glb):
@@ -623,6 +775,7 @@ def build_intermediate(src, dst):
     add_lower_dirt(glb)
     roof_seams(glb)
     interior_touches(glb)
+    interior_detail(glb)
     finish(glb)
     return glb.save(dst)
 
@@ -838,6 +991,7 @@ def build_cab(src, dst):
     add_lower_dirt(glb, 'M. ' + '0' + UNIDAD)
     roof_seams(glb)
     interior_touches(glb)
+    interior_detail(glb)
     finish(glb)
     return glb.save(dst)
 

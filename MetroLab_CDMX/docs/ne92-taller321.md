@@ -37,7 +37,7 @@ Un punto donde las fuentes escritas y las fotos no coinciden: los textos hablan 
 
 - Bogies, motores, equipo bajo caja y el testero trasero de la cabina son los del NM-79. No hay fotografías de los bajos ni de las uniones entre coches.
 - El frente ya tiene forma (revisión 322), pero sus curvas y medidas salen de cuatro fotografías y son aproximadas, no de un plano de fabricante.
-- Faltan los arcos cromados de los respaldos de los asientos que se ven en las fotos del interior.
+- Los asientos siguen siendo las carcasas individuales del NM-79, con arcos cromados añadidos. En la foto son cubetas dobles de plástico moldeado; no se rehicieron.
 - El número 542 sale de una foto. No es un dato del STC.
 - La Línea 3 no está en la red del simulador. "Conducir" y "Observar la red" muestran un aviso y dejan abierto el taller.
 - La página de información de trenes y los selectores de fallos y de energía no incluyen el NE-92.
@@ -74,3 +74,20 @@ Accesorios
 Versiones: activos `?v=322` (`dist/depot86.js`), módulos `?v=341` (`scripts/sync-runtime341.py`). La descripción del taller (`NE92_DESCRIPTION`) menciona los detalles nuevos.
 
 Verificación: `scripts/verificar_ne92_taller321.cjs` ahora comprueba las piezas nuevas, que la laca tenga textura, capa transparente y brillo, que paredes y banda baja compartan material, y que el vidrio del parabrisas sea translúcido. También pasan las pruebas de NM-83A, NM-02, exploración, apartados, giro, referencias, realismo, colaboración e imports. Todo se vio con render por software (SwiftShader): no hay medición de GPU ni de cuadros por segundo, y el parecido con las fotos se juzgó en capturas, no en pantalla real. Siguen fallando, igual que en `main`, `verificar_depot86.mjs`, `verificar_carga88.mjs` y `verificar_game86.mjs`.
+
+## Revisión 323: interiores
+
+Se comparó el interior con la única foto interior que hay (la misma de la revisión 321) y se ajustó lo que se veía distinto.
+
+- Respaldos: se quitaron las barras rectas del NM-79 y se puso un arco cromado de media elipse sobre cada pareja de respaldos.
+- Asientos: azul más intenso, más cercano al plástico brillante de la foto.
+- Piso: verde más claro, con dos rayas amarillas gastadas junto al pasillo y un desgaste suave al centro (calcomanía propia `Marcas del piso NE92`, un cuarto de centímetro sobre el piso).
+- Luces: los difusores del cielo pasan de blanco frío a amarillo cálido, como los tubos fluorescentes de la foto.
+- Postes y barras: acero inoxidable claro. El material de origen se veía casi negro en el visor, así que se reasignó a `Tubo lustroso de pasillo NE92`. El nombre no lleva "Pasamanos" ni "acero" a propósito: el visor reclasifica por nombre y los volvía a oscurecer.
+- Cielo: las tres rejillas circulares de ventilador quedan justo bajo el friso, con lamas y emisión propia. El friso y las cajas del difusor (antes marrón o negro casi puro) pasan a gris oscuro mate con un poco de emisión, porque en el taller la cara inferior quedaba sin luz.
+
+Límites. Los asientos no son cubetas dobles. Los arcos y los postes son aproximados y salen de una sola foto. Las tiras con el mapa de la línea sobre las ventanas no se hicieron: no hay foto legible de ese rótulo y no se quiso inventar el contenido. Las franjas naranjas de los marcos de puerta se dejaron como estaban.
+
+Versiones: activos `?v=323` (`dist/depot86.js`), módulos `?v=342` (`scripts/sync-runtime342.py`).
+
+Verificación: `scripts/verificar_ne92_taller321.cjs` comprueba ahora las piezas `Arcos cromados de respaldo NE92`, `Marcas del piso NE92` y `Rejillas circulares de ventilacion NE92`, que no queden las barras del NM-79, y los materiales de arco, tubo, marcas, rejilla y caja. También pasan NM-83A, NM-02, exploración, apartados, giro, referencias, realismo, colaboración, integración e imports. Todo con render por software (SwiftShader), sin medición de GPU ni de cuadros por segundo. Siguen fallando, igual que en `main`, `verificar_depot86.mjs`, `verificar_carga88.mjs` y `verificar_game86.mjs`.
