@@ -51,12 +51,14 @@ UNIDAD_FULL = '3-581'                           # rótulo blanco del lado derech
 DESTINO = '01'                                  # lo que muestra la pantalla en las fotos de las unidades 580 y 581
 LACA = [0.98, 0.12, 0.022, 1]                   # naranja rojizo; la textura de la laca lo oscurece un 3 %
 ROOF_GRAY = [0.66, 0.68, 0.69, 1]               # techo gris claro (el taller oscurece los colores)
-FRAME_GRAY = [0.80, 0.81, 0.82, 1]              # marco del frente, casi blanco en las fotos
+FRAME_GRAY = [0.72, 0.73, 0.74, 1]              # marco del frente, gris muy claro en las fotos
 STRIPE_GRAY = [0.70, 0.72, 0.72, 1]
 STRIPE_WIDE = (1.78, 1.99)                      # z de la franja ancha y de la angosta
 STRIPE_NARROW = (1.56, 1.64)
 PANEL_DARK = [0.045, 0.05, 0.058, 1]
-WIN_PILLAR = (2.09, 3.18)                       # z del pilar que parte cada ventana
+WIN_PILLAR = (2.056, 3.184)                     # z del pilar que parte cada ventana (cubre el marco de la ventana)
+PILLAR_W = 0.22                                 # ancho del pilar central; cada mitad queda de unos 0.44 m
+WIN_SIZE = (1.10, 1.04)                         # ancho y alto de la ventana antes de partirla con el pilar
 FLOOR_TINT = [0.60, 0.76, 0.68, 1]
 SEAT_BLUE_GRAY = [0.27, 0.37, 0.50, 1]
 CREAM = [0.82, 0.78, 0.66, 1]
@@ -106,6 +108,11 @@ def side_x_range(glb):
     return float(W[:, 0].min()), float(W[:, 0].max())
 
 
+def set_window_size():
+    """B.rebuild_windows lee estas constantes del módulo en cada llamada."""
+    B.WIN_W, B.WIN_H = WIN_SIZE
+
+
 def body_details(glb, centers, cab):
     """Franjas grises entre puertas y un pilar del color de la carrocería en el centro de cada ventana."""
     x_lo, x_hi = side_x_range(glb)
@@ -114,6 +121,8 @@ def body_details(glb, centers, cab):
     gray = B.satin(glb, 'Cinta gris lateral NM73', STRIPE_GRAY, 0.12, 0.45)
     glb.js['materials'][gray]['emissiveFactor'] = [0.045, 0.047, 0.047]
     paint = glb.material('Pintura naranja exterior')
+    cream = glb.material('Panel interior gris claro NE92')      # se renombra a 'crema' al final
+    rubber = B.satin(glb, 'Hule negro de ventana NM73', [0.03, 0.03, 0.035, 1], 0.0, 0.8)
     for side, family in ((1, 'wallPos'), (-1, 'wallNeg')):
         parts = []
         for a, b in N.door_gaps(x_lo, x_hi - 0.02):
@@ -121,13 +130,21 @@ def body_details(glb, centers, cab):
                 P, Nn, I, n = B.decal(side * 1.2640, a, b, z0, z1, 'y', side)
                 parts.append((gray, B.to_gl(P), B.to_gl(Nn), None, B.face_normals_outward(P, I, n)))
         glb.add_mesh_node(f'{family}__Cintas grises NM73', family, parts)
-        pillars = []
+        pillars, backs, edges = [], [], []
+        h = PILLAR_W / 2
         for c in centers:
             lo, hi = sorted((side * 1.255, side * 1.318))
-            pillars.append(B.box(c - 0.045, c + 0.045, lo, hi, WIN_PILLAR[0], WIN_PILLAR[1]))
+            pillars.append(B.box(c - h, c + h, lo, hi, WIN_PILLAR[0], WIN_PILLAR[1]))
+            blo, bhi = sorted((side * 1.2335, side * 1.2545))      # cara interior del pilar: crema, no naranja
+            backs.append(B.box(c - h - 0.03, c + h + 0.03, blo, bhi, WIN_PILLAR[0], WIN_PILLAR[1]))
+            elo, ehi = sorted((side * 1.2575, side * 1.322))
+            edges += [B.box(c - h - 0.024, c - h, elo, ehi, WIN_PILLAR[0], WIN_PILLAR[1]), B.box(c + h, c + h + 0.024, elo, ehi, WIN_PILLAR[0], WIN_PILLAR[1])]
         if pillars:
             pp, pn, pi = B.merge(pillars)
-            glb.add_mesh_node(f'{family}__Pilares de ventana NM73', family, [(paint, B.to_gl(pp), B.to_gl(pn), None, pi)])
+            bp, bn, bi = B.merge(backs)
+            ep, en, ei = B.merge(edges)
+            glb.add_mesh_node(f'{family}__Pilares de ventana NM73', family, [(paint, B.to_gl(pp), B.to_gl(pn), None, pi), (cream, B.to_gl(bp), B.to_gl(bn), None, bi),
+                                                                               (rubber, B.to_gl(ep), B.to_gl(en), None, ei)])
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -150,10 +167,10 @@ def interior_look(glb):
 # ---------------------------------------------------------------------------------------------------------------
 class CafNose(N.Nose):
     """Frente casi plano y de esquinas poco redondeadas. Perfil (z, x): faldón que sobresale 3 cm, panel recto, parabrisas con unos
-    5° de inclinación y visera que se curva hasta el techo."""
+    6° de inclinación y visera que se curva hasta el techo."""
     LOW = [(0.0, -8.30), (0.04, -8.40), (0.10, -8.47), (0.17, -8.52)]
     CONTROL = [(1.40, -8.545), (1.56, -8.545), (1.62, -8.535), (1.66, -8.518), (2.06, -8.515), (2.10, -8.512),
-               (3.40, -8.42), (3.47, -8.40), (3.55, -8.34), (3.63, -8.27), (3.69, -8.21), (3.72, -8.18)]
+               (3.40, -8.375), (3.47, -8.36), (3.55, -8.315), (3.63, -8.255), (3.69, -8.205), (3.72, -8.18)]
 
     def radius(self, z):
         w = self.width(z)
@@ -185,6 +202,16 @@ def sign_png(text):
     draw.rectangle((0, 0, 1279, 159), outline=(26, 30, 30, 255), width=6)
     font = B.font(120)
     draw.text((470, 12), text, fill=(214, 236, 96, 255), font=font)
+    return N.png_bytes(image)
+
+
+def shade_png():
+    """Cinta azul clara de la parte alta del parabrisas: más opaca arriba y translúcida hacia abajo."""
+    image = Image.new('RGBA', (8, 64))
+    for row in range(64):
+        alpha = int(205 - 125 * row / 63)
+        for col in range(8):
+            image.putpixel((col, row), (150, 200, 238, alpha))
     return N.png_bytes(image)
 
 
@@ -235,7 +262,7 @@ def build_front(glb, z_bottom):
     # Piel del frente: abajo naranja (faldón), arriba marco gris claro.
     PP, NN, II = nose.skin()
     centroid_z = PP[II].mean(axis=1)[:, 2]
-    frame = solid('Marco frontal blanquecino NM73', FRAME_GRAY, 0.15, 0.45, emissive=[0.07, 0.072, 0.074])
+    frame = solid('Marco frontal blanquecino NM73', FRAME_GRAY, 0.15, 0.45, emissive=[0.045, 0.046, 0.048])
     lower = subset(PP, NN, II, centroid_z < Z_SKIRT)
     upper = subset(PP, NN, II, centroid_z >= Z_SKIRT)
     glb.add_mesh_node('exterior__Faldon del frente NM73', 'exterior', [(paint, B.to_gl(lower[0]), B.to_gl(lower[1]), None, lower[2])])
@@ -244,6 +271,8 @@ def build_front(glb, z_bottom):
     dark = solid('Hueco oscuro bajo el frente NM73', [0.045, 0.047, 0.052, 1], 0.1, 0.6)
     p, n, i = B.box(-8.26, -7.80, -1.05, 1.05, z_bottom - 0.20, z_bottom + 0.03)
     glb.add_mesh_node('exterior__Hueco bajo el frente NM73', 'exterior', [(dark, B.to_gl(p), B.to_gl(n), None, i)])
+    seam = solid('Junta del faldon NM73', [0.02, 0.022, 0.025, 1], 0.0, 0.8)
+    glb.add_mesh_node('exterior__Junta del faldon NM73', 'exterior', [patch_part(seam, -1.2625, 1.2625, Z_SKIRT - 0.006, Z_SKIRT + 0.006, 0.005, 30, 2)])
     # Hueco oscuro del enganche en el faldón (el enganche del NM-79 se queda delante).
     recess = solid('Hueco de enganche oscuro NM73', [0.025, 0.027, 0.03, 1], 0.1, 0.7)
     glb.add_mesh_node('exterior__Hueco de enganche NM73', 'exterior', [patch_part(recess, -0.62, 0.62, 1.27, 1.50, 0.004, 14, 3)])
@@ -277,7 +306,7 @@ def build_front(glb, z_bottom):
         patch_part(seal, WS_Y, WS_Y + 0.03, WS_Z0 - 0.03, WS_Z1 + 0.03, 0.014, 2, 8), patch_part(seal, -WS_Y - 0.03, -WS_Y, WS_Z0 - 0.03, WS_Z1 + 0.03, 0.014, 2, 8)])
     sign = textured(sign_png(DESTINO), 'Pantalla de destino NM73', emissive=True, strength=0.55)
     glb.add_mesh_node('exterior__Pantalla de destino NM73', 'exterior', [patch_part(sign, -0.92, 0.92, 3.19, 3.36, 0.018, 16, 3)])
-    shade = solid('Cinta azul clara del parabrisas NM73', [0.58, 0.76, 0.90, 0.55], 0.0, 0.3, emissive=[0.10, 0.14, 0.18], alpha=True, double=False)
+    shade = textured(shade_png(), 'Cinta azul clara del parabrisas NM73', emissive=True, strength=0.30)
     glb.add_mesh_node('exterior__Cinta azul del parabrisas NM73', 'exterior', [patch_part(shade, -0.98, 0.98, 3.03, 3.19, 0.016, 16, 3)])
     return nose
 
@@ -318,6 +347,7 @@ def build_cab(src, dst):
     N.OXFORD = ROOF_GRAY
     N.polish_roof(glb)
     centers = N.window_centers(glb)
+    set_window_size()
     B.rebuild_windows(glb)
     N.darken_window_frames(glb)
     N.add_side_grilles(glb, centers)
@@ -372,6 +402,18 @@ def build_cab(src, dst):
                  (frame_mat, B.to_gl(fp), B.to_gl(fn), B.const_uv(fp), fi), (frame_mat, B.to_gl(hp_), B.to_gl(hn_), B.const_uv(hp_), hi_),
                  (tint, B.to_gl(gp), B.to_gl(gn), None, B.face_normals_outward(gp, gi, g_normal))]
         glb.add_mesh_node(f'{family}__Puerta de cabina NM73', family, parts)
+    # Forro azul del interior de la puerta de cabina, con ventana de esquinas redondeadas (en la foto de la unidad 581 el interior de la
+    # puerta se ve azul). Es lo único de la cabina que cambia: no hay fotos del tablero ni del pupitre.
+    lining = B.satin(glb, 'Forro azul de puerta de cabina NM73', [0.06, 0.16, 0.44, 1], 0.08, 0.42)
+    rim_mat = B.satin(glb, 'Marco de ventana de cabina NM73', [0.58, 0.63, 0.70, 1], 0.35, 0.30)
+    glb.js['materials'][rim_mat]['emissiveFactor'] = [0.10, 0.11, 0.13]
+    polys, ring = N.door_skin_polys(-7.70, -7.12, N.FLOOR_TOP + 0.005, 3.10, -7.435, 2.51, 0.145, 0.53, 0.075, 0.020)
+    for side, family in ((1, 'wallPos'), (-1, 'wallNeg')):
+        y = side * 1.1985
+        bp, bn, bi = B.flat_polys(polys, y, -side)
+        rp, rn, ri = B.flat_polys(ring, y - side * 0.0005, -side)
+        glb.add_mesh_node(f'{family}__Forro azul de puerta de cabina NM73', family,
+                          [(lining, B.to_gl(bp), B.to_gl(bn), B.const_uv(bp), bi), (rim_mat, B.to_gl(rp), B.to_gl(rn), B.const_uv(rp), ri)])
     body_details(glb, centers, cab=True)
     apply_paint(glb)
     N.add_lower_dirt(glb)
@@ -389,6 +431,7 @@ def build_intermediate(src, dst):
     N.OXFORD = ROOF_GRAY
     N.polish_roof(glb)
     centers = N.window_centers(glb)
+    set_window_size()
     B.rebuild_windows(glb)
     N.darken_window_frames(glb)
     N.add_side_grilles(glb, centers)
