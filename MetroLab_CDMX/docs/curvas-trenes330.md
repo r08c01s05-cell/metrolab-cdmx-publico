@@ -27,3 +27,13 @@ La versión de los modelos de conducción sube a 330 en `dist/depot86.js` (`trai
 `python3 scripts/verificar_curvas330.py` (sin navegador): en los seis GLB comprueba que las normales son unitarias y apuntan hacia afuera, que el techo ya no lleva normales planas y que las posiciones, UV y demás atributos de cada esquina son idénticos a los de `HEAD`.
 
 Se revisó además con renders de software (SwiftShader, sin GPU): el techo de los tres modelos y el frente del NM-22 se ven sin bandas. No sustituye una prueba en pantalla real con GPU.
+
+## Revisión 331: cierre lateral de la cabina del MP-82
+
+En `MP82_cabina.glb.gz` el frente está inclinado hacia atrás (de x = 8.30 abajo a x = 8.03 arriba) y las paredes laterales terminan en la puerta de cabina (x = 7.895; x = 7.70 en la banda superior). Entre las dos quedaba un hueco triangular a cada lado, por el que se veía el interior de la cabina, y el filo del frente asomaba como una astilla.
+
+`scripts/build-cabinas331.py` agrega dos nodos (`Cierre lateral de cabina MP82 -1` y `+1`) con el mismo material `Naranja esmalte` de las paredes. Cada panel va del borde de la pared (z = ±1.264) al borde del frente (z = ±1.220); su última franja de 4.4 cm es un cuarto de círculo con normales suavizadas, de modo que la esquina vertical queda redondeada. No se mueve ni se borra ninguna pieza existente.
+
+Se revisó con renders de software (SwiftShader, sin GPU): el hueco ya no se ve y la esquina muestra un reflejo de borde redondeado. `python3 scripts/verificar_cabinas331.py` comprueba material, normales, caja, empalmes y que las piezas que ya estaban conserven su geometría respecto de `HEAD`. La versión de caché de los modelos de conducción sube a 331 (`depot86.js`, `station-scene.js`) y `scripts/sync-runtime350.py` actualiza los sufijos de importación.
+
+Lo que se revisó y no se tocó: el NM-79 tiene la puerta de cabina abierta con su marco, tal como se había armado a partir de las fotos; el techo del NM-02 ya es curvo y el del NM-83A ya llevaba normales suavizadas desde la revisión 315.
