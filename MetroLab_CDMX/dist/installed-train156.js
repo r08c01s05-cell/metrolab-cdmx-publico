@@ -1,6 +1,6 @@
 import {depotDetail205} from './depot-detail205.js?v=205';
 import * as THREE from 'three';
-import {trainAsset} from './depot86.js?v=348';
+import {trainAsset} from './depot86.js?v=349';
 import {CAB_PLUS_X} from './nm02-taller314.js?v=333';
 import {batchTrainStatics} from './metro-render.js?v=348';
 import {refineSurfaceMaterials100} from './visual-quality100.js?v=348';

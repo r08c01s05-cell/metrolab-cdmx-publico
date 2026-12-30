@@ -135,7 +135,7 @@ export class StationScene {
  const priority=selected?trainPrefix(selected):line===1?'NM22':'NM79';
  const prefixes=line===1?['NM22']:[priority,priority==='NM79'?'MP82':'NM79'];
  const load=async key=>{
-  const response=await fetch('models/'+key+'.glb.gz'+'?v=204',{signal:AbortSignal.timeout(45000)});
+  const response=await fetch('models/'+key+'.glb.gz'+'?v=330',{signal:AbortSignal.timeout(45000)});
   if(!response.ok)throw Error(key+': HTTP '+response.status);
   const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const g=await this.loader.parseAsync(buffer,'models/');
