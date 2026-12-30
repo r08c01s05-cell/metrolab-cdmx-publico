@@ -26,6 +26,10 @@ en paleta de 64 colores para no engordar el GLB) y rejillas rectangulares de lam
 Revisión 325 (cabina del conductor): se quita el pupitre recto del NM-79 y se construye uno curvo gris azulado con teclado, pantalla,
 llave, interruptores y dos palancas; tablero azul con relojes, luces testigo y pantalla; paredes del frente y panel superior azules;
 asiento del operador gris; el fondo del parabrisas ya no se ve desde la cabina (se mira a través del vidrio tintado).
+Revisión 326 (detalles de la cabina): forro azul del interior de la puerta de cabina y de la pared hasta el coche de pasajeros, con
+ventana de esquinas redondeadas y aro claro; hule negro acanalado en el piso de la cabina; tapizado perforado en el cojín y el respaldo
+del asiento del operador. El nodo del hule no lleva "interior__Piso" en el nombre porque interior-clearance174.js usa ese nombre para
+medir el piso al validar el ajuste de asientos.
 Lo que NO cambia (no hay fotografías): bogies, motores, equipo bajo caja, estructura de las paredes y el techo equipado.
 No hay fotografía de las uniones entre coches ni del lado trasero de la cabina: el testero de atrás es el del NM-79.
 Las cotas del frente salen de las fotos y del modelo del NM-79; son aproximadas, no un plano de fabricante.
@@ -1128,6 +1132,103 @@ def cab_rebuild(glb):
     glb.add_mesh_node('cab__Pupitre curvo y tablero NE92', 'cab', parts)
 
 
+# --- Revisión 326: detalles de la cabina -----------------------------------------------------------------------
+def rounded_rect(cx, cz, hw, hh, r, per_corner=6):
+    """Contorno (x, z) de un rectángulo con esquinas redondeadas, en sentido antihorario, con `per_corner` puntos por esquina."""
+    pts = []
+    for (sx, sz, a0) in ((1, 1, 0.0), (-1, 1, 90.0), (-1, -1, 180.0), (1, -1, 270.0)):
+        ox, oz = cx + sx * (hw - r), cz + sz * (hh - r)
+        for k in range(per_corner + 1):
+            a = np.radians(a0 + 90.0 * k / per_corner)
+            pts.append((ox + r * np.cos(a), oz + r * np.sin(a)))
+    return pts
+
+
+def door_skin_polys(x0, x1, z0, z1, cx, cz, hw, hh, r, rim):
+    """Polígonos planos (x, z) del forro de una puerta: marco general con un hueco de esquinas redondeadas más un aro claro."""
+    wx0, wx1, wz0, wz1 = cx - hw - rim, cx + hw + rim, cz - hh - rim, cz + hh + rim
+    polys = [[(x0, z0), (wx0, z0), (wx0, z1), (x0, z1)], [(wx1, z0), (x1, z0), (x1, z1), (wx1, z1)],
+             [(wx0, z0), (wx1, z0), (wx1, wz0), (wx0, wz0)], [(wx0, wz1), (wx1, wz1), (wx1, z1), (wx0, z1)]]
+    outer = rounded_rect(cx, cz, hw + rim, hh + rim, r + rim)
+    n = len(outer) // 4
+    for corner, (px, pz) in enumerate(((wx1, wz1), (wx0, wz1), (wx0, wz0), (wx1, wz0))):
+        polys.append([(px, pz)] + outer[corner * (n) : corner * n + n])   # abanico entre la esquina del hueco y el arco
+    inner = rounded_rect(cx, cz, hw, hh, r)
+    ring = [[inner[k], outer[k], outer[(k + 1) % len(outer)], inner[(k + 1) % len(inner)]] for k in range(len(inner))]
+    return polys, ring
+
+
+def perforated_png():
+    """Tapizado gris con perforaciones finas en cuadrícula y un filete oscuro en el borde (asiento del operador)."""
+    n = 256
+    img = np.zeros((n, n, 3), dtype=np.uint8)
+    img[:, :] = (98, 101, 108)
+    yy, xx = np.mgrid[0:n, 0:n]
+    holes = ((xx % 10 - 5) ** 2 + (yy % 10 - 5) ** 2) < 2.3 ** 2
+    img[holes] = (58, 60, 66)
+    edge = np.minimum.reduce([xx, yy, n - 1 - xx, n - 1 - yy])
+    img[edge < 5] = (56, 58, 63)
+    img[(edge >= 5) & (edge < 7)] = (124, 127, 134)
+    return png_bytes(Image.fromarray(img, 'RGB'))
+
+
+def ribbed_png():
+    """Hule negro acanalado: crestas gris oscuro y canales casi negros (se repite cada 10 cm)."""
+    n = 32
+    img = np.zeros((n, n, 3), dtype=np.uint8)
+    for row in range(n):
+        phase = row % 8
+        img[row, :] = (92, 93, 99) if phase < 5 else (26, 26, 30)
+        if phase == 0:
+            img[row, :] = (112, 113, 120)
+    return png_bytes(Image.fromarray(img, 'RGB'))
+
+
+def cab_details(glb):
+    js = glb.js
+    wall = B.satin(glb, 'Pared azul de cabina NE92', [0.06, 0.16, 0.44, 1], 0.08, 0.42)
+    rim_mat = B.satin(glb, 'Marco de ventana de cabina NE92', [0.58, 0.63, 0.70, 1], 0.35, 0.30)
+    js['materials'][rim_mat]['emissiveFactor'] = [0.10, 0.11, 0.13]
+
+    # Forro azul del interior de la puerta de cabina y de la pared hasta el coche de pasajeros, con ventana de esquinas redondeadas
+    cx, cz, hw, hh, r, rim = -7.435, 2.51, 0.145, 0.53, 0.075, 0.020
+    polys, ring = door_skin_polys(-7.62, -6.55, FLOOR_TOP + 0.005, 3.10, cx, cz, hw, hh, r, rim)
+    for side, family in ((1, 'wallPos'), (-1, 'wallNeg')):
+        y = side * 1.1985
+        bp, bn, bi = B.flat_polys(polys, y, -side)
+        rp, rn, ri = B.flat_polys(ring, y - side * 0.0005, -side)
+        glb.add_mesh_node(f'{family}__Forro azul de puerta de cabina NE92', family,
+                          [(wall, B.to_gl(bp), B.to_gl(bn), B.const_uv(bp), bi), (rim_mat, B.to_gl(rp), B.to_gl(rn), B.const_uv(rp), ri)])
+
+    # Piso acanalado oscuro de la cabina (hule): en la cabina completa y alrededor del pupitre y la butaca
+    rib_tex = glb.add_texture(ribbed_png(), 'Hule acanalado de cabina NE92')
+    js['samplers'][js['textures'][rib_tex]['sampler']].update({'wrapS': 10497, 'wrapT': 10497})    # se repite cada 10 cm
+    rib_mat = glb.new_material({'name': 'Hule acanalado de cabina NE92', 'doubleSided': False,
+                                'pbrMetallicRoughness': {'baseColorTexture': {'index': rib_tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.7},
+                                'emissiveTexture': {'index': rib_tex}, 'emissiveFactor': [0.40, 0.40, 0.40]})
+    z0, z1 = FLOOR_TOP + 0.001, FLOOR_TOP + 0.007
+    mats = []
+    for (x0, x1, y0, y1) in ((-7.62, -6.50, -1.19, 1.19), (-6.50, -5.40, -0.62, 0.62)):
+        bp, bn, bi = B.box(x0, x1, y0, y1, z0, z1)
+        uv = np.stack([bp[:, 0] * 10.0, bp[:, 1] * 10.0], axis=1)
+        mats.append((rib_mat, B.to_gl(bp), B.to_gl(bn), uv, bi))
+    glb.add_mesh_node('interior__Alfombra acanalada de cabina NE92', 'interior', mats)
+
+    # Tapizado perforado del asiento del operador (cojín y frente del respaldo)
+    perf_tex = glb.add_texture(perforated_png(), 'Tapizado perforado NE92')
+    perf_mat = glb.new_material({'name': 'Tapizado perforado NE92', 'doubleSided': False,
+                                 'pbrMetallicRoughness': {'baseColorTexture': {'index': perf_tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.8},
+                                 'emissiveTexture': {'index': perf_tex}, 'emissiveFactor': [0.22, 0.22, 0.22]})
+    uv = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], dtype=float)
+    top = np.array([(-5.935, -0.21, 1.832), (-5.935, 0.21, 1.832), (-5.53, 0.21, 1.832), (-5.53, -0.21, 1.832)], dtype=float)
+    back = np.array([(-5.527, -0.20, 1.84), (-5.527, 0.20, 1.84), (-5.527, 0.20, 2.34), (-5.527, -0.20, 2.34)], dtype=float)
+    seat_parts = []
+    for quad, normal in ((top, (0.0, 0.0, 1.0)), (back, (-1.0, 0.0, 0.0))):
+        nrm = np.array(normal)
+        seat_parts.append((perf_mat, B.to_gl(quad), B.to_gl(np.tile(nrm, (4, 1))), uv, B.face_normals_outward(quad, np.array([(0, 1, 2), (0, 2, 3)]), nrm)))
+    glb.add_mesh_node('cab__Tapizado perforado del operador NE92', 'cab', seat_parts)
+
+
 def build_cab(src, dst):
     glb = B.GLB(src)
     B.clean_l8(glb)
@@ -1334,6 +1435,7 @@ def build_cab(src, dst):
     interior_touches(glb)
     interior_detail(glb)
     cab_rebuild(glb)
+    cab_details(glb)
     finish(glb)
     return glb.save(dst)
 

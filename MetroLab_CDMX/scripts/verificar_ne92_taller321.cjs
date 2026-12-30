@@ -45,6 +45,14 @@ assert(cabMats['Mesa del pupitre NE92'].hasMap&&cabMats['Tablero de instrumentos
 assert(cabMats['Pared azul de cabina NE92'].b>cabMats['Pared azul de cabina NE92'].r*2,'cab walls are blue: '+JSON.stringify(cabMats['Pared azul de cabina NE92']));
 assert(!cabMats['Pintura negra pupitre147'],'the black NM-79 console paint is no longer used');
 console.log('325 PASS cab: curved console, blue dash and walls, grey operator seat');
+// 326: blue door lining with a rounded window, ribbed rubber cab floor and perforated driver's seat.
+for(const piece of['Forro azul de puerta de cabina NE92','Alfombra acanalada de cabina NE92','Tapizado perforado del operador NE92'])assert(own.filter(n=>n.includes(piece)).length>=(piece.startsWith('Forro')?2:1),'NE-92 cab detail present: '+piece);
+for(const name of['Marco de ventana de cabina NE92','Hule acanalado de cabina NE92','Tapizado perforado NE92'])assert(cabMats[name],'NE-92 cab detail material present: '+name);
+assert(cabMats['Hule acanalado de cabina NE92'].hasMap&&cabMats['Tapizado perforado NE92'].hasMap,'rubber floor and seat upholstery carry their textures');
+const ribRepeat=await page.evaluate(()=>{let wrap=null;inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))if(m.name==='Hule acanalado de cabina NE92')wrap=m.map?.wrapS;});return wrap;});
+assert(ribRepeat===1000,'the rib texture repeats (RepeatWrapping): '+ribRepeat);
+assert(own.filter(n=>/interior__Piso/i.test(n)).every(n=>/Piso gris antideslizante/.test(n)),'only the real floor answers to the seat-fit check name: '+own.filter(n=>/interior__Piso/i.test(n)).join(' | '));
+console.log('326 PASS cab details: blue door lining, rubber floor, perforated seat');
 assert(!own.some(n=>/Cerradura_testero_L8/.test(n)),'no lock nodes survive');
 assert(!own.some(n=>/NM83A/.test(n)),'no NM83A-named piece leaks into the NE-92');
 const finish=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,opacity:m.opacity,transparent:m.transparent,metal:m.metalness,rough:m.roughness,coat:m.clearcoat||0,map:!!m.map,user:o.name};}});return out;});

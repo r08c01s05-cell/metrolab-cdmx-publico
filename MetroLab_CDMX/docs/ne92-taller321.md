@@ -114,8 +114,22 @@ Referencia nueva: una foto de la cabina del NE-92 (pupitre curvo gris azulado co
 - Paredes del frente de la cabina y panel superior en azul cobalto (`Pared azul de cabina NE92`). Asiento del operador en gris (`Asiento operador gris NE92`).
 - El fondo oscuro del parabrisas pasa a una sola cara: desde afuera sigue opaco y desde la cabina ya no se ve un rectángulo negro, sino el vidrio tintado con la luz de afuera, como en la foto.
 
-Límites. La disposición del pupitre es una interpretación de una sola foto: el conductor queda al centro, con el pupitre simétrico, y los relojes, rótulos y luces no tienen los textos ni la distribución reales. La puerta lateral de la cabina sigue gris por dentro (la hoja es una sola pieza para ambas caras). El enganche del frente de la unidad 44 no se modeló: las fotos del NE-92 con la que se hizo el frente muestran la fascia naranja cerrada con rejilla y bandera, y no hay forma de saber si son dos estados de la misma unidad. Los bajos y bogies siguen sin fotos.
+Límites. La disposición del pupitre es una interpretación de una sola foto: el conductor queda al centro, con el pupitre simétrico, y los relojes, rótulos y luces no tienen los textos ni la distribución reales. El enganche del frente de la unidad 44 no se modeló: las fotos del NE-92 con la que se hizo el frente muestran la fascia naranja cerrada con rejilla y bandera, y no hay forma de saber si son dos estados de la misma unidad. Los bajos y bogies siguen sin fotos.
 
 Versiones: activos `?v=325` (`dist/depot86.js`), módulos `?v=344` (`scripts/sync-runtime344.py`). El GLB de la cabina crece unos 0.1 MB.
 
 Verificación: `scripts/verificar_ne92_taller321.cjs` comprueba que exista el pupitre nuevo, que no quede ninguna pieza del pupitre del NM-79, los materiales de cabina y que las paredes sean azules. Mismas regresiones que en la revisión 324. Render por software (SwiftShader), sin GPU ni cuadros por segundo.
+
+## Revisión 326: detalles de la cabina
+
+Se vuelve a comparar con la misma foto de la cabina (paredes y puerta azules con ventana de esquinas redondeadas, asiento gris perforado, piso oscuro acanalado) y se cierran tres diferencias que quedaban.
+
+- Forro azul de la puerta de cabina (`Forro azul de puerta de cabina NE92`, uno por lado, en las familias `wallPos` y `wallNeg`, así que sigue a la pared en el despiece). Cubre el interior de la puerta y la pared hasta el coche de pasajeros, con la ventana en forma de arco de esquinas redondeadas y un aro claro. La hoja original no se toca: el forro va 6 mm delante, por dentro.
+- Hule acanalado (`interior__Alfombra acanalada de cabina NE92`): crestas gris oscuro y canales casi negros, con costillas a lo largo del tren cada 25 mm. Cubre la cabina entre las paredes y una franja alrededor del pupitre y la butaca. La textura de 32 x 32 px se repite cada 10 cm.
+- Tapizado perforado (`cab__Tapizado perforado del operador NE92`): textura de 256 x 256 px con perforaciones finas y un filete oscuro, sobre el cojín y el frente del respaldo.
+
+Aviso para quien edite el piso: `interior-clearance174.js` mide el piso con cualquier malla cuyo nombre contenga `interior__Piso`. El primer intento llamó así al hule y el patio dejó de preparar el tren (el ajuste de asientos pasó del límite de 4 cm). Por eso el nodo se llama `Alfombra` y la prueba verifica que solo el piso original responda a ese nombre.
+
+Límites. Sigue siendo una sola foto de referencia. El forro azul llega hasta donde empieza el coche de pasajeros; no hay foto de dónde terminaba en el tren real. No se agregó el asiento plegable de la pared (se ve en la foto, pero no hay datos de su posición). El frente de la unidad 44, los bogies y el testero trasero siguen igual que en la revisión 325. Render por software (SwiftShader), sin GPU ni cuadros por segundo.
+
+Versiones: activos `?v=326` (`dist/depot86.js`), módulos `?v=345` (`scripts/sync-runtime345.py`).
