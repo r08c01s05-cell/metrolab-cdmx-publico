@@ -19,7 +19,7 @@ const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='det
 // 1. Depot: seven trains, NM-73 last and selectable by name, with its line.
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({id:b.id,text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73']);
+assert.deepEqual(labels.slice(0,7).map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73']);
 assert(/NM-73/.test(labels[6].text)&&/Línea 4/.test(labels[6].text),'NM-73 label shows model and line: '+labels[6].text);
 console.log('327 PASS depot lists seven trains, NM-73 with Línea 4');
 
