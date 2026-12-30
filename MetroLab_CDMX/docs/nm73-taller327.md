@@ -1,0 +1,39 @@
+# NM-73 en el patio y el taller (revisión 327)
+
+El NM-73 es el tren de la Línea 4 (Martín Carrera a Santa Anita). Ahora ocupa el séptimo carril de la pantalla "Elige un tren" y se abre en el taller con despiece, interior y prácticas de mantenimiento, igual que los demás.
+
+## De dónde sale
+
+El modelo se hizo con las fotografías que mandó el usuario: tres de la serie con cabina modernizada (unidades 580 y 581, 2026) y las de las unidades 143, 149 y 200 con la cabina clásica, más dos del interior (una de la cola de maniobras de Santa Anita). Las fotos no están en el repositorio. No se buscaron planos ni fichas técnicas: las medidas salen del modelo del NM-79 y de lo que se ve en las fotos.
+
+Los archivos propios son `dist/models/NM73_cabina.glb.gz` y `dist/models/NM73_intermedio.glb.gz`. Se generan con `python3 scripts/build-nm73-taller327.py`, sin Blender. El script parte de los coches del NM-79 y reutiliza las funciones de `scripts/build-ne92-taller321.py` (que a su vez usa las de `scripts/build-nm83a-taller315.py`): ventanas, puertas, techo liso, laca, suciedad baja, arcos cromados y luminarias. No lee ni modifica el NM-79, el NM-83A ni el NE-92. Necesita numpy, Pillow y scipy.
+
+## Qué sale de las fotos
+
+- Carrocería naranja rojiza con laca brillante (más roja que la del NM-79) y dos franjas grises horizontales bajo las ventanas, una ancha y otra angosta, que se cortan en las puertas. Se quitó la banda verde limón.
+- Techo gris claro.
+- Ventanas con marco negro de hule, partidas en dos por un pilar del color de la carrocería, con la rejilla de ventilación debajo.
+- Puertas de pasajeros gris oscuro con ventana angosta y puerta de cabina cerrada, también gris oscuro.
+- Frente de la cabina modernizada: marco gris claro que envuelve el frente, parabrisas oscuro casi de lado a lado, pantalla de destino arriba (muestra "01", como en las fotos) con una cinta azul clara, panel oscuro con la placa blanca "581" y el rótulo "3-581", tira de luces redondas (rojas en los extremos, blancas hacia el centro, dos cuadradas al centro) y faldón naranja rojizo con un hueco oscuro delante del enganche. No se dibujó ningún logotipo.
+- Interior: paredes y cielo crema, friso del cielo gris metálico, difusores amarillentos, asientos azul grisáceo con arcos cromados, piso gris verdoso y postes de acero claro.
+
+## Qué se agregó
+
+- Un séptimo carril en el patio con etiqueta turquesa (Línea 4). El patio mide 88 m de ancho, la cámara se aleja y la distancia máxima del control orbital sube de 120 a 175 para que quepan los siete trenes también en pantalla vertical. La niebla empieza más lejos (140 a 330).
+- `dist/nm83a-taller315.js`: el NM-73 usa el ajuste de asientos del NM-79, va sin cerraduras de testero y tiene su propio aviso al conducir o al observar la red (la Línea 4 no está en la red del simulador).
+- `dist/workshop-core.js`: entrada `NM73` en el catálogo, con la descripción y los límites del modelo.
+- `dist/depot86.js`: carril nuevo y versión de activos `?v=327`. `dist/compressed-assets89.js` acepta los nombres nuevos.
+- `dist/maintenance179.css`: la fila de etiquetas pasa a siete columnas (tres por debajo de 1100 px y dos por debajo de 760 px, como antes) y la Línea 4 tiene su color.
+- Módulos con sufijo `?v=346` (`scripts/sync-runtime346.py`).
+
+## Lo que todavía no hay
+
+- Frente clásico: la cabina facetada de gris plateado con cuatro faros redondos, que traen las unidades 143, 149 y 200, no está modelada. Solo está la modernizada.
+- Bogies, motores, equipo bajo caja, la cabina del conductor por dentro y el testero trasero son los del NM-79. No hay fotos de esas partes del NM-73.
+- Los asientos siguen siendo las carcasas del NM-79 con color nuevo y arcos cromados. Las fotos muestran bancas longitudinales y pares transversales de fibra moldeada; no se rehicieron.
+- Las ventanas son las del NM-79 partidas con un pilar, no ventanas altas y angostas de verdad. Las franjas y las cotas del frente son aproximadas, no de un plano de fabricante.
+- La Línea 4 no está en la red del simulador: "Conducir" y "Observar la red" avisan y el taller sigue abierto.
+
+## Pruebas
+
+`scripts/verificar_nm73_taller327.cjs` (navegador, sin dibujar): siete trenes en el patio con el NM-73 y su línea, grupos de piezas, piezas y materiales propios, ningún nombre del NM-83A o del NE-92 en el modelo, despiece, coche intermedio sin cabina, aviso al conducir y al observar, y cambio entre modelos. Se ajustaron `verificar_ne92_taller321.cjs` y `verificar_exploracion195.cjs` a siete trenes. Todo se comprobó con render por software, sin GPU ni medición de cuadros por segundo.
