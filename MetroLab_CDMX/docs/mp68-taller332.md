@@ -28,13 +28,36 @@ Los archivos propios son `dist/models/MP68_cabina.glb.gz` y `dist/models/MP68_in
 ## Lo que todavía no hay
 
 - Las variantes de pintura (la rosa de la unidad 045 y las rotulaciones de las capturas) no están modeladas, ni los letreros de las capturas.
-- El número lateral grande y los limpiaparabrisas que se ven en las fotos no se dibujaron.
-- El frente reutiliza la forma del frente casi plano del NM-73: la inclinación del parabrisas y el perfil del mentón son aproximados.
+- El número lateral grande de las fotos no se dibujó.
+- La inclinación del parabrisas y el perfil del mentón son aproximados.
 - Bogies, motores, equipo bajo caja, la cabina del conductor por dentro, la puerta de cabina vista por dentro y el testero trasero son los del NM-79. No hay fotos de esas partes del MP-68.
-- Los asientos siguen siendo las carcasas del NM-79 con color nuevo: la parte alta del respaldo (la cara de atrás y los cantos) va en crema. La foto del interior es de la Línea 6, no de la 5.
+- Los asientos parten de las carcasas del NM-79. La foto del interior es de la Línea 6, no de la 5.
 - Las ventanas y las rejillas se acomodan a la separación de ventanas del NM-79. Las cotas son aproximadas, no de un plano de fabricante.
 - La Línea 5 no está en la red del simulador: "Conducir" y "Observar la red" avisan y el taller sigue abierto.
 
 ## Pruebas
 
 `scripts/verificar_mp68_taller332.cjs` (navegador, sin dibujar): ocho trenes en el patio con el MP-68 y su línea, grupos de piezas, piezas y materiales propios, ningún nombre del NM-83A, del NE-92 o del NM-73 en el modelo, respaldos crema en los 28 asientos, despiece, coche intermedio sin cabina, aviso al conducir y al observar, y cambio entre modelos. Se ajustaron `verificar_acabados329.cjs` (agrega el MP-68), `verificar_exploracion195.cjs` (nueve cajas en pantalla) y `verificar_nm73_taller327.cjs` (ocho etiquetas). Todo se comprobó con render por software, sin GPU ni medición de cuadros por segundo.
+
+## Revisión 333: más detalle en el frente, el interior y los asientos
+
+Se agregó `scripts/build-mp68-detalles333.py`, que carga el constructor de la 332 y le sustituye el frente, los costados de la cabina y el interior. Escribe los mismos GLB (`MP68_cabina` y `MP68_intermedio`) y la versión de activos pasa a `?v=333` (módulos con sufijo `?v=352`, `scripts/sync-runtime352.py`).
+
+Frente (fotos de las unidades 120 y 069):
+- Forma en cuña: cara plana de 1.6 m y dos chaflanes de unos 45° con canto vivo hasta los costados. El perfil vertical sigue siendo el del NM-73.
+- Parabrisas más angosto, con un filete plateado delgado y un reflejo tenue. La pantalla de destino es ámbar ("05" y "POLITECNICO", como se lee en la foto de la unidad 120).
+- Placa de metal cepillado bajo el vidrio con cuatro faros redondos en aros (rojos afuera, blancos adentro), cuya cavidad se ve oscura.
+- Placa blanca con el 120 a la izquierda dentro de un marco negro, y el número pintado en blanco a su derecha. Limpiaparabrisas en reposo, luces de posición con marco y una defensa de hule negra sobre el faldón.
+- La tapa oscura de abajo sigue el contorno de la cuña.
+
+Costados de la cabina: marco oscuro alrededor de la puerta, dos pasamanos verticales cromados con soportes, rejilla sobre la ventana, dos bloques de rejilla bajo ella y un canal de lluvia delgado a lo largo del techo (también en el coche intermedio).
+
+Asientos (28 carcasas, sin duplicar la malla: el detalle es una sola malla colgada de cada asiento):
+- Por delante, el respaldo y el cojín llevan un borde brillante elevado y un panel acolchado un poco más claro que parece hundido. Las superficies siguen la ligera curvatura de la carcasa.
+- Por detrás, el respaldo lleva un marco metálico claro y un panel crema.
+- El plástico azul verdoso tiene barniz (clearcoat) y menos rugosidad.
+- Cada poste lleva dos abrazaderas cromadas y un travesaño corto hasta el respaldo más cercano.
+
+Interior: piso con brillo suave, zócalo crema bajo las ventanas (el resto de la pared sigue azul grisáceo) y jambas cromadas a los lados de cada puerta de pasajeros.
+
+Lo que sigue sin modelarse: las variantes de pintura, el número lateral, la cabina por dentro, bogies y equipo bajo caja. La forma de los chaflanes, el tamaño de los faros y de las placas son aproximados a partir de las fotos. Las comprobaciones se hicieron con render por software (SwiftShader), sin GPU ni medición de cuadros por segundo.
