@@ -1,9 +1,9 @@
 import {splitBogieGeometry212} from './bogie-batching212.js?v=212';
 import{repairClearance174}from'./interior-clearance174.js?v=174';
 import{improveLabels174}from'./label-quality174.js?v=174';
-import {refineMaterials110} from './material-realism110.js?v=331';
+import {refineMaterials110} from './material-realism110.js?v=348';
 import {preserveFinishUV124} from './surface-finish124.js?v=194';
-import {reflectionScene122} from './render-environment122.js?v=130';
+import {reflectionScene122} from './render-environment122.js?v=348';
 import * as THREE from 'three';
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
 
@@ -14,6 +14,7 @@ export function createMetroEnvironment(renderer,kind='workshop'){
 }
 
 export function enhanceMetroMaterials(model,modelId=''){
+ model.userData.trainFinish329=true;   // acabados 329: pintura, metal y vidrio solo en modelos de tren
  const cache=new Map();
  model.traverse(mesh=>{
   if(!mesh.isMesh)return;
