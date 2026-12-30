@@ -35,8 +35,8 @@ const names=()=>page.evaluate(()=>{const out=[];inspection314.root.traverse(n=>{
 const own=await names();
 for(const piece of['Laca bermellon carroceria NM73','Banda baja de carroceria NM73','Suciedad leve NM73','Juntas del techo NM73','Pintura gris claro del techo NM73',
   'Faldon del frente NM73','Marco del frente NM73','Hueco de enganche NM73','Panel frontal oscuro NM73','Numero del frente NM73','Faros NM73','Parabrisas oscuro NM73','Vidrio del parabrisas NM73',
-  'Burlete del parabrisas NM73','Pantalla de destino NM73','Cinta azul del parabrisas NM73','Cintas grises NM73','Pilares de ventana NM73','Puerta de cabina NM73'])assert(own.some(n=>n.includes(piece)),'NM-73 piece present: '+piece);
-assert(own.filter(n=>/Cintas grises NM73/.test(n)).length>=2&&own.filter(n=>/Pilares de ventana NM73/.test(n)).length>=2&&own.filter(n=>/Puerta de cabina NM73/.test(n)).length>=2,'stripes, window pillars and cab door on both sides');
+  'Burlete del parabrisas NM73','Pantalla de destino NM73','Cinta azul del parabrisas NM73','Cintas grises NM73','Pilares de ventana NM73','Puerta de cabina NM73','Junta del faldon NM73','Forro azul de puerta de cabina NM73'])assert(own.some(n=>n.includes(piece)),'NM-73 piece present: '+piece);
+assert(own.filter(n=>/Cintas grises NM73/.test(n)).length>=2&&own.filter(n=>/Pilares de ventana NM73/.test(n)).length>=2&&own.filter(n=>/Puerta de cabina NM73/.test(n)).length>=2&&own.filter(n=>/Forro azul de puerta de cabina NM73/.test(n)).length>=2,'stripes, window pillars, cab door and its blue lining on both sides');
 assert(!own.some(n=>/Bandera blanco/.test(n)),'the L8 flag box is gone');
 assert(!own.some(n=>/Cerradura_testero_L8|Cerradura testero L8/.test(n)),'no lock nodes survive');
 assert(!own.some(n=>/NM83A|NE92/.test(n)),'no NM83A or NE92 named piece leaks into the NM-73');
@@ -51,7 +51,7 @@ assert(roof&&roof[1].r>.45&&Math.abs(roof[1].r-roof[1].b)<.12,'roof is a light n
 assert(body&&body[1].r>.85&&body[1].g<.25&&body[1].b<.1,'body keeps the red-orange lacquer: '+JSON.stringify(body));
 assert(body[1].map&&body[1].coat>.3&&body[1].rough<.45,'the lacquer carries a texture, a clear coat and a glossy finish: '+JSON.stringify(body));
 assert(door&&door[1].r<.35&&door[1].g<.35,'door leaves are dark gray as in the photos: '+JSON.stringify(door));
-assert(frame&&frame[1].r>.7&&frame[1].g>.7&&frame[1].b>.7,'the front frame is light gray: '+JSON.stringify(frame));
+assert(frame&&frame[1].r>.6&&frame[1].g>.6&&frame[1].b>.6&&frame[1].r<.85,'the front frame is light gray: '+JSON.stringify(frame));
 assert(stripe&&stripe[1].r>.5&&Math.abs(stripe[1].r-stripe[1].b)<.1,'side stripes are light gray: '+JSON.stringify(stripe));
 assert(panel&&panel[1].r<.15&&skirt&&skirt[1].r<.1,'front panel and coupler recess are dark');
 assert(windshield&&windshield[1].transparent&&windshield[1].opacity<.8&&windshield[1].opacity>.05,'the windshield glass is tinted and translucent: '+JSON.stringify(windshield));

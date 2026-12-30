@@ -37,3 +37,17 @@ Los archivos propios son `dist/models/NM73_cabina.glb.gz` y `dist/models/NM73_in
 ## Pruebas
 
 `scripts/verificar_nm73_taller327.cjs` (navegador, sin dibujar): siete trenes en el patio con el NM-73 y su línea, grupos de piezas, piezas y materiales propios, ningún nombre del NM-83A o del NE-92 en el modelo, despiece, coche intermedio sin cabina, aviso al conducir y al observar, y cambio entre modelos. Se ajustaron `verificar_ne92_taller321.cjs` y `verificar_exploracion195.cjs` a siete trenes. Todo se comprobó con render por software, sin GPU ni medición de cuadros por segundo.
+
+
+## Revisión 328: detalles
+
+Se revisó el modelo de cerca, pieza por pieza, contra las fotos y el despiece. Cambios en `scripts/build-nm73-taller327.py`:
+
+- Los pilares que parten cada ventana pasan de 9 a 22 cm, con un filete negro de hule a cada lado, y se recortan a la altura del marco. Antes la cara interior del pilar se veía naranja desde dentro; ahora lleva una placa crema como las paredes.
+- La ventana es un poco más ancha y más baja (1.10 x 1.04 m) antes de partirla.
+- El marco del frente baja de gris casi blanco a gris muy claro, que es lo que muestran las fotos con luz de patio.
+- El parabrisas se inclina unos 6° en lugar de 4° y hay una junta oscura entre el marco y el faldón naranja.
+- La cinta de la parte alta del parabrisas es azul claro con degradado (más opaca arriba, translúcida abajo).
+- La puerta de cabina lleva por dentro un forro azul con ventana de esquinas redondeadas, igual que en el NE-92. Sale de una sola foto (la cabina de la unidad 581); no se tomó como dato de las demás unidades.
+
+Se mantienen los límites de la revisión 327. Módulos con sufijo `?v=347` (`scripts/sync-runtime347.py`), activos del NM-73 con `?v=328`. Comprobado con render por software, sin GPU ni medición de cuadros por segundo.
