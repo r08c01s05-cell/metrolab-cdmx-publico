@@ -34,9 +34,9 @@ assert.equal(info.disabled.body,false);
 const own=await names();
 for(const piece of['Laca bermellon carroceria MP68','Banda baja de carroceria MP68','Suciedad leve MP68','Juntas del techo MP68','Pintura gris claro del techo MP68',
   'Faldon del frente MP68','Piel del frente MP68','Hueco bajo el frente MP68','Parabrisas oscuro MP68','Vidrio del parabrisas MP68','Marco del parabrisas MP68','Burlete del parabrisas MP68',
-  'Faros MP68','Pantalla de destino MP68','Placa del numero MP68','Luces de posicion MP68','Rejillas laterales MP68','Rejillas superiores MP68','Puerta de cabina MP68',
+  'Faros MP68','Pantalla de destino MP68','Placa del numero MP68','Luces de posicion MP68','Placa de faros MP68','Marco de la placa MP68','Numero pintado MP68','Reflejo del parabrisas MP68','Limpiaparabrisas MP68','Defensa del frente MP68','Detalles de cabina MP68','Rejillas laterales MP68','Rejillas superiores MP68','Puerta de cabina MP68',
   'Forro azul de puerta de cabina MP68'])assert(own.some(n=>n.includes(piece)),'MP-68 piece present: '+piece);
-for(const piece of['Rejillas superiores MP68','Puerta de cabina MP68','Forro azul de puerta de cabina MP68'])assert(own.filter(n=>n.includes(piece)).length>=2,piece+' on both sides');
+for(const piece of['Rejillas superiores MP68','Puerta de cabina MP68','Forro azul de puerta de cabina MP68','Detalles de cabina MP68'])assert(own.filter(n=>n.includes(piece)).length>=2,piece+' on both sides');
 assert(!own.some(n=>/Bandera blanco/.test(n)),'the L8 flag box is gone');
 assert(!own.some(n=>/Cerradura_testero_L8|Cerradura testero L8/.test(n)),'no lock nodes survive');
 assert(!own.some(n=>/NM83A|NE92|NM73/.test(n)),'no NM83A, NE92 or NM73 named piece leaks into the MP-68');
@@ -45,7 +45,7 @@ assert(own.filter(n=>/interior__Piso/i.test(n)).every(n=>/Piso gris antideslizan
 const finish=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material)){out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,opacity:m.opacity,transparent:m.transparent,metal:m.metalness,rough:m.roughness,emissive:m.emissive?m.emissive.r:0,coat:m.clearcoat||0,map:!!m.map,user:o.name};}});return out;});
 const find=re=>Object.entries(finish).find(([k])=>re.test(k));
 const roof=find(/^Pintura gris claro del techo MP68/),body=find(/^Laca bermellon de carroceria MP68/),windshield=find(/^Tinte oscuro de parabrisas MP68/),door=find(/^Pintura gris de puerta MP68/),
-  frame=find(/^Marco plateado del parabrisas MP68/),skirt=find(/^Faldon oscuro del frente MP68/),seat=find(/^Asiento polimero azul verdoso/),back=find(/^Respaldo crema de asiento MP68/),
+  frame=find(/^Filete plateado del parabrisas MP68/),skirt=find(/^Faldon oscuro del frente MP68/),seat=find(/^Asiento polimero azul verdoso/),back=find(/^Respaldo crema de asiento MP68/),
   floor=find(/^Piso azul antideslizante/),wall=find(/^Panel interior azul grisaceo MP68/);
 assert(roof&&roof[1].r>.45&&Math.abs(roof[1].r-roof[1].b)<.12,'roof is a light neutral gray: '+JSON.stringify(roof));
 assert(body&&body[1].r>.85&&body[1].g<.25&&body[1].b<.1,'body keeps the red-orange lacquer: '+JSON.stringify(body));
@@ -59,7 +59,7 @@ assert(back&&back[1].r>.5&&back[1].r>back[1].b*1.1,'seat backs are cream: '+JSON
 assert(floor&&floor[1].b>floor[1].r,'floor tint is blue-gray: '+JSON.stringify(floor));
 assert(wall&&wall[1].b>wall[1].r*1.1&&wall[1].r>.35,'interior walls are pale blue-gray: '+JSON.stringify(wall));
 assert(!Object.keys(finish).some(k=>/Verde Línea 8|Franja verde limón|verde moldeado|lima NM83A|Pintura naranja exterior|Franja del color/.test(k)),'no L8 green or leftover paint material');
-for(const name of['Placa numero frente MP68','Pantalla de destino MP68','Rejilla de ventilacion superior MP68'])assert(finish[name]&&finish[name].map,'front lettering and louvers carry their drawn texture: '+name);
+for(const name of['Placa numero frente MP68','Pantalla de destino MP68','Rejilla de ventilacion superior MP68','Numero pintado del frente MP68','Reflejo del parabrisas MP68'])assert(finish[name]&&finish[name].map,'front lettering and louvers carry their drawn texture: '+name);
 console.log('332 PASS MP-68 groups',JSON.stringify(info.groups));
 
 // 3. Exploded view works and preserves triangles.
@@ -83,6 +83,13 @@ assert(!inner.some(n=>/^Barra respaldo|Marcas del piso|Cintas grises|Pilares de 
 assert(!inner.some(n=>/NM83A|NE92|NM73/.test(n)),'no NM83A, NE92 or NM73 named piece in the intermediate car');
 const mats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,metal:m.metalness,emissive:m.emissive?m.emissive.r:0,eg:m.emissive?m.emissive.g:0,eb:m.emissive?m.emissive.b:0};});return out;});
 assert(mats['Arco cromado de respaldo MP68']&&mats['Arco cromado de respaldo MP68'].metal>.3,'arches read as chrome');
+for(const piece of['Travesanos y abrazaderas MP68','Jambas cromadas de puerta MP68'])assert(inner.some(n=>n.includes(piece)),'interior detail present: '+piece);
+const detail=inner.filter(n=>n.includes('Detalle de asiento MP68')).length;assert(detail>=28&&detail%28===0,'every one of the 28 seat shells carries the same detail mesh (frame, panels and rims; one three.js mesh per primitive): '+detail);
+assert(inner.filter(n=>n.includes('Jambas cromadas de puerta MP68')).length>=2,'chrome door jambs on both sides');
+assert(mats['Marco metalico de respaldo MP68']&&mats['Marco metalico de respaldo MP68'].metal>.3&&mats['Marco metalico de respaldo MP68'].r>.6,'seat-back frames are light metal');
+assert(mats['Panel acolchado de asiento MP68']&&mats['Panel acolchado de asiento MP68'].b>mats['Panel acolchado de asiento MP68'].r*2,'seat panels are teal');
+assert(mats['Panel crema de respaldo MP68']&&mats['Panel crema de respaldo MP68'].r>mats['Panel crema de respaldo MP68'].b,'seat-back panels are cream');
+assert(mats['Zocalo crema de pared MP68']&&mats['Zocalo crema de pared MP68'].r>mats['Zocalo crema de pared MP68'].b*1.1,'the lower wall is cream');
 assert(mats['Tubo lustroso de pasillo MP68']&&mats['Tubo lustroso de pasillo MP68'].r>.45,'poles are light stainless, not black');
 assert(mats['Difusor opalino estriado141'].emissive>.3&&mats['Difusor opalino estriado141'].eb>=mats['Difusor opalino estriado141'].emissive,'luminaires are cool white');
 assert(mats['Friso gris azulado interior MP68']&&mats['Friso gris azulado interior MP68'].r>.15,'ceiling flanks are slate gray');
