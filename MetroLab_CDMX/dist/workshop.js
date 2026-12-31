@@ -11,10 +11,10 @@ import {createMetroEnvironment} from './metro-render.js?v=348';
 import {motorBench90,motorDescription90,motorEvidence94} from './motor-runtime90.js?v=111';
 import {motorPartMatrix90} from './motor-view90.js';
 import {requestStudy89} from './study-context89.js';
-import {trainAsset,depotEnvironment} from './depot86.js?v=352';
-import{FORMATION9,CAR_TYPES,carReference,TECHNICAL_REFERENCE}from'./train-formation.js?v=64';import{CAB_PLUS_X,NM02_EMPTY_PARTS,partInfo314,carScope314,carEquipment314}from'./nm02-taller314.js?v=333';import{NO_LOCKS315,entryBlock315}from'./nm83a-taller315.js?v=351';import * as THREE from 'three';import{WorkshopNavigation}from'./workshop-navigation.js?v=61';import{OrbitControls}from'./vendor/OrbitControls.js';import{GLTFLoader}from'./vendor/GLTFLoader.js';import{MODELS,PARTS,CASES,partCategory}from'./workshop-core.js?v=351';
+import {trainAsset,depotEnvironment} from './depot86.js?v=353';
+import{FORMATION9,CAR_TYPES,carReference,TECHNICAL_REFERENCE}from'./train-formation.js?v=64';import{CAB_PLUS_X,NM02_EMPTY_PARTS,partInfo314,carScope314,carEquipment314}from'./nm02-taller314.js?v=333';import{NO_LOCKS315,entryBlock315}from'./nm83a-taller315.js?v=353';import * as THREE from 'three';import{WorkshopNavigation}from'./workshop-navigation.js?v=61';import{OrbitControls}from'./vendor/OrbitControls.js';import{GLTFLoader}from'./vendor/GLTFLoader.js';import{MODELS,PARTS,CASES,partCategory}from'./workshop-core.js?v=353';
 import{LESSONS,STAGES,GuidedMaintenance}from'./maintenance-course.js?v=78';
-import{mountHandsMaintenance}from'./maintenance-hands-ui.js?v=352';
+import{mountHandsMaintenance}from'./maintenance-hands-ui.js?v=353';
 import{pocketLeaf237,leafKey237}from'./door-pocket237.js?v=237';
 const $=id=>document.getElementById(id);let model='NM22',unit='cabina',carIndex=0,mode='explore',viewer,selected='body',request=0;const exercise=new GuidedMaintenance();let maintenanceTimer=0,maintenanceRun=0;
 function setText(id,text){$(id).textContent=text;}
