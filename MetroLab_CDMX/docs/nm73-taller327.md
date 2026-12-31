@@ -55,3 +55,7 @@ Se mantienen los límites de la revisión 327. Módulos con sufijo `?v=347` (`sc
 ## Revisión 335: frente continuo
 
 La cabina del NM-73 se reconstruyó con `scripts/build-frentes-nm73-ne92-335.py` (ver `docs/mp68-taller332.md`, sección Revisión 335): la parte alta del frente sigue la corona del techo, la cuña llega hasta arriba, se quitan los paneles interiores y los tubos que asomaban.
+
+## Revisión 337: ventiladores del cielo
+
+La foto de referencia muestra un recuadro amarillo con dos tornillos dentro de un marco crema, un plato circular con cuatro aros escalonados, malla romboidal negra al fondo, varillas radiales, una tapa central en forma de copa y hollín en la parte baja de los aros. El NM-73 tenía una imagen plana gris heredada del NE-92 que tapaba el difusor de la Línea 8. `scripts/build-ventiladores-nm73-337.py` retira esa imagen, la caja gris y el difusor L8 de cada bahía y modela el ventilador en 3D con texturas ligeras (paleta reducida, unos 45 KB en total por coche). Las medidas son aproximadas: el recuadro mide 0.46 m, el aro exterior 0.32 m de diámetro y la tapa 0.08 m, tomando los tubos de aluminio de la foto como escala. Los otros trenes conservan su ventilación. Las imágenes se revisaron con render por software; no se verificó en GPU.
