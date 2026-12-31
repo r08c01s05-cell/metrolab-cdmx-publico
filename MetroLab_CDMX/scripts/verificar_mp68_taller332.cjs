@@ -67,6 +67,19 @@ const hole=await page.evaluate(()=>{const root=inspection314.root;root.updateMat
 assert(hole.skin>=1,'the front skin mesh is present');
 assert.equal(hole.inside,0,'the windshield opening is really open: no skin triangle inside it ('+JSON.stringify(hole)+')');
 console.log('334 PASS windshield opening',JSON.stringify(hole));
+const front=await page.evaluate(()=>{const root=inspection314.root;root.updateMatrixWorld(true);const V=root.position.constructor,inv=root.matrixWorld.clone().invert(),out={roofX:9,panelX:9,rods:0,crownWidth:0};
+  root.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,v=new V();let minX=9,crown=0;
+    for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).applyMatrix4(inv);minX=Math.min(minX,v.x);if(v.y>3.69)crown=Math.max(crown,Math.abs(v.z));}
+    const n=o.name+' '+(o.parent?o.parent.name:'');
+    if(/Pintura[_ ]gris[_ ]claro[_ ]del[_ ]techo/.test(n))out.roofX=Math.min(out.roofX,minX);
+    if([].concat(o.material).some(m=>/^(Panel interior azul grisaceo|Zocalo crema de pared) MP68/.test(m.name)))out.panelX=Math.min(out.panelX,minX);
+    if(/Pasamanos[_ ]acero[_ ]pulido/.test(n))out.rods++;
+    if(/Piel[_ ]del[_ ]frente/.test(n))out.crownWidth=Math.max(out.crownWidth,crown);});return out;});
+assert(front.roofX>-7.85,'335: the roof starts where the flat side ends, so it no longer overhangs the nose: '+JSON.stringify(front));
+assert(front.panelX<9&&front.panelX>-7.95,'335: the interior wall panels do not poke out of the nose wedge: '+JSON.stringify(front));
+assert.equal(front.rods,0,'335: no floating chrome rods beside the nose');
+assert(front.crownWidth>.6,'335: the top of the front skin follows the roof crown instead of closing into a narrow arch: '+JSON.stringify(front));
+console.log('335 PASS continuous front',JSON.stringify(front));
 console.log('332 PASS MP-68 groups',JSON.stringify(info.groups));
 
 // 3. Exploded view works and preserves triangles.

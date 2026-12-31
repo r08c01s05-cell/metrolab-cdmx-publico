@@ -51,3 +51,7 @@ Se revisó el modelo de cerca, pieza por pieza, contra las fotos y el despiece. 
 - La puerta de cabina lleva por dentro un forro azul con ventana de esquinas redondeadas, igual que en el NE-92. Sale de una sola foto (la cabina de la unidad 581); no se tomó como dato de las demás unidades.
 
 Se mantienen los límites de la revisión 327. Módulos con sufijo `?v=347` (`scripts/sync-runtime347.py`), activos del NM-73 con `?v=328`. Comprobado con render por software, sin GPU ni medición de cuadros por segundo.
+
+## Revisión 335: frente continuo
+
+La cabina del NM-73 se reconstruyó con `scripts/build-frentes-nm73-ne92-335.py` (ver `docs/mp68-taller332.md`, sección Revisión 335): la parte alta del frente sigue la corona del techo, la cuña llega hasta arriba, se quitan los paneles interiores y los tubos que asomaban.
