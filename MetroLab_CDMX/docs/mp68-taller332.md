@@ -60,4 +60,18 @@ Asientos (28 carcasas, sin duplicar la malla: el detalle es una sola malla colga
 
 Interior: piso con brillo suave, zócalo crema bajo las ventanas (el resto de la pared sigue azul grisáceo) y jambas cromadas a los lados de cada puerta de pasajeros.
 
-Lo que sigue sin modelarse: las variantes de pintura, el número lateral, la cabina por dentro, bogies y equipo bajo caja. La forma de los chaflanes, el tamaño de los faros y de las placas son aproximados a partir de las fotos. Las comprobaciones se hicieron con render por software (SwiftShader), sin GPU ni medición de cuadros por segundo.
+Lo que sigue sin modelarse tras la 333: las variantes de pintura, el número lateral, la cabina por dentro, bogies y equipo bajo caja (la 334 resuelve parte de la cabina). La forma de los chaflanes, el tamaño de los faros y de las placas son aproximados a partir de las fotos. Las comprobaciones se hicieron con render por software (SwiftShader), sin GPU ni medición de cuadros por segundo.
+
+## Revisión 334: cabina visible por el parabrisas, enganche y lentes
+
+Se agregó `scripts/build-mp68-cabina334.py`, que carga el constructor de la 333 y escribe los mismos GLB (`MP68_cabina` y `MP68_intermedio`; el intermedio no cambia). Uso, desde `MetroLab_CDMX`: `python3 scripts/build-mp68-cabina334.py`.
+
+- Parabrisas abierto: hasta la 333 el vidrio era una capa pegada sobre la piel naranja del frente y un fondo oscuro la escondía. Ahora la piel tiene un hueco exacto (filas y columnas nuevas en el borde del vidrio) y se quitó el fondo oscuro; el vidrio teñido tiene opacidad 0.26. Desde fuera se ve el interior, como en las fotos de las unidades 069 y 098.
+- Cabina por dentro (solo el coche con cabina): tabique azul grisáceo detrás del pupitre con ventanilla de marco cromado y hoja de puerta hacia el salón, forro claro de techo y una lámpara encendida. El pupitre sigue siendo el del NM-79; sus cotas no se tocaron.
+- Enganche delantero: cabeza de acero con ojal, soporte y dos mangueras de aire. Cubre el bloque negro que traía el modelo base.
+- Luces de posición del frente con lente claro dentro del marco oscuro (foto de la unidad 098).
+- La prueba `scripts/verificar_mp68_taller332.cjs` revisa las piezas nuevas y que ningún triángulo de la piel quede dentro del hueco del parabrisas.
+
+Datos de línea (compendio de la clase 7EV1, informe de las Líneas 4 y 5, pp. 74 a 78, trabajo de alumnos y no ficha del fabricante): en la Línea 5 el MP-68 va en trenes de nueve carros, con cuatro motores de 110 kW por carro motriz y 2 640 kW por tren. El mismo informe da 17.18 m para el carro con cabina y 16.18 m para los demás (147.6 m en total), mientras que el simulador usa un paso de 16.7 m por carro (unos 150 m). No se cambió: las cotas de los andenes dependen de ese paso.
+
+Sin modelar todavía: asiento del conductor, bogies y equipo bajo caja propios del MP-68, variantes de pintura, número lateral. La cabina es aproximada: sale de fotos y de la geometría del modelo base, no de un plano. Comprobado con render por software (SwiftShader), sin GPU ni medición de cuadros por segundo.

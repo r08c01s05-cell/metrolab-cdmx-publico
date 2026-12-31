@@ -33,8 +33,8 @@ assert.equal(info.disabled.locks,true,'locks button disabled');
 assert.equal(info.disabled.body,false);
 const own=await names();
 for(const piece of['Laca bermellon carroceria MP68','Banda baja de carroceria MP68','Suciedad leve MP68','Juntas del techo MP68','Pintura gris claro del techo MP68',
-  'Faldon del frente MP68','Piel del frente MP68','Hueco bajo el frente MP68','Parabrisas oscuro MP68','Vidrio del parabrisas MP68','Marco del parabrisas MP68','Burlete del parabrisas MP68',
-  'Faros MP68','Pantalla de destino MP68','Placa del numero MP68','Luces de posicion MP68','Placa de faros MP68','Marco de la placa MP68','Numero pintado MP68','Reflejo del parabrisas MP68','Limpiaparabrisas MP68','Defensa del frente MP68','Detalles de cabina MP68','Rejillas laterales MP68','Rejillas superiores MP68','Puerta de cabina MP68',
+  'Faldon del frente MP68','Piel del frente MP68','Hueco bajo el frente MP68','Vidrio del parabrisas MP68','Marco del parabrisas MP68','Burlete del parabrisas MP68',
+  'Faros MP68','Pantalla de destino MP68','Placa del numero MP68','Luces de posicion MP68','Placa de faros MP68','Marco de la placa MP68','Numero pintado MP68','Reflejo del parabrisas MP68','Limpiaparabrisas MP68','Defensa del frente MP68','Detalles de cabina MP68','Enganche delantero MP68','Lentes de luces de posicion MP68','Tabique de cabina MP68','Marco de ventanilla de tabique MP68','Vidrio de ventanilla de tabique MP68','Puerta del tabique de cabina MP68','Forro de techo de cabina MP68','Lampara de cabina MP68','Rejillas laterales MP68','Rejillas superiores MP68','Puerta de cabina MP68',
   'Forro azul de puerta de cabina MP68'])assert(own.some(n=>n.includes(piece)),'MP-68 piece present: '+piece);
 for(const piece of['Rejillas superiores MP68','Puerta de cabina MP68','Forro azul de puerta de cabina MP68','Detalles de cabina MP68'])assert(own.filter(n=>n.includes(piece)).length>=2,piece+' on both sides');
 assert(!own.some(n=>/Bandera blanco/.test(n)),'the L8 flag box is gone');
@@ -60,6 +60,13 @@ assert(floor&&floor[1].b>floor[1].r,'floor tint is blue-gray: '+JSON.stringify(f
 assert(wall&&wall[1].b>wall[1].r*1.1&&wall[1].r>.35,'interior walls are pale blue-gray: '+JSON.stringify(wall));
 assert(!Object.keys(finish).some(k=>/Verde Línea 8|Franja verde limón|verde moldeado|lima NM83A|Pintura naranja exterior|Franja del color/.test(k)),'no L8 green or leftover paint material');
 for(const name of['Placa numero frente MP68','Pantalla de destino MP68','Rejilla de ventilacion superior MP68','Numero pintado del frente MP68','Reflejo del parabrisas MP68'])assert(finish[name]&&finish[name].map,'front lettering and louvers carry their drawn texture: '+name);
+const hole=await page.evaluate(()=>{const root=inspection314.root;root.updateMatrixWorld(true);const V=root.position.constructor,inv=root.matrixWorld.clone().invert();let skin=0,inside=0;
+  root.traverse(o=>{if(!o.isMesh||!/Piel_del_frente|Piel del frente/.test(o.name))return;skin++;const p=o.geometry.attributes.position,ix=o.geometry.index,count=ix?ix.count:p.count,v=[new V(),new V(),new V()];
+    for(let i=0;i<count;i+=3){const c=new V();for(let k=0;k<3;k++){v[k].fromBufferAttribute(p,ix?ix.getX(i+k):i+k).applyMatrix4(o.matrixWorld).applyMatrix4(inv);c.add(v[k]);}c.multiplyScalar(1/3);
+      if(Math.abs(c.z)<.73&&c.y>2.32&&c.y<3.26&&c.x<-8)inside++;}});return{skin,inside};});
+assert(hole.skin>=1,'the front skin mesh is present');
+assert.equal(hole.inside,0,'the windshield opening is really open: no skin triangle inside it ('+JSON.stringify(hole)+')');
+console.log('334 PASS windshield opening',JSON.stringify(hole));
 console.log('332 PASS MP-68 groups',JSON.stringify(info.groups));
 
 // 3. Exploded view works and preserves triangles.
