@@ -49,7 +49,7 @@ const roof=find(/^Pintura gris claro del techo MP68/),body=find(/^Laca bermellon
   floor=find(/^Piso azul antideslizante/),wall=find(/^Panel interior azul grisaceo MP68/);
 assert(roof&&roof[1].r>.45&&Math.abs(roof[1].r-roof[1].b)<.12,'roof is a light neutral gray: '+JSON.stringify(roof));
 assert(body&&body[1].r>.85&&body[1].g<.25&&body[1].b<.1,'body keeps the red-orange lacquer: '+JSON.stringify(body));
-assert(body[1].map&&body[1].coat>.3&&body[1].rough<.45,'the lacquer carries a texture, a clear coat and a glossy finish: '+JSON.stringify(body));
+assert(body[1].map&&body[1].coat>.1&&body[1].coat<.4&&body[1].rough>.35&&body[1].rough<.7,'the lacquer carries a texture and is a semi-gloss enamel with a light clear coat (336): '+JSON.stringify(body));
 assert(door&&door[1].r>.3&&door[1].r<.8&&Math.abs(door[1].r-door[1].b)<.1,'door leaves are silver-gray: '+JSON.stringify(door));
 assert(frame&&frame[1].r>.5&&frame[1].r<.9&&frame[1].b>=frame[1].r,'the windshield frame is silver: '+JSON.stringify(frame));
 assert(skirt&&skirt[1].r<.15&&skirt[1].b>=skirt[1].r,'the front skirt is a very dark blue-gray: '+JSON.stringify(skirt));

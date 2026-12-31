@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {installFx312} from './visual-effects312.js?v=312';
+import {installFx312} from './visual-effects312.js?v=355';
 const PIECES=new Set(['cover','obstacle','wheel','fuse','newFuse','newWheel','plug']);
 const DESTINATIONS={cover:['tray','coverSeat'],obstacle:['tray'],wheel:['tray'],fuse:['tray'],newFuse:['fuseSocket'],newWheel:['wheelHub'],plug:['port']};
 export function makeRepairRig(id){

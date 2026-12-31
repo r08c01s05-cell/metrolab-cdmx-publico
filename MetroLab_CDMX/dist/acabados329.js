@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-// Acabados de los trenes (329). Solo se aplica a modelos de tren (los que pasan por enhanceMetroMaterials y marcan userData.trainFinish329),
+import {bindWeather336} from './desgaste336.js?v=355';
+// Acabados de los trenes (329, pintura semibrillante con desgaste desde la 336). Solo se aplica a modelos de tren (los que pasan por enhanceMetroMaterials y marcan userData.trainFinish329),
 // no a andenes, personajes ni equipos. Cada regla busca parecerse a lo que se ve en un tren real:
-//  - Pintura de carrocería: esmalte con capa transparente de brillo alto y poca rugosidad, con un toque metálico en el pigmento.
+//  - Pintura de carrocería: esmalte semibrillante (poca capa transparente, rugosidad media, sin metal) con el desgaste de desgaste336.js.
 //  - Acero cepillado, cromo y molduras pulidas: más reflejo del entorno y rugosidad más baja; el acero oscuro no se queda negro.
 //  - Vidrios: translúcidos de frente y más reflectantes en ángulos rasantes (efecto Fresnel), con tinte propio.
 // Los valores son puntos de partida ajustados a ojo; la verificación es en software (sin GPU) y no mide fotorrealismo ni fluidez.
@@ -80,12 +81,13 @@ export function trainFinish329(m,kind,original){
  if(kind==='cast'){m.envMapIntensity=.8;t.finish329='cast';m.needsUpdate=true;return m;}
  if(kind==='copper'){m.roughness=m.roughnessMap?.72:Math.min(m.roughness,.26);m.envMapIntensity=1.1;t.finish329='copper';m.needsUpdate=true;return m;}
  if((kind==='paint'||BODY_PAINT.test(n))&&kind!=='seat'&&!/asiento|butaca|banca/.test(n)&&m.isMeshPhysicalMaterial&&!/pupitre|alarma|equipo|cabina147|luminaria/.test(n)){
-  const body=/laca|naranja|bermellon|esmalte|pintura exterior|pintura (?:plata|blanca)/.test(n);
-  m.clearcoat=Math.max(m.clearcoat||0,body?.95:.7);m.clearcoatRoughness=body?.05:.09;
-  if(body){m.roughnessMap=null;m.roughness=.26;}else if(m.roughnessMap)m.roughness=.7;else m.roughness=Math.min(m.roughness,.32);   // la laca de carrocería queda lisa: el brillo lo da la capa transparente
-  m.metalness=Math.max(m.metalness,body?.16:.1);m.envMapIntensity=body?1.2:1.0;
-  if(!body&&luminance(m.color)>.5){m.clearcoat=.4;m.envMapIntensity=.75;}   // pinturas claras (puertas): con más brillo se ven blancas
+  // 336: la laca salía como plástico (capa transparente casi total, rugosidad baja, pigmento metálico y el mismo tono en todo el costado).
+  // Esmalte semibrillante: poca capa transparente, rugosidad media, sin metal; el desgaste (desgaste336.js) rompe la uniformidad.
+  const body=/laca|naranja|bermellon|esmalte|pintura exterior|pintura (?:plata|blanca)/.test(n),roof=/techo/.test(n);
+  if(body){m.clearcoat=.24;m.clearcoatRoughness=.22;m.roughnessMap=null;m.roughness=.46;m.metalness=0;m.envMapIntensity=.8;}
+  else{m.clearcoat=roof?.05:.10;m.clearcoatRoughness=.34;if(m.roughnessMap)m.roughness=.85;else m.roughness=roof?.62:.55;m.metalness=roof?.02:.05;m.envMapIntensity=roof?.7:.78;}
   m.clearcoatNormalScale?.setScalar(.012);if(m.normalMap&&!t.grain329){m.normalScale.multiplyScalar(.4);t.grain329=true;}   // la pintura de tren es lisa: se baja el grano de cáscara de naranja
+  bindWeather336(m,roof?'roof':body?'body':'door');   // el techo se ensucia por arriba (coordenadas x, z), no por altura
   t.finish329=body?'body-paint':'paint';m.needsUpdate=true;return m;
  }
  return m;

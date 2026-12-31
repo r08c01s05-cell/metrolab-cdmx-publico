@@ -47,7 +47,7 @@ export const ACES_GAIN312=0.85;
 const materialUniforms={fxRimOn312:{value:settings.rim?1:0},fxSssOn312:{value:settings.sss?1:0}};
 // rim: intensidad de la luz de borde (relativa a la luz ambiente de la escena). sss: translucidez en la banda del terminador.
 const MATERIAL_FX={
- paint:{rim:.30,sss:0},cloth:{rim:.22,sss:.16,tint:'albedo'},seat:{rim:.22,sss:.16,tint:'albedo'},canvas:{rim:.20,sss:.18,tint:'albedo'},
+ paint:{rim:.16,sss:0},cloth:{rim:.22,sss:.16,tint:'albedo'},seat:{rim:.22,sss:.16,tint:'albedo'},canvas:{rim:.20,sss:.18,tint:'albedo'},
  rubber:{rim:.12,sss:.05,tint:'albedo'},skin:{rim:.32,sss:.55,tint:'skin'},hair:{rim:.28,sss:0},leather:{rim:.20,sss:.06,tint:'albedo'},panel:{rim:.10,sss:0}
 };
 const bound=new WeakSet();

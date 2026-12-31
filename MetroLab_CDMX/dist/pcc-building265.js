@@ -3,7 +3,7 @@
 // de equipo salen de las diapositivas «Edificio del P.C.C. 1» del material del curso (METRO 7EM1).
 // Las medidas y el acomodo dentro de cada piso son ilustrativos: el material da listas, no planos.
 import * as THREE from 'three';
-import {installFx312} from './visual-effects312.js?v=312';
+import {installFx312} from './visual-effects312.js?v=355';
 import {design290,prepareNight290,setNight290,NOTE290} from './pcc-design290.js?v=290';
 import {staffPcc296} from './personal-pcc296.js?v=314';
 export const SOURCE265='Material del curso de Tracción Eléctrica, presentación METRO 7EM1: «Edificio del P.C.C. 1», subestación Buen Tono de 85/15 kV y diagrama unifilar de la subestación de alumbrado y fuerza del P.C.C. 2.';
@@ -312,7 +312,7 @@ function make(){dialog=doc.createElement('dialog');dialog.id='pcc265-dialog';dia
    requestAnimationFrame(move);
   });
   try {
-   const [{mountControl277}]=await Promise.all([import('./pcc-centro277.js?v=331'),flight]);
+   const [{mountControl277}]=await Promise.all([import('./pcc-centro277.js?v=355'),flight]);
    request.signal.throwIfAborted();
    control=await mountControl277(center,{signal:request.signal,onBack(){clearControl();layout.hidden=false;view.start();enter.focus();}});
    if(request.signal.aborted){control?.dispose();control=null;return;}

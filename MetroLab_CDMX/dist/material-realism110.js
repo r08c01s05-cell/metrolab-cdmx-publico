@@ -1,6 +1,7 @@
-import {applySurfaceDetail205} from './surface-detail205.js?v=331';
-import {applyMaterialFx312} from './visual-effects312.js?v=312';
-import {trainKind329,trainNeedsPhysical329,trainFinish329} from './acabados329.js?v=348';
+import {addCarFrame336} from './desgaste336.js?v=355';
+import {applySurfaceDetail205} from './surface-detail205.js?v=355';
+import {applyMaterialFx312} from './visual-effects312.js?v=355';
+import {trainKind329,trainNeedsPhysical329,trainFinish329} from './acabados329.js?v=355';
 import * as THREE from 'three';
 import {surfaceMaps124,finishProfiles124,finishUV124} from './surface-finish124.js?v=194';
 const prepared=new WeakSet(),replacements=new WeakMap(),maps=new Map();
@@ -48,5 +49,5 @@ export function refineMaterials110(root,anisotropy=4){let count=0;root.updateMat
  ensureUV(mesh);finishUV124(mesh,kind);if(mesh.geometry.attributes.uv&&!m.transparent&&kind!=='eye'){const detail=textures(kind);if(!m.normalMap&&profile.normal>0){m.normalMap=detail.normal;m.normalScale.setScalar(finishProfiles124[kind].strength);if(m.normalMap.channel===3)mesh.geometry.deleteAttribute('tangent');}if(!m.roughnessMap){m.roughnessMap=detail.rough;m.roughness=1;}if(!m.map&&detail.albedo)m.map=detail.albedo;// Preserve authored AO; albedo variation is not an occlusion map.
 if(profile.coat&&m.isMeshPhysicalMaterial&&!m.clearcoatNormalMap){m.clearcoatNormalMap=detail.normal;m.clearcoatNormalScale.setScalar(kind==='paint'?.065:.025);if(detail.normal.channel===3)mesh.geometry.deleteAttribute('tangent');}}
  }
- if(train329)trainFinish329(m,kind,original);if(m.transparent)m.depthWrite=false;for(const key of['map','normalMap','roughnessMap','metalnessMap','aoMap','clearcoatNormalMap'])if(m[key])m[key].anisotropy=Math.min(8,Math.max(1,anisotropy));m.needsUpdate=true;return m;});mesh.material=Array.isArray(mesh.material)?result:result[0];for(const material of result){applySurfaceDetail205(mesh,material);applyMaterialFx312(mesh,material);}});return count;}
+ if(train329)trainFinish329(m,kind,original);if(m.transparent)m.depthWrite=false;for(const key of['map','normalMap','roughnessMap','metalnessMap','aoMap','clearcoatNormalMap'])if(m[key])m[key].anisotropy=Math.min(8,Math.max(1,anisotropy));m.needsUpdate=true;return m;});mesh.material=Array.isArray(mesh.material)?result:result[0];for(const material of result){applySurfaceDetail205(mesh,material);applyMaterialFx312(mesh,material);}});if(root.userData?.trainFinish329)addCarFrame336(root);return count;}
 export const materialProfiles110=profiles;

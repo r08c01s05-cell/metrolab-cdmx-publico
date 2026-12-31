@@ -60,7 +60,7 @@ const find=re=>Object.entries(finish).find(([k])=>re.test(k));
 const roof=find(/^Pintura gris oxford del techo NE92/),seat=find(/^Asiento polimero azul/),floor=find(/^Piso verde antideslizante/),body=find(/^Laca bermellon de carroceria NE92/),glass=find(/^Tinte oscuro de ventana NE92/),windshield=find(/^Tinte oscuro de parabrisas NE92/);
 assert(roof&&Math.abs(roof[1].r-roof[1].b)<.12&&roof[1].r<.5,'roof is a dark neutral gray (gris oxford): '+JSON.stringify(roof));
 assert(body&&body[1].r>.8&&body[1].g<.3,'body keeps the orange lacquer: '+JSON.stringify(body));
-assert(body[1].map&&body[1].coat>.3&&body[1].rough<.45,'the lacquer carries a texture, a clear coat and a glossy finish: '+JSON.stringify(body));
+assert(body[1].map&&body[1].coat>.1&&body[1].coat<.4&&body[1].rough>.35&&body[1].rough<.7,'the lacquer carries a texture and is a semi-gloss enamel with a light clear coat (336): '+JSON.stringify(body));
 assert(!Object.keys(finish).some(k=>/^Pintura naranja exterior|^Franja del color de la carrocer/.test(k)&&/Laca|Banda baja/.test(finish[k].user)),'wall paint and lower band share the single lacquer material');
 assert(windshield&&windshield[1].transparent&&windshield[1].opacity<.8&&windshield[1].opacity>.05,'the windshield glass is tinted and translucent: '+JSON.stringify(windshield));
 assert(seat&&seat[1].b>seat[1].r*2&&seat[1].b>seat[1].g*1.5,'seats are blue: '+JSON.stringify(seat));
