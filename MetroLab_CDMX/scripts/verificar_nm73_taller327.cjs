@@ -77,7 +77,7 @@ info=await parts();assert.equal(info.groups.cab||0,0);assert.equal(info.disabled
 const seats=await page.evaluate(()=>{let n=0;inspection314.root.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(m=>/^Asiento polimero azul/.test(m.name)))n++;});return n;});
 assert(seats>0,'intermediate car has blue-gray seat meshes: '+seats);
 const inner=await names();
-for(const piece of['Arcos cromados de respaldo NM73','Rejillas circulares de ventilacion NM73','Rejillas rectangulares de ventilacion NM73','Cintas grises NM73','Pilares de ventana NM73'])assert(inner.some(n=>n.includes(piece)),'NM-73 interior or body piece present: '+piece);
+for(const piece of['Arcos cromados de respaldo NM73','Ventilador amarillo del cielo NM73','Rejillas rectangulares de ventilacion NM73','Cintas grises NM73','Pilares de ventana NM73'])assert(inner.some(n=>n.includes(piece)),'NM-73 interior or body piece present: '+piece);
 assert(!inner.some(n=>/^Barra respaldo|Marcas del piso/.test(n)),'NM-79 seat-back bars and NE-92 floor marks are gone');
 assert(!inner.some(n=>/NM83A|NE92/.test(n)),'no NM83A or NE92 named piece in the intermediate car');
 const mats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,metal:m.metalness,emissive:m.emissive?m.emissive.r:0,eg:m.emissive?m.emissive.g:0,eb:m.emissive?m.emissive.b:0};});return out;});
@@ -85,6 +85,11 @@ assert(mats['Arco cromado de respaldo NM73']&&mats['Arco cromado de respaldo NM7
 assert(mats['Tubo lustroso de pasillo NM73']&&mats['Tubo lustroso de pasillo NM73'].r>.45,'poles are light stainless, not black');
 assert(mats['Difusor opalino estriado141'].emissive>.3&&mats['Difusor opalino estriado141'].eb<mats['Difusor opalino estriado141'].emissive,'luminaires are warm');
 assert(mats['Friso gris metalico interior NM73']&&mats['Friso gris metalico interior NM73'].r>.4,'ceiling flanks are metallic gray');
+// 337: the ceiling fans follow the user's photo (yellow square plate, cream frame, four rings, mesh, screws); the flat gray decal and the L8 diffuser are gone from the NM-73.
+assert(inner.filter(n=>n.includes('Ventilador amarillo del cielo NM73')).length>=3,'three yellow ceiling fans per car');
+assert(!inner.some(n=>/Difusor_L8_referencia140|Rejillas circulares de ventilacion|Ventilacion techo39/.test(n)),'no flat gray fan decal, gray box or L8 diffuser left in the NM-73');
+for(const m of['Marco crema del ventilador NM73','Junta oscura del ventilador NM73','Recuadro amarillo del ventilador NM73','Malla del ventilador NM73','Aros amarillos del ventilador NM73','Varillas del ventilador NM73','Tornillos del ventilador NM73'])assert(mats[m],'fan material present: '+m);
+console.log('337 PASS yellow ceiling fans, three per car, no leftover gray decal');
 console.log('327 PASS intermediate car without cab or locks, seats:',seats);
 
 // 5. Driving and observing are declined with a message that names Line 4 and the NM-73; the workshop stays open.
