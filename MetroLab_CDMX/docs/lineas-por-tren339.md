@@ -24,3 +24,20 @@ Prueba: `scripts/verificar_lineas339.mjs`, más las comprobaciones de etiqueta e
 ## Línea 6
 
 Según Wikipedia, la Línea 6 corre con NM-73 y NM-79, que ya están en el simulador; el NM-73 ya muestra "Líneas 4 y 6". La lista de composiciones también da el NC-82 en las Líneas 6 y 9. No se modeló: no hay fotografías ni referencias suyas en el proyecto, y no se inventa un tren sin ellas. Queda pendiente como noveno tren cuando haya imágenes de frente, costado, interior y cabina.
+
+## Línea 7 y trenes que faltan (revisión 340, solo documentación)
+
+La Línea 7 (El Rosario a Barranca del Muerto) corre, según la página de la línea en Wikipedia en inglés, con NM-73BR, NM-79, NM-83A y NM-02. La lista de composiciones en español da lo mismo con otros nombres (NM-73, NM-79, NM-83 y NM-02). Los cuatro ya están en el simulador, así que la Línea 7 no necesita un tren nuevo. El NM-02 ya muestra "Líneas 2 y 7". El NM-73, el NM-79 y el NM-83A circulan en más de dos líneas en esas fuentes y conservan su título.
+
+Un tren relacionado con la Línea 7 no está en el simulador: el NM-16, apodado "toro", construido por CAF y en servicio en la Línea 1 desde 2019. Según Excélsior (16 de diciembre de 2026), el STC planea pasar 10 de esos trenes a la Línea 7; sigue siendo un plan, sin fecha.
+
+Modelos de la lista de composiciones que siguen fuera del simulador:
+
+| Modelo | Líneas según la lista | Nota |
+|---|---|---|
+| NC-82 | 6 y 9 | Pendiente desde la revisión 339 |
+| NM-16 | 1 | Plan de pasarlo a la Línea 7 |
+| FM-86, FM-95A, FE-07 | A | Trenes férreos |
+| FE-10 | 12 | Tren férreo |
+
+Para modelar cualquiera de ellos hacen falta fotografías de referencia (frente, costado, interior y cabina); no se inventa un tren sin ellas.
