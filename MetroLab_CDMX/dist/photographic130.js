@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {visualState105} from './visual-settings105.js?v=105';
-import {installFx312,toneMapping312,ACES_GAIN312} from './visual-effects312.js?v=312';
+import {installFx312,toneMapping312,ACES_GAIN312} from './visual-effects312.js?v=355';
 // ACES filmic con conservación de matiz (revisión 312) o Neutral con ?tono=neutral; instala los efectos de posproceso. Albedo y señalética se mantienen.
 export function photographicRenderer130(renderer,exposure=1,radius=1){renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=toneMapping312();renderer.toneMappingExposure=exposure;installFx312(renderer,{gain:renderer.toneMapping===THREE.ACESFilmicToneMapping?ACES_GAIN312:1,radius});return renderer;}
 export function shadowModel130(root,limit=100){let n=0;root.traverse(o=>{if(!o.isMesh)return;const ms=Array.isArray(o.material)?o.material:[o.material];o.receiveShadow=true;o.castShadow=n<limit&&!ms.some(m=>m.transparent||m.isMeshBasicMaterial||/piso|floor|losa|cubierta|muro|pared|pantalla/i.test(m.name));if(o.castShadow)n++;});return n;}

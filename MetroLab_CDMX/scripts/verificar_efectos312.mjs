@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import {setVisual105} from '../dist/visual-settings105.js?v=105';
-import {installFx312,applyMaterialFx312,inheritMaterialFx312,fxStatus312,fxSettings312,setFx312,toneMapping312,ACES_GAIN312} from '../dist/visual-effects312.js?v=312';
+import {installFx312,applyMaterialFx312,inheritMaterialFx312,fxStatus312,fxSettings312,setFx312,toneMapping312,ACES_GAIN312} from '../dist/visual-effects312.js?v=355';
 
 // 1. ACES con conservación de matiz: la función de three quedó parcheada una sola vez.
 const chunk=THREE.ShaderChunk.tonemapping_pars_fragment;

@@ -49,7 +49,7 @@ const roof=find(/^Pintura gris claro del techo NM73/),seat=find(/^Asiento polime
   stripe=find(/^Cinta gris lateral NM73/),panel=find(/^Panel frontal oscuro NM73/),skirt=find(/^Hueco de enganche oscuro NM73/);
 assert(roof&&roof[1].r>.45&&Math.abs(roof[1].r-roof[1].b)<.12,'roof is a light neutral gray: '+JSON.stringify(roof));
 assert(body&&body[1].r>.85&&body[1].g<.25&&body[1].b<.1,'body keeps the red-orange lacquer: '+JSON.stringify(body));
-assert(body[1].map&&body[1].coat>.3&&body[1].rough<.45,'the lacquer carries a texture, a clear coat and a glossy finish: '+JSON.stringify(body));
+assert(body[1].map&&body[1].coat>.1&&body[1].coat<.4&&body[1].rough>.35&&body[1].rough<.7,'the lacquer carries a texture and is a semi-gloss enamel with a light clear coat (336): '+JSON.stringify(body));
 assert(door&&door[1].r<.35&&door[1].g<.35,'door leaves are dark gray as in the photos: '+JSON.stringify(door));
 assert(frame&&frame[1].r>.6&&frame[1].g>.6&&frame[1].b>.6&&frame[1].r<.85,'the front frame is light gray: '+JSON.stringify(frame));
 assert(stripe&&stripe[1].r>.5&&Math.abs(stripe[1].r-stripe[1].b)<.1,'side stripes are light gray: '+JSON.stringify(stripe));

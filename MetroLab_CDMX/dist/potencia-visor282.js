@@ -1,7 +1,7 @@
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
-import {installFx312} from './visual-effects312.js?v=312';
+import {installFx312} from './visual-effects312.js?v=355';
 import {buildPower282} from './cofre-traccion282.js?v=286';
 import {wave283,symbol283} from './potencia-graficas283.js?v=286';
 
