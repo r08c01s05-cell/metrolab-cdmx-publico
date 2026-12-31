@@ -75,3 +75,17 @@ Se agregó `scripts/build-mp68-cabina334.py`, que carga el constructor de la 333
 Datos de línea (compendio de la clase 7EV1, informe de las Líneas 4 y 5, pp. 74 a 78, trabajo de alumnos y no ficha del fabricante): en la Línea 5 el MP-68 va en trenes de nueve carros, con cuatro motores de 110 kW por carro motriz y 2 640 kW por tren. El mismo informe da 17.18 m para el carro con cabina y 16.18 m para los demás (147.6 m en total), mientras que el simulador usa un paso de 16.7 m por carro (unos 150 m). No se cambió: las cotas de los andenes dependen de ese paso.
 
 Sin modelar todavía: asiento del conductor, bogies y equipo bajo caja propios del MP-68, variantes de pintura, número lateral. La cabina es aproximada: sale de fotos y de la geometría del modelo base, no de un plano. Comprobado con render por software (SwiftShader), sin GPU ni medición de cuadros por segundo.
+
+## Revisión 335: frente continuo
+
+El frente de la revisión 334 se veía como una pieza puesta encima del coche. Había tres causas, medidas sobre el modelo:
+
+- La parte alta de la piel naranja seguía un arco más angosto que la corona del techo (hasta 0.4 m menos a media altura de la curva), así que el techo gris sobresalía como una tapa y la cuña de los chaflanes terminaba a la altura de la cornisa.
+- Los paneles interiores de pared (`wallPos/wallNeg__Panel interior marfil`) llegaban hasta x = -8.2 y asomaban por fuera de la cuña como un pilar gris con líneas.
+- Dos tubos cromados del modelo base (`exterior__Pasamanos acero pulido`) quedaban flotando junto al frente.
+
+`scripts/build-mp68-frente335.py` carga el constructor de la 334 y cambia: el ancho de la piel por encima de z = 3.412 sale de la corona del techo (puntos medidos en el borde delantero del techo, interpolados con PCHIP, con filas extra para que la curva salga redonda y la cima cerrada); el costado plano termina en x = -7.77 a todas las alturas, de modo que la cuña llega hasta arriba; el techo arranca ahí (se adelantan sus vértices delanteros de x = -8.18 a -7.77); se quitan los triángulos de los paneles interiores con centro en x < -7.79 y el nodo de los tubos. Uso, desde MetroLab_CDMX: `python3 scripts/build-mp68-frente335.py`.
+
+`scripts/build-frentes-nm73-ne92-335.py NM73|NE92` aplica los mismos cambios a la cabina del NM-73 y a la del NE-92 (el coche intermedio no cambia). En el NE-92 también se hunden 3 cm los extremos laterales de `Panel frontal gris NE92` para que no sobresalga como lengüeta en la esquina redondeada. El NM-83A y el NM-02 conservan el frente del modelo base y no se tocaron.
+
+Prueba: `scripts/verificar_mp68_taller332.cjs` imprime `335 PASS continuous front` (techo desde x = -7.77, paneles interiores sin pasar de la cuña, sin tubos, piel alta con semiancho mayor de 0.6 m). Las imágenes se revisaron con render por software (SwiftShader); no hay verificación de GPU ni de fotogramas por segundo, y las cotas salen de fotografías, no de planos.

@@ -133,3 +133,7 @@ Aviso para quien edite el piso: `interior-clearance174.js` mide el piso con cual
 Límites. Sigue siendo una sola foto de referencia. El forro azul llega hasta donde empieza el coche de pasajeros; no hay foto de dónde terminaba en el tren real. No se agregó el asiento plegable de la pared (se ve en la foto, pero no hay datos de su posición). El frente de la unidad 44, los bogies y el testero trasero siguen igual que en la revisión 325. Render por software (SwiftShader), sin GPU ni cuadros por segundo.
 
 Versiones: activos `?v=326` (`dist/depot86.js`), módulos `?v=345` (`scripts/sync-runtime345.py`).
+
+## Revisión 335: frente continuo
+
+La cabina del NE-92 se reconstruyó con `scripts/build-frentes-nm73-ne92-335.py` (ver `docs/mp68-taller332.md`, sección Revisión 335): la parte alta del frente sigue la corona del techo, la cuña llega hasta arriba, se quitan los paneles interiores y los tubos que asomaban; además se hunden los extremos del panel frontal gris para que no sobresalgan en la esquina.
