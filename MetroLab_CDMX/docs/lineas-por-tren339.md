@@ -41,4 +41,3 @@ Modelos de la lista de composiciones que siguen fuera del simulador:
 | FE-10 | 12 | Tren férreo |
 
 Para modelar cualquiera de ellos hacen falta fotografías de referencia (frente, costado, interior y cabina); no se inventa un tren sin ellas.
-
