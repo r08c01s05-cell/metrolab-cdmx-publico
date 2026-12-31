@@ -86,10 +86,10 @@ assert(seats>0,'intermediate car has blue seat meshes: '+seats);
 console.log('321 PASS intermediate car without cab or locks, blue seats:',seats);
 // 4b. Interior (323): chrome arches replace the NM-79 seat-back bars, worn yellow marks on the floor, silver poles, warm light and round grilles.
 const inner=await names();
-for(const piece of['Arcos cromados de respaldo NE92','Marcas del piso NE92','Rejillas circulares de ventilacion NE92','Rejillas rectangulares de ventilacion NE92'])assert(inner.some(n=>n.includes(piece)),'NE-92 interior piece present: '+piece);
+for(const piece of['Arcos cromados de respaldo NE92','Marcas del piso NE92','Ventilador del cielo NE92','Rejillas rectangulares de ventilacion NE92'])assert(inner.some(n=>n.includes(piece)),'NE-92 interior piece present: '+piece);
 assert(!inner.some(n=>/^Barra respaldo/.test(n)),'NM-79 seat-back bars are gone');
 const mats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,metal:m.metalness,opacity:m.opacity,transparent:m.transparent,emissive:m.emissive?m.emissive.r:0,user:o.name};});return out;});
-for(const name of['Arco cromado de respaldo NE92','Tubo lustroso de pasillo NE92','Marcas amarillas de piso NE92','Rejilla circular de ventilacion NE92','Rejilla rectangular de ventilacion NE92','Caja gris de difusor NE92'])assert(mats[name],'NE-92 interior material present: '+name);
+for(const name of['Arco cromado de respaldo NE92','Tubo lustroso de pasillo NE92','Marcas amarillas de piso NE92','Recuadro negro del ventilador NE92','Rejilla rectangular de ventilacion NE92'])assert(mats[name],'NE-92 interior material present: '+name);
 assert(mats['Arco cromado de respaldo NE92'].metal>0.3,'arches read as chrome: '+mats['Arco cromado de respaldo NE92'].metal);
 assert(mats['Tubo lustroso de pasillo NE92'].r>0.45,'poles are light stainless, not black: '+mats['Tubo lustroso de pasillo NE92'].r);
 assert(mats['Marcas amarillas de piso NE92'].transparent,'floor marks are blended over the floor');

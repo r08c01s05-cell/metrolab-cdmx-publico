@@ -3,11 +3,11 @@ import {GLTFLoader} from './vendor/GLTFLoader.js';
 
 import {lineFacts,trainCues,fleetClassic279,motorCues,tunnelCues,supplyCues,substationCues,runningCues,steelCues,tractionCues,runningSources,tractionSources,supplySources} from './recorrido-fichas276.js?v=280';
 import {FLOORS265,buildPcc1} from './pcc-building265.js?v=355';
-import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=356';
+import {makeTraction278,mountTrack279} from './recorrido-traccion278.js?v=357';
 
 const trackAsset='models/andenes/L1/L1_02_Zaragoza.glb.gz';
 const substationAsset='models/revision142/subestacion142.glb.gz';
-const intermediate='models/NM22_intermedio.glb.gz?v=330';
+const intermediate='models/NM22_intermedio.glb.gz?v=338';
 
 const pccCues=[
  [0,'Fachada de Buen Tono','El edificio histórico reúne la recepción eléctrica, la distribución y el mando centralizado. La maqueta sube del sótano al sexto piso.',null],
@@ -19,7 +19,7 @@ const pccCues=[
 export const chapters = [
  {title:'De Pantitlán a Observatorio', label:'Línea 1', duration:20, color:'#fd79ac', facts:lineFacts[1], text:'Zaragoza abre el recorrido. La estación permite reconocer la disposición de las vías, los andenes laterales y los accesos.', path:'models/andenes/L1/L1_02_Zaragoza.glb.gz', cut:'station', shot:[.74,.45,.58,.38,.34,.42]},
  {title:'De Garibaldi a Constitución', label:'Línea 8', duration:20, color:'#74dba1', facts:lineFacts[8], text:'En Coyuya, el puente y la cubierta escalonada distinguen la estación desde la avenida. El corte muestra el andén central entre las vías.', source:'coyuya', cut:'surface', shot:[-.72,.47,.67,-.35,.35,.48]},
- {title:'El tren en movimiento', label:'Tren NM-22', duration:25, color:'#ffae74', cues:trainCues, path:'models/NM22_cabina.glb.gz?v=330', moving:true, shot:[.73,.3,1.47,.16,.23,1.25]},
+ {title:'El tren en movimiento', label:'Tren NM-22', duration:25, color:'#ffae74', cues:trainCues, path:'models/NM22_cabina.glb.gz?v=338', moving:true, shot:[.73,.3,1.47,.16,.23,1.25]},
  ...['NM79','MP82'].map(id=>{
   const name=id.replace(/([A-Z]+)(\d+)/,'$1-$2');
   return {title:`${name} · tracción clásica`,label:`Tren ${name}`,duration:30,color:'#ffae74',
@@ -130,7 +130,7 @@ export async function buildChapter(chapter,signal) {
  } else if(chapter.source==='supply') {
   const [{construirMaqueta},{tramosDeAlimentacion,observacionTransmision},{prepararSubestacionGLB,prepararTrenGLB},substation,train] = await Promise.all([
    import('./alimentacion/escena-3d.js?v=284'),import('./alimentacion/circuito-3d.js?v=284'),
-   import('./alimentacion/modelos-glb.js?v=280'),loadModel(substationAsset,signal),loadModel('models/NM22_cabina.glb.gz?v=330',signal)
+   import('./alimentacion/modelos-glb.js?v=280'),loadModel(substationAsset,signal),loadModel('models/NM22_cabina.glb.gz?v=338',signal)
   ]);
   signal.throwIfAborted();
   model=new Three.Group();

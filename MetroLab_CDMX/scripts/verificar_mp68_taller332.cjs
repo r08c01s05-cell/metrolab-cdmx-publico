@@ -98,7 +98,7 @@ const seats=await page.evaluate(()=>{let cushions=0,backs=0;inspection314.root.t
 assert(seats.cushions>0&&seats.backs>0,'intermediate car has teal cushions and cream backs: '+JSON.stringify(seats));
 assert.equal(seats.backs,28,'every one of the 28 seat shells has its cream back part');assert(seats.cushions>=seats.backs,'the cushions and the front edges keep the teal material');
 const inner=await names();
-for(const piece of['Arcos cromados de respaldo MP68','Rejillas circulares de ventilacion MP68','Rejillas rectangulares de ventilacion MP68','Rejillas superiores MP68','Rejillas laterales MP68'])assert(inner.some(n=>n.includes(piece)),'MP-68 interior or body piece present: '+piece);
+for(const piece of['Arcos cromados de respaldo MP68','Ventilador del cielo MP68','Rejillas rectangulares de ventilacion MP68','Rejillas superiores MP68','Rejillas laterales MP68'])assert(inner.some(n=>n.includes(piece)),'MP-68 interior or body piece present: '+piece);
 assert(!inner.some(n=>/^Barra respaldo|Marcas del piso|Cintas grises|Pilares de ventana/.test(n)),'NM-79 seat-back bars, floor marks, stripes and pillars are gone');
 assert(!inner.some(n=>/NM83A|NE92|NM73/.test(n)),'no NM83A, NE92 or NM73 named piece in the intermediate car');
 const mats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,metal:m.metalness,emissive:m.emissive?m.emissive.r:0,eg:m.emissive?m.emissive.g:0,eb:m.emissive?m.emissive.b:0};});return out;});
