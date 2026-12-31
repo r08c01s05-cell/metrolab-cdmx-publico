@@ -20,8 +20,8 @@ const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='det
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({id:b.id,text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
 assert.deepEqual(labels.slice(0,7).map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73']);
-assert(/NM-73/.test(labels[6].text)&&/Línea 4/.test(labels[6].text),'NM-73 label shows model and line: '+labels[6].text);
-console.log('327 PASS depot lists seven trains, NM-73 with Línea 4');
+assert(/NM-73/.test(labels[6].text)&&/Líneas 4 y 6/.test(labels[6].text),'NM-73 label shows model and both lines: '+labels[6].text);
+console.log('327 PASS depot lists seven trains, NM-73 with Líneas 4 y 6');
 
 // 2. Workshop: same sets as the NM-79 except the L8 testero locks, which are removed and disabled.
 await page.locator('#train-label-NM73').click();await ready();await page.waitForTimeout(300);
@@ -96,9 +96,9 @@ console.log('327 PASS intermediate car without cab or locks, seats:',seats);
 
 // 5. Driving and observing are declined with a message that names Line 4 and the NM-73; the workshop stays open.
 await page.evaluate(()=>document.getElementById('workshop-launch').click());await page.waitForTimeout(400);
-let now=await state();assert.equal(now.screen,'detail');assert(/Línea 4 todavía no está en la red/.test(now.loading)&&/NM-73/.test(now.loading),now.loading);
+let now=await state();assert.equal(now.screen,'detail');assert(/Líneas 4 y 6 todavía no están en la red/.test(now.loading)&&/NM-73/.test(now.loading),now.loading);
 await page.evaluate(()=>document.getElementById('workshop-observe').click());await page.waitForTimeout(400);
-now=await state();assert.equal(now.screen,'detail','observing the network stays in the workshop');assert(/Línea 4 todavía no está en la red/.test(now.loading),now.loading);
+now=await state();assert.equal(now.screen,'detail','observing the network stays in the workshop');assert(/Líneas 4 y 6 todavía no están en la red/.test(now.loading),now.loading);
 console.log('327 PASS driving and observing declined with a message');
 
 // 6. The other trains stay untouched when switching models.

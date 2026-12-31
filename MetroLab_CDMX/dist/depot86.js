@@ -12,8 +12,9 @@ import {OrbitControls} from './vendor/OrbitControls.js';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {mergeGeometries} from './vendor/BufferGeometryUtils.js';
 import {CAB_PLUS_X} from './nm02-taller314.js?v=333';
-import {assetBase315} from './nm83a-taller315.js?v=353';
-export const TRAIN_BAYS=[{id:'NM22',name:'NM-22',line:1,x:-11},{id:'NM79',name:'NM-79',line:8,x:0},{id:'MP82',name:'MP-82',line:8,x:11},{id:'NM02',name:'NM-02',line:2,x:22},{id:'NM83A',name:'NM-83A',line:3,x:33},{id:'NE92',name:'NE-92',line:3,x:44},{id:'NM73',name:'NM-73',line:4,x:55},{id:'MP68',name:'MP-68',line:5,x:66}];
+import {assetBase315,trainLines315} from './nm83a-taller315.js?v=358';
+const BAYS339=[{id:'NM22',name:'NM-22',line:1,x:-11},{id:'NM79',name:'NM-79',line:8,x:0},{id:'MP82',name:'MP-82',line:8,x:11},{id:'NM02',name:'NM-02',line:2,x:22},{id:'NM83A',name:'NM-83A',line:3,x:33},{id:'NE92',name:'NE-92',line:3,x:44},{id:'NM73',name:'NM-73',line:4,x:55},{id:'MP68',name:'MP-68',line:5,x:66}];
+export const TRAIN_BAYS=BAYS339.map(bay=>({...bay,lines:trainLines315(bay.id,bay.line)}));
 const assets=new Map();
 export function trainAsset(id,unit='cabina'){const key=id+'_'+unit;if(!assets.has(key))assets.set(key,(async()=>{const baseKey=assetBase315(id)+'_'+unit;const response=await fetch(`models/${key}.glb.gz?v=338`);if(!response.ok)throw Error('No se pudo cargar '+key);const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const scene=(await new GLTFLoader().parseAsync(buffer,'models/')).scene;enhanceMetroMaterials(scene,baseKey);refineSurfaceMaterials100(scene);return scene;})().catch(error=>{assets.delete(key);throw error;}));return assets.get(key);}
 function material(color,metalness=0){return new THREE.MeshStandardMaterial({color,metalness,roughness:metalness?.4:.85});}

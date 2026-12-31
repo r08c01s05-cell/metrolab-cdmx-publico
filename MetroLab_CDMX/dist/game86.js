@@ -1,6 +1,7 @@
 import {gate142,prepareFrame142,waitUntil142} from './resource-gate142.js?v=150';
 import {waitForSimulation95} from './simulation-start95.js?v=97';
-import {Depot,TRAIN_BAYS} from './depot86.js?v=357';
+import {Depot,TRAIN_BAYS} from './depot86.js?v=358';
+import {lineLabel315} from './nm83a-taller315.js?v=358';
 const $=id=>document.getElementById(id);let depot,selection='NM22',opening=false,generation=0,pendingSimulation95=null;
 function screen(next){document.body.dataset.gameScreen=next;$('game-home').hidden=next!=='home';$('game-depot-ui').hidden=next!=='depot';$('game-environment').hidden=!['home','depot'].includes(next);$('game-loading').hidden=next!=='loading';depot?.show(next);window.dispatchEvent(new Event('resize'));}
 function back(){pendingSimulation95=null;generation++;opening=false;window.pauseTrainExperience?.();if(document.body.dataset.workspace==='simulation')$('return-workshop').click();window.workshopGame?.hideMaintenance();screen('home');ensureDepot('home');$('game-home-title').focus();}
@@ -23,7 +24,7 @@ if(tourButton)tourButton.onclick=async()=>{
  if(tourButton.disabled)return;
  tourButton.disabled=true;
  try {
-  const {openTour275}=await import('./recorrido275.js?v=357');
+  const {openTour275}=await import('./recorrido275.js?v=358');
   openTour275();
  } catch(error) {
   $('tour275-home-status').textContent='No se pudo abrir el recorrido. Vuelve a intentarlo.';
@@ -31,7 +32,7 @@ if(tourButton)tourButton.onclick=async()=>{
  } finally {tourButton.disabled=false;}
 };
 for(const b of document.querySelectorAll('[data-game-mode]'))b.onclick=()=>choose(b.dataset.gameMode);
-$('game-train-labels').innerHTML=TRAIN_BAYS.map(bay=>`<button hidden id="train-label-${bay.id}" data-bay-label="${bay.id}">${bay.name}<small>Línea ${bay.line} · Seleccionar</small></button>`).join('');for(const b of document.querySelectorAll('[data-bay-label]')){b.onclick=()=>depot?.select(b.dataset.bayLabel);b.onpointerenter=()=>depot?.highlight(b.dataset.bayLabel);b.onpointerleave=()=>depot?.highlight(null);}$('game-depot-retry').onclick=()=>depot?depot.load():ensureDepot();$('game-home-button').onclick=back;$('game-depot-back').onclick=back;$('game-garage-return').onclick=()=>{screen('depot');ensureDepot();};$('game-loading-back').onclick=()=>{pendingSimulation95=null;generation++;opening=false;screen('depot');ensureDepot();};$('game-loading-retry').onclick=()=>pendingSimulation95?choose(pendingSimulation95):detail(selection);
+$('game-train-labels').innerHTML=TRAIN_BAYS.map(bay=>`<button hidden id="train-label-${bay.id}" data-bay-label="${bay.id}">${bay.name}<small>${lineLabel315(bay.lines)}<i> Seleccionar</i></small></button>`).join('');for(const b of document.querySelectorAll('[data-bay-label]')){b.onclick=()=>depot?.select(b.dataset.bayLabel);b.onpointerenter=()=>depot?.highlight(b.dataset.bayLabel);b.onpointerleave=()=>depot?.highlight(null);}$('game-depot-retry').onclick=()=>depot?depot.load():ensureDepot();$('game-home-button').onclick=back;$('game-depot-back').onclick=back;$('game-garage-return').onclick=()=>{screen('depot');ensureDepot();};$('game-loading-back').onclick=()=>{pendingSimulation95=null;generation++;opening=false;screen('depot');ensureDepot();};$('game-loading-retry').onclick=()=>pendingSimulation95?choose(pendingSimulation95):detail(selection);
 for(const b of document.querySelectorAll('[data-game-view]'))b.onclick=()=>{window.workshopGame?.view(b.dataset.gameView);for(const x of document.querySelectorAll('[data-game-view]'))x.setAttribute('aria-pressed',String(x===b));};
 $('game-detail-maintain').onclick=()=>choose('maintenance');$('game-detail-drive').onclick=()=>choose('operator');
 // Existing controls remain reachable; they use the same navigation instead of a second state machine.
