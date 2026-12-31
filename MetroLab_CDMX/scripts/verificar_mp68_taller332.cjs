@@ -16,12 +16,12 @@ const state=()=>page.evaluate(()=>({screen:document.body.dataset.gameScreen,mode
 const parts=()=>page.evaluate(()=>{const v=inspection314;return{groups:Object.fromEntries(Object.entries(v.meshes).map(([k,a])=>[k,a.length])),disabled:Object.fromEntries([...document.querySelectorAll('[data-part]')].map(b=>[b.dataset.part,b.disabled])),units:v.explosion172.units.length};});
 const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='detail'&&window.inspection314?.ready);
 const names=()=>page.evaluate(()=>{const out=[];inspection314.root.traverse(n=>{if(n.name)out.push(n.name.replace(/_/g,' '));});return out;});
-// 1. Depot: eight trains, MP-68 last and selectable by name, with its line.
+// 1. Depot: nine trains, MP-68 eighth and selectable by name, with its line.
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({id:b.id,text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68']);
+assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16']);
 assert(/MP-68/.test(labels[7].text)&&/Líneas 5 y B/.test(labels[7].text),'MP-68 label shows model and both lines: '+labels[7].text);
-console.log('332 PASS depot lists eight trains, MP-68 with Líneas 5 y B');
+console.log('332 PASS depot lists nine trains, MP-68 (eighth) with Líneas 5 y B');
 
 // 2. Workshop: same sets as the NM-79 except the L8 testero locks, which are removed and disabled.
 await page.locator('#train-label-MP68').click();await ready();await page.waitForTimeout(300);
