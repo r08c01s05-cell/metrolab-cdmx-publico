@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Revisión 337: ventiladores del cielo del NM-73 con el aspecto de la fotografía de referencia del usuario.
+"""Revisión 338: ventiladores del cielo de los ocho trenes con el aspecto de la fotografía de referencia del usuario.
 
-Antes el NM-73 heredaba del NE-92 una imagen plana gris de nueve aros pegada debajo del difusor de la Línea 8 (que quedaba tapado) y
-una caja gris detrás. La foto muestra otra cosa: un recuadro amarillo con dos tornillos y una junta oscura dentro de un marco crema
-de esquinas redondeadas, un plato circular con cuatro aros escalonados, rejilla de malla romboidal negra al fondo, unas varillas
-radiales, una tapa central en forma de copa y hollín en la parte baja de los aros.
+La foto (un tren de la Línea 2) muestra un recuadro con dos tornillos y una junta oscura dentro de un marco del color del cielo, un
+plato circular con cuatro aros escalonados, rejilla de malla romboidal al fondo, varillas radiales, una tapa central en forma de copa
+y hollín en la parte baja de los aros. El usuario aclaró que el ventilador es el mismo en todos los trenes y solo cambia el color:
+negro en general y amarillo en la Línea 2 (NM-02).
 
-Este script parchea los GLB ya generados (NM73_cabina y NM73_intermedio): quita la imagen plana, la caja gris y el difusor de la
-Línea 8 de cada una de las tres bahías del cielo (x = -3.8, 0.2 y 4.2) y pone en su lugar un ventilador modelado en 3D. No toca el
-NM-79, el MP-82 ni el NE-92. Se corre después de build-nm73-taller327.py y es idempotente (si el ventilador ya está, lo reemplaza).
+Este script parchea los GLB ya generados (cabina e intermedio de NM22, NM79, MP82, NM02, NM83A, NE92, NM73 y MP68): en cada bahía
+quita lo que había (caja gris, difusor de la Línea 8, imagen plana gris, registro marfil del NM-22, panel naranja del NM-02) y pone
+el ventilador modelado en 3D. Se corre después de los constructores de cada tren y es idempotente sobre sus propios nodos.
+
+Cada ventilador es un nodo vacío con la misma marca que tenía el difusor de la Línea 8 (`detail140 = ceiling_diffuser`, familia
+`roof`) y un hijo por material. El marco toma el color y el emisivo del cielo de cada tren.
 
 Las cotas salen de la foto tomando como escala los tubos de aluminio (unos 35 mm de diámetro); son aproximadas, no un plano de
-fabricante: recuadro de 0.46 m, aro exterior de 0.32 m de diámetro y cuatro aros más la tapa central.
+fabricante: recuadro de 0.46 m, aro exterior de 0.32 m de diámetro, cuatro aros más la tapa central.
 """
 import importlib.util
 import io
@@ -27,12 +30,8 @@ B = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(B)
 MODELS = B.MODELS
 
-CENTERS = (-3.8, 0.2, 4.2)          # x de cada bahía (las mismas que usaba el NE-92)
-Z_CEIL = 3.257                      # cara baja del panel del cielo
-Z_FRAME = 3.2395                    # frente del marco crema (1.75 cm bajo el cielo)
-Z_PLATE = Z_FRAME + 0.0025          # frente del recuadro amarillo (hundido 2.5 mm)
-Z_MESH = Z_PLATE + 0.012            # plano de la malla, dentro del plato
-Z_GAP = Z_MESH + 0.002              # fondo oscuro de la junta: detrás de la malla para no taparla
+# Niveles verticales (se fijan con set_levels según el cielo de cada tren)
+Z_CEIL = Z_FRAME = Z_PLATE = Z_MESH = Z_GAP = 0.0
 PLATE_HALF, PLATE_R = 0.23, 0.020
 OPEN_HALF, OPEN_R = 0.238, 0.020
 FRAME_HALF, FRAME_R = 0.275, 0.065
@@ -42,8 +41,56 @@ RING_DEPTH = (0.010, 0.022, 0.034, 0.046)     # cuánto sobresale cada aro por d
 CUP_R, CUP_DEPTH = 0.041, 0.058
 SEG = 48
 SPOKES = 12
-OLD_NODE_PREFIXES = ('Difusor_L8_referencia140', 'interior__Rejillas circulares de ventilacion', 'Ventilacion techo39')
-NEW_NODE = 'Ventilador amarillo del cielo NM73'
+NODE = 'Ventilador del cielo'
+OLD_YELLOW_NM73 = 'Ventilador amarillo del cielo NM73'      # nodos de la revisión 337, que se reemplazan
+
+# Colores: la foto es amarilla (Línea 2); en el resto de los trenes el ventilador es negro.
+THEMES = {
+    'amarillo': {
+        'plate': (248, 168, 12), 'ring': (248, 168, 12), 'soot': (24, 20, 10), 'soot_scale': 1.0,
+        'mesh_bg': (12, 12, 11), 'mesh_line': (150, 126, 60), 'spokes': [0.58, 0.44, 0.10, 1], 'spokes_em': [0.18, 0.14, 0.03],
+        'plate_em': 0.78, 'ring_em': 0.58, 'mesh_em': 0.60, 'plate_rough': 0.42, 'ring_rough': 0.62, 'colors': 48,
+    },
+    'negro': {
+        'plate': (46, 46, 48), 'ring': (60, 60, 62), 'soot': (112, 110, 102), 'soot_scale': 0.45,
+        'mesh_bg': (8, 8, 8), 'mesh_line': (104, 102, 94), 'spokes': [0.20, 0.20, 0.21, 1], 'spokes_em': [0.10, 0.10, 0.10],
+        'plate_em': 1.0, 'ring_em': 1.0, 'mesh_em': 0.75, 'plate_rough': 0.38, 'ring_rough': 0.5, 'colors': 48,
+    },
+}
+
+# Nodos que se quitan en cada familia de modelos (por nombre exacto o por prefijo)
+FAMILY_REMOVE = ('Ventilacion techo39', 'Difusor_L8_referencia140', 'interior__Rejillas circulares de ventilacion')
+TRAINS = {
+    'NM22': {'theme': 'negro', 'z_ceil': 3.339, 'frame': ([0.72, 0.74, 0.67, 1], None), 'scene_level': False,
+             'centers': {'cabina': (-4.9, -0.9, 3.1), 'intermedio': (-4.9, -0.9, 3.1)},
+             'remove': ('Registro ventilacion53', 'Cavidad circular ventilacion53', 'Anillos ventilacion circular53', 'Radios difusor53')},
+    'NM79': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
+             'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
+    'MP82': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
+             'centers': {'cabina': (-3.785, -0.06, 3.68), 'intermedio': (-3.785, -0.06, 3.68)}},
+    'NM02': {'theme': 'amarillo', 'z_ceil': 3.31, 'frame': ([0.82, 0.80, 0.72, 1], None), 'scene_level': False,
+             'centers': {'cabina': (-5.91, -1.26, 3.38), 'intermedio': (-5.49, 0.0, 5.49)},
+             'remove': ('Cielo interior \u00b7 Panel de ventilaci\u00f3n naranja', 'Cielo interior \u00b7 Rejilla naranja'),
+             'inherit': 'Cielo interior \u00b7 Panel de ventilaci\u00f3n naranja'},   # hereda pieza, despiece y familia
+    'NM83A': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
+              'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
+    'NE92': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
+             'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
+    'NM73': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
+             'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
+    'MP68': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
+             'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
+}
+
+
+def set_levels(z_ceil):
+    """Fija los niveles del ventilador a partir de la cara baja del cielo."""
+    global Z_CEIL, Z_FRAME, Z_PLATE, Z_MESH, Z_GAP
+    Z_CEIL = z_ceil
+    Z_FRAME = z_ceil - 0.0175           # frente del marco (1.75 cm bajo el cielo)
+    Z_PLATE = Z_FRAME + 0.0025          # frente del recuadro (hundido 2.5 mm)
+    Z_MESH = Z_PLATE + 0.012            # plano de la malla, dentro del plato
+    Z_GAP = Z_MESH + 0.002              # fondo oscuro de la junta: detrás de la malla y bajo el cielo
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -64,47 +111,49 @@ def smooth_noise(rng, size, cells, amplitude):
     return np.asarray(image, dtype=np.float32) * amplitude
 
 
-def plate_texture():
-    """Recuadro amarillo visto desde abajo: color de la foto, desigualdad suave, hollín en bordes y alrededor del plato."""
+def plate_texture(theme):
+    """Recuadro visto desde abajo: color del tema, desigualdad suave, suciedad en bordes y alrededor del plato."""
     size = 384
     rng = np.random.default_rng(337)
     ys, xs = np.mgrid[0:size, 0:size].astype(np.float32)
     x, y = (xs - size / 2) / size * 2 * PLATE_HALF, (ys - size / 2) / size * 2 * PLATE_HALF
-    base = np.array([252, 182, 22], dtype=np.float32)
+    base = np.array(theme['plate'], dtype=np.float32)
     shade = 1.0 + smooth_noise(rng, size, 9, 0.035) + smooth_noise(rng, size, 40, 0.012)
     rgb = base[None, None, :] * shade[:, :, None]
     edge = np.minimum(PLATE_HALF - np.abs(x), PLATE_HALF - np.abs(y))                 # distancia al borde del recuadro
     soot = 0.55 * np.exp(-edge / 0.006) * (0.45 + 0.55 * (y > 0))                       # junta sucia, más en la parte baja
     r = np.hypot(x, y)
     ring = np.exp(-np.maximum(r - APERTURE, 0.0) / 0.020) * (r > APERTURE - 0.004)
-    lower = np.clip(0.5 + 1.2 * y / np.maximum(r, 1e-4), 0.0, 1.0) ** 2                 # hollín del plato en su lado bajo
-    soot = np.clip(soot + 0.34 * ring * lower * (0.8 + smooth_noise(rng, size, 10, 0.18)), 0.0, 0.75)
-    rgb = rgb * (1.0 - soot[:, :, None]) + np.array([24, 20, 10], dtype=np.float32)[None, None, :] * soot[:, :, None]
-    return png(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), 'RGB'), 48)
+    lower = np.clip(0.5 + 1.2 * y / np.maximum(r, 1e-4), 0.0, 1.0) ** 2                 # suciedad del plato en su lado bajo
+    soot = np.clip(soot + 0.34 * ring * lower * (0.8 + smooth_noise(rng, size, 10, 0.18)), 0.0, 0.75) * theme['soot_scale']
+    dirt = np.array(theme['soot'], dtype=np.float32)
+    rgb = rgb * (1.0 - soot[:, :, None]) + dirt[None, None, :] * soot[:, :, None]
+    return png(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), 'RGB'), theme['colors'])
 
 
-def ring_texture():
-    """Pared de un aro: u = ángulo, v = 0 abajo (borde) a 1 arriba. Amarillo con hollín hacia el borde bajo."""
+def ring_texture(theme):
+    """Pared de un aro: u = ángulo, v = 0 abajo (borde) a 1 arriba, con suciedad hacia el borde bajo."""
     w, h = 256, 64
     rng = np.random.default_rng(338)
     u = np.linspace(0, 1, w, dtype=np.float32)[None, :]
     v = np.linspace(0, 1, h, dtype=np.float32)[:, None]
-    base = np.array([248, 168, 12], dtype=np.float32)
-    angular = np.clip(0.5 + 0.6 * np.sin(u * 2 * math.pi + 0.7) + smooth_noise(rng, 64, 12, 0.25)[:1, :].repeat(h, 0)[:, :1].repeat(w, 1) * 0.0, 0, 1)
-    soot = np.clip((1.0 - v) * 0.9 * (0.30 + 0.70 * angular) + rng.normal(0.0, 0.05, (h, w)), 0.0, 0.88)
-    rgb = base[None, None, :] * (1.0 - soot[:, :, None]) + np.array([20, 16, 8], dtype=np.float32)[None, None, :] * soot[:, :, None]
+    base = np.array(theme['ring'], dtype=np.float32)
+    angular = np.clip(0.5 + 0.6 * np.sin(u * 2 * math.pi + 0.7), 0, 1)
+    soot = np.clip((1.0 - v) * 0.9 * (0.30 + 0.70 * angular) + rng.normal(0.0, 0.05, (h, w)), 0.0, 0.88) * theme['soot_scale']
+    dirt = np.array(theme['soot'], dtype=np.float32)
+    rgb = base[None, None, :] * (1.0 - soot[:, :, None]) + dirt[None, None, :] * soot[:, :, None]
     return png(Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8), 'RGB'), 32)
 
 
-def mesh_texture():
-    """Malla expandida de rombos: fondo negro con alambres de latón envejecido (rombos de unos 6 mm)."""
+def mesh_texture(theme):
+    """Malla expandida de rombos (de unos 6 mm): fondo oscuro con alambres del tono del tema."""
     size = 384
-    image = Image.new('RGB', (size, size), (12, 12, 11))
+    image = Image.new('RGB', (size, size), theme['mesh_bg'])
     draw = ImageDraw.Draw(image)
     pitch = 10
     for k in range(-size, 2 * size, pitch):
-        draw.line((k, 0, k + size, size), fill=(150, 126, 60), width=1)
-        draw.line((k, size, k + size, 0), fill=(150, 126, 60), width=1)
+        draw.line((k, 0, k + size, size), fill=theme['mesh_line'], width=1)
+        draw.line((k, size, k + size, 0), fill=theme['mesh_line'], width=1)
     return png(image, 8)
 
 
@@ -309,57 +358,116 @@ def add_fan_at(part, poly, center, z):
 # ---------------------------------------------------------------------------------------------------------------
 # Parche de los GLB
 # ---------------------------------------------------------------------------------------------------------------
-def make_materials(glb):
-    plate_tex = glb.add_texture(plate_texture(), 'Recuadro amarillo del ventilador NM73')
-    ring_tex = glb.add_texture(ring_texture(), 'Aros amarillos del ventilador NM73')
-    mesh_tex = glb.add_texture(mesh_texture(), 'Malla del ventilador NM73')
+def make_materials(glb, train, theme_name, frame_color, frame_emissive):
+    theme = THEMES[theme_name]
+    plate_tex = glb.add_texture(plate_texture(theme), f'Recuadro {theme_name} del ventilador {train}')
+    ring_tex = glb.add_texture(ring_texture(theme), f'Aros {theme_name}s del ventilador {train}')
+    mesh_tex = glb.add_texture(mesh_texture(theme), f'Malla del ventilador {train}')
 
     def pbr(**kw):
         return {'metallicFactor': kw.pop('metal', 0.0), 'roughnessFactor': kw.pop('rough', 0.5), **kw}
 
+    def emit(texture, factor):
+        return {'emissiveTexture': {'index': texture}, 'emissiveFactor': [factor, factor, factor]}
+
+    frame = {'name': f'Marco del ventilador {train}', 'doubleSided': False,
+             'pbrMetallicRoughness': pbr(baseColorFactor=frame_color, rough=0.55)}
+    if frame_emissive:
+        frame['emissiveFactor'] = frame_emissive
     return {
-        'frame': glb.new_material({'name': 'Marco crema del ventilador NM73', 'doubleSided': False,
-                                   'pbrMetallicRoughness': pbr(baseColorFactor=[0.80, 0.76, 0.64, 1], rough=0.55),
-                                   'emissiveFactor': [0.30, 0.28, 0.22]}),
-        'gap': glb.new_material({'name': 'Junta oscura del ventilador NM73', 'doubleSided': False,
+        'frame': glb.new_material(frame),
+        'gap': glb.new_material({'name': f'Junta oscura del ventilador {train}', 'doubleSided': False,
                                  'pbrMetallicRoughness': pbr(baseColorFactor=[0.018, 0.016, 0.012, 1], rough=0.9)}),
-        'plate': glb.new_material({'name': 'Recuadro amarillo del ventilador NM73', 'doubleSided': False,
-                                   'pbrMetallicRoughness': pbr(baseColorTexture={'index': plate_tex}, rough=0.42),
-                                   'emissiveTexture': {'index': plate_tex}, 'emissiveFactor': [0.78, 0.78, 0.78]}),
-        'mesh': glb.new_material({'name': 'Malla del ventilador NM73', 'doubleSided': False,
+        'plate': glb.new_material({'name': f'Recuadro {theme_name} del ventilador {train}', 'doubleSided': False,
+                                   'pbrMetallicRoughness': pbr(baseColorTexture={'index': plate_tex}, rough=theme['plate_rough']),
+                                   **emit(plate_tex, theme['plate_em'])}),
+        'mesh': glb.new_material({'name': f'Malla del ventilador {train}', 'doubleSided': False,
                                   'pbrMetallicRoughness': pbr(baseColorTexture={'index': mesh_tex}, metal=0.4, rough=0.55),
-                                  'emissiveTexture': {'index': mesh_tex}, 'emissiveFactor': [0.60, 0.60, 0.60]}),
-        'rings': glb.new_material({'name': 'Aros amarillos del ventilador NM73', 'doubleSided': True,
-                                   'pbrMetallicRoughness': pbr(baseColorTexture={'index': ring_tex}, rough=0.62),
-                                   'emissiveTexture': {'index': ring_tex}, 'emissiveFactor': [0.58, 0.58, 0.58]}),
-        'spokes': glb.new_material({'name': 'Varillas del ventilador NM73', 'doubleSided': False,
-                                    'pbrMetallicRoughness': pbr(baseColorFactor=[0.58, 0.44, 0.10, 1], metal=0.3, rough=0.5),
-                                    'emissiveFactor': [0.18, 0.14, 0.03]}),
-        'screws': glb.new_material({'name': 'Tornillos del ventilador NM73', 'doubleSided': False,
+                                  **emit(mesh_tex, theme['mesh_em'])}),
+        'rings': glb.new_material({'name': f'Aros {theme_name}s del ventilador {train}', 'doubleSided': True,
+                                   'pbrMetallicRoughness': pbr(baseColorTexture={'index': ring_tex}, rough=theme['ring_rough']),
+                                   **emit(ring_tex, theme['ring_em'])}),
+        'spokes': glb.new_material({'name': f'Varillas del ventilador {train}', 'doubleSided': False,
+                                    'pbrMetallicRoughness': pbr(baseColorFactor=theme['spokes'], metal=0.3, rough=0.5),
+                                    'emissiveFactor': theme['spokes_em']}),
+        'screws': glb.new_material({'name': f'Tornillos del ventilador {train}', 'doubleSided': False,
                                     'pbrMetallicRoughness': pbr(baseColorFactor=[0.05, 0.05, 0.05, 1], metal=0.5, rough=0.5)}),
     }
 
 
-def patch(name):
-    path = MODELS / f'{name}.glb.gz'
-    glb = B.GLB(path)
+class Car(B.GLB):
+    """GLB de un coche; admite modelos sin nodo raíz 'Coche' (MP-82), cuyos nodos cuelgan directamente de la escena."""
+
+    def __init__(self, path):
+        try:
+            super().__init__(path)
+        except StopIteration:
+            self.root = None
+
+
+def ceiling_look(glb, config):
+    """Color y emisivo del cielo del tren, para el marco del ventilador."""
+    if 'frame' in config:
+        return config['frame']
+    for i, node in enumerate(glb.nodes):
+        if node.get('name') == 'Cielo interior claro39' and 'mesh' in node:
+            prim = glb.js['meshes'][node['mesh']]['primitives'][0]
+            material = glb.js['materials'][prim['material']]
+            return material['pbrMetallicRoughness'].get('baseColorFactor', [0.8, 0.8, 0.75, 1]), material.get('emissiveFactor')
+    raise KeyError('Cielo interior claro39')
+
+
+def add_fan_node(glb, train, theme_name, parts, scene_level, inherited=None):
+    """Un nodo vacío por ventilador (marca `ceiling_diffuser`, familia `roof`) con un hijo por material.
+
+    `inherited` son los extras de la pieza que reemplaza (el NM-02 los usa para su vista de despiece: pieza172, despiece172)."""
+    extras = {'detail140': 'ceiling_diffuser', 'source140': 'foto del usuario, rev 338', 'ventilador338': theme_name,
+              'familia_visual': 'roof'}
+    if inherited:
+        extras.update(inherited)
+    glb.nodes.append({'name': f'{NODE} {train}', 'children': [], 'extras': dict(extras)})
+    index = len(glb.nodes) - 1
+    if scene_level or glb.root is None:
+        glb.js['scenes'][0]['nodes'].append(index)
+    else:
+        glb.nodes[glb.root].setdefault('children', []).append(index)
+    for part in parts:
+        child = glb.add_mesh_node(f'{NODE} {train} \u00b7 {glb.js["materials"][part[0]]["name"]}', extras['familia_visual'], [part], parent=index)
+        glb.nodes[child]['extras'] = dict(extras)
+    return index
+
+
+def patch(train, unit):
+    config = TRAINS[train]
+    path = MODELS / f'{train}_{unit}.glb.gz'
+    glb = Car(path)
+    old = tuple(config['remove']) + (NODE, OLD_YELLOW_NM73)
     removable = [i for i, n in enumerate(glb.nodes)
-                 if i != glb.root and n.get('name', '').startswith(OLD_NODE_PREFIXES + (NEW_NODE,)) and not n.get('name', '').startswith('Difusor_L8_referencia140 ·')]
+                 if i != glb.root and n.get('name', '') != 'removido' and any(n.get('name', '').startswith(o) for o in old)]
+    inherited = None
+    if config.get('inherit'):
+        source = next(i for i in removable if glb.nodes[i].get('name') == config['inherit'])
+        inherited = {k: v for k, v in glb.nodes[source].get('extras', {}).items() if k not in ('detail140',)}
     for index in sorted(removable, reverse=True):
         glb.remove_node(index)
-    materials = make_materials(glb)
-    for cx in CENTERS:
+    frame_color, frame_emissive = ceiling_look(glb, config)
+    set_levels(config['z_ceil'])
+    materials = make_materials(glb, train, config['theme'], frame_color, frame_emissive)
+    for cx in config['centers'][unit]:
         parts = [part.done(cx) for part in build_fan(materials)]
-        glb.add_mesh_node(NEW_NODE, 'roof', parts)
+        add_fan_node(glb, train, config['theme'], parts, config['scene_level'], inherited)
     size = glb.save(path)
     return len(removable), size
 
 
-def main():
-    for name in ('NM73_cabina', 'NM73_intermedio'):
-        removed, size = patch(name)
-        print(name, 'nodos retirados:', removed, '| GLB sin comprimir:', size, '| comprimido:', round((MODELS / f'{name}.glb.gz').stat().st_size / 1e6, 2), 'MB')
+def main(argv):
+    names = [a.upper() for a in argv] or list(TRAINS)
+    for train in names:
+        for unit in ('cabina', 'intermedio'):
+            removed, size = patch(train, unit)
+            print(train, unit, 'nodos retirados:', removed, '| tema:', TRAINS[train]['theme'], '| GLB sin comprimir:', size,
+                  '| comprimido:', round((MODELS / f'{train}_{unit}.glb.gz').stat().st_size / 1e6, 2), 'MB')
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

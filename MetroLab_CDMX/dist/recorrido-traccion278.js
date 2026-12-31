@@ -1,5 +1,5 @@
 import * as Three from 'three';
-import {cropGeometry162} from './energy-assets162.js?v=356';
+import {cropGeometry162} from './energy-assets162.js?v=357';
 
 const smooth=(value,min,max)=>Three.MathUtils.smoothstep(value,min,max);
 
