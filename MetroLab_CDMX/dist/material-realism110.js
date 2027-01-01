@@ -1,7 +1,7 @@
 import {addCarFrame336} from './desgaste336.js?v=363';
 import {applySurfaceDetail205} from './surface-detail205.js?v=363';
 import {applyMaterialFx312} from './visual-effects312.js?v=355';
-import {trainKind329,trainNeedsPhysical329,trainFinish329} from './acabados329.js?v=365';
+import {trainKind329,trainNeedsPhysical329,trainFinish329} from './acabados329.js?v=367';
 import * as THREE from 'three';
 import {surfaceMaps124,finishProfiles124,finishUV124} from './surface-finish124.js?v=194';
 const prepared=new WeakSet(),replacements=new WeakMap(),maps=new Map();

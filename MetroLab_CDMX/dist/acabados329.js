@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {bindWeather336} from './desgaste336.js?v=363';
+import {metalPolish352,glassPolish352} from './pulido352.js?v=367';
 // Acabados de los trenes (329, pintura semibrillante con desgaste desde la 336). Solo se aplica a modelos de tren (los que pasan por enhanceMetroMaterials y marcan userData.trainFinish329),
 // no a andenes, personajes ni equipos. Cada regla busca parecerse a lo que se ve en un tren real:
 //  - Pintura de carrocería: esmalte semibrillante (poca capa transparente, rugosidad media, sin metal) con el desgaste de desgaste336.js.
@@ -51,7 +52,7 @@ function fresnelGlass(material){
 
 const luminance=c=>.2126*c.r+.7152*c.g+.0722*c.b;
 // Ajuste final de un material ya refinado por refineMaterials110. Devuelve el mismo material.
-export function trainFinish329(m,kind,original){
+function trainFinishBase329(m,kind,original){
  const n=strip(m.name||original?.name);
  const t=m.userData||(m.userData={});
  // Piezas que el modelo trae con metal propio (marcos de ventana, puertas metálicas, rejillas) y que la regla general dejó en plástico liso.
@@ -91,4 +92,11 @@ export function trainFinish329(m,kind,original){
   t.finish329=body?'body-paint':'paint';m.needsUpdate=true;return m;
  }
  return m;
+}
+
+// 352: pulido de metal y vidrio sobre lo que la función anterior ya clasificó (userData.finish329).
+export function trainFinish329(m,kind,original){
+ const r=trainFinishBase329(m,kind,original),f=r?.userData?.finish329;
+ if(f==='glass')return glassPolish352(r);
+ return metalPolish352(r,f);
 }
