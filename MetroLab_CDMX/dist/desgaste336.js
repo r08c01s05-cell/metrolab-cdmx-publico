@@ -12,7 +12,13 @@ import * as THREE from 'three';
 const PROFILES={
  body:'#define W336_BODY\n#define W_TONE 1.0\n#define W_STREAK 1.0\n#define W_GRIME 1.0\n',
  door:'#define W336_BODY\n#define W_TONE 0.55\n#define W_STREAK 0.75\n#define W_GRIME 1.15\n',
- roof:'#define W336_ROOF\n#define W_TONE 1.0\n#define W_STREAK 1.0\n#define W_GRIME 1.0\n'
+ roof:'#define W336_ROOF\n#define W_TONE 1.0\n#define W_STREAK 1.0\n#define W_GRIME 1.0\n#define W_DARK 1.0\n'
+};
+// Desgaste ligero (FM-86): la misma pintura con mucha menos mugre, vetas y oscurecimiento del techo. Se pide con bindWeather336(m,perfil,{light:true}).
+const LIGHT={
+ body:'#define W336_BODY\n#define W_TONE 0.6\n#define W_STREAK 0.3\n#define W_GRIME 0.26\n',
+ door:'#define W336_BODY\n#define W_TONE 0.4\n#define W_STREAK 0.3\n#define W_GRIME 0.32\n',
+ roof:'#define W336_ROOF\n#define W_TONE 0.6\n#define W_STREAK 0.3\n#define W_GRIME 0.3\n#define W_DARK 0.3\n'
 };
 
 const VERTEX_DECL=`
@@ -39,8 +45,8 @@ const FRAGMENT_DECL=`
    float blot=smoothstep(0.48,0.76,f336(uv*vec2(0.9,2.3)+31.0));
    float edge=smoothstep(0.65,1.25,abs(c.z));
    float streak=smoothstep(0.50,0.85,f336(vec2(uv.x*8.0,uv.y*0.7)+2.0))*lod;
-   vec3 col=base*(0.66+0.24*tone);
-   float dirty=clamp(0.34*blot+0.42*edge+0.28*streak,0.0,0.8);
+   vec3 col=base*(1.0-W_DARK*(0.34-0.24*tone));
+   float dirty=clamp((0.34*blot+0.42*edge+0.28*streak*W_STREAK)*W_GRIME,0.0,0.8);
    col=mix(col,col*0.42+vec3(0.05,0.045,0.04),dirty);
    wRough336=0.22+0.22*blot+0.16*edge+(f336(uv*vec2(45.0,30.0))-0.5)*0.12*lod;
    return col;
@@ -69,22 +75,23 @@ const FRAGMENT_DECL=`
 
 const bound=new WeakSet();
 // Agrega el desgaste a un material de pintura. `profile`: 'body' (laca de carrocería), 'door' (hojas de puerta) o 'roof' (techo).
-export function bindWeather336(material,profile='body'){
+export function bindWeather336(material,profile='body',{light=false}={}){
  if(!PROFILES[profile]||bound.has(material))return material;bound.add(material);
  const prior=material.onBeforeCompile,priorKey=material.customProgramCacheKey;
  material.onBeforeCompile=function(shader,renderer){
   prior.call(this,shader,renderer);
   shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>'+VERTEX_DECL).replace('#include <begin_vertex>','#include <begin_vertex>\n vCar336=carPos336;\n vCarN336=carNrm336;');
-  shader.fragmentShader=PROFILES[profile]+shader.fragmentShader.replace('#include <common>','#include <common>'+FRAGMENT_DECL)
+  shader.fragmentShader=(light?LIGHT:PROFILES)[profile]+shader.fragmentShader.replace('#include <common>','#include <common>'+FRAGMENT_DECL)
    .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=weather336(diffuseColor.rgb,length(vViewPosition));')
    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n roughnessFactor=clamp(roughnessFactor+wRough336,0.04,1.0);');
  };
- material.customProgramCacheKey=function(){return priorKey.call(this)+'|weather336:'+profile;};
- (material.userData||(material.userData={})).weather336=profile;   // se escribe en el mismo objeto: quien llama puede tener una referencia a userData
+ material.customProgramCacheKey=function(){return priorKey.call(this)+'|weather336:'+profile+(light?':light':'');};
+ (material.userData||(material.userData={})).weather336=profile;
+ if(light)material.userData.weatherLight336=true;   // se escribe en el mismo objeto: quien llama puede tener una referencia a userData
  material.needsUpdate=true;return material;
 }
 // Material.clone() no copia onBeforeCompile (ver inheritSurfaceDetail205).
-export function inheritWeather336(source,clone){const profile=source?.userData?.weather336;return profile?bindWeather336(clone,profile):clone;}
+export function inheritWeather336(source,clone){const profile=source?.userData?.weather336;return profile?bindWeather336(clone,profile,{light:!!source.userData.weatherLight336}):clone;}
 
 // Atributos de posición y normal en el marco del coche para las mallas con desgaste. Se llama una vez al cargar el modelo de tren.
 export function addCarFrame336(root){

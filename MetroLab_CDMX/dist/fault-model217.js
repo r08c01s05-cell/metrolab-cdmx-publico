@@ -1,8 +1,8 @@
 import * as T from 'three';
-import {trainAsset} from './depot86.js?v=362';
+import {trainAsset} from './depot86.js?v=363';
 import {partCategory} from './workshop-core.js?v=362';
-import {loadRectifier127} from './rectifier-assets127.js?v=355';
-import {inheritSurfaceDetail205} from './surface-detail205.js?v=355';
+import {loadRectifier127} from './rectifier-assets127.js?v=363';
+import {inheritSurfaceDetail205} from './surface-detail205.js?v=363';
 
 // A separate study model: no transforms/materials of the live train or existing
 // maintenance scene are ever changed. Train geometry is borrowed read-only.

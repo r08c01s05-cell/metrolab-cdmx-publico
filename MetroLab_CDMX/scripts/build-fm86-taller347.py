@@ -16,10 +16,11 @@ Lo que se ve en las fotos y se modeló:
     faldón naranja con el número de la unidad en blanco abajo a la derecha (vista de frente), una bandera tricolor pequeña sobre él, cuatro
     faros redondos bajos en dos parejas y el acoplador a la vista en el centro.
   - Marcos de ventana negros, puertas de hojas oscuras y el rótulo "FM.031" en negro junto a una puerta del coche de cabina.
-  - Ruedas de acero y catenaria; pantógrafo sobre el techo del coche de cabina (en las fotos no se ve en los demás coches).
+  - Ruedas de acero y catenaria; pantógrafo sobre el techo del coche de cabina (en las fotos no se ve en los demás coches), dibujado con
+    aisladores acanalados, brazos, cabezal con pletinas de carbón y cuernos, trenzas de cobre y cable a una caja del techo.
 No se dibujó el logotipo del Metro que va a la izquierda de la franja del frente ni el escudo de la bandera.
 Lo que NO está respaldado por fotos y queda aproximado: las cotas exactas del frente (salen de las fotos y del modelo del NM-79, no de un
-plano), el color de las lentes de los faros, el gris claro del techo, la posición exacta del pantógrafo y su dibujo (el del FE-07).
+plano), el color de las lentes de los faros, el gris claro del techo, la posición exacta del pantógrafo y sus proporciones.
 Interior, puertas, ventanas, cabina por dentro y equipo bajo caja son los del NM-73 y el NM-79.
 
 Uso (desde MetroLab_CDMX):
@@ -87,6 +88,16 @@ def _lamp86_png():
     return N.png_bytes(F._aa((S, S), paint))
 
 
+def _shade86_png():
+    """Sombra muy ligera bajo el faldón del frente: solo asienta la parte baja, sin ensuciar el color."""
+    image = Image.new('RGBA', (8, 256), (0, 0, 0, 0))
+    for row in range(256):
+        a = int(52 * (row / 255.0) ** 2.4)
+        for col in range(8):
+            image.putpixel((col, row), (30, 22, 16, a))
+    return N.png_bytes(image)
+
+
 def _flag_png():
     """Bandera tricolor pequeña (verde, blanco y rojo en franjas verticales) con una mancha pardo en el centro en vez del escudo y un borde fino."""
     W, H = 192, 112
@@ -130,7 +141,7 @@ def build_front(glb, z_bottom):
         return np.array(nose.point(y, z, off), float)
 
     # Sombreado bajo el frente y vetas de suciedad, como en el FE-07 pero sin tocar la franja de abajo.
-    shade = textured(F.shade_png(), 'Sombreado bajo del frente FM86', rough=0.9)
+    shade = textured(_shade86_png(), 'Sombreado bajo del frente FM86', rough=0.9)
     glb.add_mesh_node('exterior__Sombreado del frente FM86', 'exterior', [part(shade, -1.12, 1.12, z_bottom + 0.02, 2.05, 0.0075, 10, 5)])
 
     # Faldón naranja (con la franja ancha), franja delgada y línea oscura fina bajo el vidrio.
@@ -214,13 +225,107 @@ def body_details(glb, centers, cab):
         glb.add_mesh_node(f'{family}__Franjas naranjas FM86', family, parts)
 
 
+def _wire(points, size, material):
+    """Cable o trenza flexible: tramos rectos cortos entre los puntos dados (marco de Blender)."""
+    return [F.to_part(material, F.beam(a, b, size, size)) for a, b in zip(points[:-1], points[1:])]
+
+
+def _curve(a, b, sag, n=7):
+    """Puntos de un arco que cuelga `sag` metros por debajo de la recta a-b."""
+    a, b = np.array(a, float), np.array(b, float)
+    return [tuple(a + (b - a) * t + np.array([0.0, 0.0, -sag * 4 * t * (1 - t)])) for t in np.linspace(0, 1, n)]
+
+
+def pantograph86(glb, x0=PANTO_X):
+    """Pantógrafo plegado de un brazo en zeta: bastidor de canales sobre cuatro aisladores acanalados, subbastidor con eje de torsión,
+    brazos inferiores y superiores de sección rectangular, varillas de guía, resortes de descenso, cabezal de aluminio con dos
+    pletinas de carbón y cuernos, trenzas de cobre y cable de alta tensión hasta una caja sobre el techo. Sobresale del techo como el del
+    FE-07 (0.43 m). Forma y proporciones son aproximadas: en las fotos se ve plegado y de lejos."""
+    def mat(name, color, metal, rough):
+        return B.satin(glb, name, color, metal, rough)
+    steel = mat('Brazos del pantografo FM86', [0.50, 0.51, 0.53, 1], 0.75, 0.38)
+    alu = mat('Cabezal de aluminio del pantografo FM86', [0.72, 0.73, 0.75, 1], 0.8, 0.33)
+    dark = mat('Base del pantografo FM86', [0.07, 0.075, 0.08, 1], 0.5, 0.5)
+    carbon = mat('Pletina de carbon FM86', [0.025, 0.025, 0.03, 1], 0.2, 0.75)
+    copper = mat('Trenza de cobre del pantografo FM86', [0.56, 0.30, 0.13, 1], 0.55, 0.45)
+    cable = mat('Cable de alta tension del pantografo FM86', [0.015, 0.015, 0.018, 1], 0.0, 0.7)
+    spring = mat('Resortes del pantografo FM86', [0.30, 0.31, 0.33, 1], 0.7, 0.4)
+    glaze = glb.new_material({'name': 'Aisladores del pantografo FM86', 'doubleSided': True,
+                              'pbrMetallicRoughness': {'baseColorFactor': [0.58, 0.34, 0.14, 1], 'metallicFactor': 0.0, 'roughnessFactor': 0.3}})
+    tp, box, cyl, beam = F.to_part, B.box, F.cyl, F.beam
+    z0 = F.ROOF_TOP
+    top = z0 + F.PANTO_RISE
+    parts = []
+    # Bastidor de canales y travesaños sobre el techo.
+    for sy in (-1, 1):
+        y = sy * 0.50
+        parts += [tp(dark, box(x0 - 0.80, x0 + 0.80, y - 0.05, y + 0.05, z0 - 0.01, z0 + 0.045)),
+                  tp(dark, box(x0 - 0.80, x0 + 0.80, y - 0.075, y + 0.075, z0 - 0.01, z0 + 0.012))]
+    for sx in (-1, 1):
+        parts.append(tp(dark, box(x0 + sx * 0.72 - 0.04, x0 + sx * 0.72 + 0.04, -0.52, 0.52, z0 - 0.01, z0 + 0.04)))
+    # Aisladores acanalados: base metálica, núcleo y cinco campanas alternas.
+    for sy in (-1, 1):
+        for sx in (-1, 1):
+            cx, cy = x0 + sx * 0.56, sy * 0.50
+            parts += [tp(dark, cyl('z', cx, cy, 0.085, z0 + 0.045, z0 + 0.07, 20)),
+                      tp(glaze, cyl('z', cx, cy, 0.048, z0 + 0.07, z0 + 0.235, 18))]
+            for k in range(5):
+                zk = z0 + 0.08 + k * 0.032
+                parts.append(tp(glaze, cyl('z', cx, cy, 0.082 if k % 2 == 0 else 0.066, zk, zk + 0.018, 20)))
+            parts.append(tp(dark, cyl('z', cx, cy, 0.07, z0 + 0.235, z0 + 0.262, 20)))
+    # Subbastidor sobre los aisladores.
+    jz = z0 + 0.31
+    for sy in (-1, 1):
+        parts.append(tp(steel, box(x0 - 0.66, x0 + 0.66, sy * 0.50 - 0.04, sy * 0.50 + 0.04, z0 + 0.262, jz)))
+    for sx in (-1, 1):
+        parts.append(tp(steel, box(x0 + sx * 0.62 - 0.035, x0 + sx * 0.62 + 0.035, -0.50, 0.50, z0 + 0.262, jz - 0.012)))
+    # Brazos inferiores con eje de torsión y cojinetes; brazos superiores y travesaño de la rodilla.
+    pivot = (x0 + 0.52, jz + 0.03)
+    knee = (x0 - 0.46, jz + 0.17)
+    head_pivot = (x0 + 0.36, top - 0.09)
+    for sy in (-1, 1):
+        y = sy * 0.40
+        parts += [tp(steel, beam((pivot[0], y, pivot[1]), (knee[0], y, knee[1]), 0.05, 0.065)),
+                  tp(dark, cyl('y', pivot[0], pivot[1], 0.04, y - 0.05, y + 0.05, 20)),
+                  tp(dark, cyl('y', knee[0], knee[1], 0.038, y - 0.05, y + 0.05, 20))]
+        y2 = sy * 0.34
+        parts += [tp(steel, beam((knee[0], y2, knee[1]), (head_pivot[0], y2, head_pivot[1]), 0.04, 0.055)),
+                  tp(dark, cyl('y', head_pivot[0], head_pivot[1], 0.032, y2 - 0.04, y2 + 0.04, 18))]
+        # Varilla de guía (paralelogramo) y resorte de descenso.
+        parts.append(tp(steel, beam((x0 - 0.55, sy * 0.18, jz + 0.04), (x0 + 0.30, sy * 0.18, top - 0.11), 0.02, 0.02)))
+        parts.append(tp(spring, beam((x0 + 0.40, sy * 0.27, jz + 0.02), (x0 + 0.02, sy * 0.27, jz + 0.125), 0.028, 0.028)))
+    parts += [tp(steel, cyl('y', pivot[0], pivot[1], 0.024, -0.42, 0.42, 16)),
+              tp(steel, cyl('y', knee[0], knee[1], 0.021, -0.36, 0.36, 16))]
+    # Cabezal: dos canales de aluminio, pletinas de carbón, cuernos, travesaños y resortes de suspensión.
+    hx = head_pivot[0]
+    for dx in (-0.12, 0.12):
+        x = hx + dx
+        parts += [tp(alu, box(x - 0.035, x + 0.035, -0.82, 0.82, top - 0.085, top - 0.035)),
+                  tp(carbon, box(x - 0.03, x + 0.03, -0.80, 0.80, top - 0.035, top))]
+        for sy in (-1, 1):
+            parts.append(tp(alu, beam((x, sy * 0.82, top - 0.06), (x, sy * 1.00, top - 0.15), 0.035, 0.035)))
+    for y in (-0.60, 0.0, 0.60):
+        parts.append(tp(alu, box(hx - 0.13, hx + 0.13, y - 0.02, y + 0.02, top - 0.082, top - 0.05)))
+    for sy in (-1, 1):
+        for dx in (-0.12, 0.12):
+            parts.append(tp(spring, cyl('z', hx + dx, sy * 0.34, 0.016, top - 0.11, top - 0.085, 12)))
+    # Trenzas de cobre (subbastidor a brazo inferior, brazo superior a cabezal) y cable de alta tensión a la caja del techo.
+    for sy in (-1, 1):
+        parts += _wire(_curve((x0 + 0.45, sy * 0.10, jz + 0.02), (knee[0] + 0.08, sy * 0.10, knee[1] - 0.02), 0.07), 0.018, copper)
+        parts += _wire(_curve((x0 - 0.30, sy * 0.22, knee[1] + 0.06), (hx - 0.04, sy * 0.22, top - 0.10), 0.05), 0.018, copper)
+    run = [(x0 + 0.66, -0.50, jz + 0.01), (x0 + 0.92, -0.50, z0 + 0.20), (x0 + 1.10, -0.44, z0 + 0.07), (x0 + 1.32, -0.25, z0 + 0.055)]
+    parts += _wire(run, 0.04, cable)
+    parts += [tp(dark, box(x0 + 1.30, x0 + 1.85, -0.36, 0.02, z0, z0 + 0.15)), tp(dark, box(x0 + 1.33, x0 + 1.82, -0.33, -0.01, z0 + 0.15, z0 + 0.17))]
+    glb.add_mesh_node('roof__Pantografo plegado FM86', 'roof', parts)
+
+
 def finish(glb):
     _FINISH(glb)                                 # lo del NM-73
     cab = any(n.get('name') == 'exterior__Faldon del frente FM86' for n in glb.nodes)
     F.remove_rubber_running_gear(glb)
     F.steel_running_gear(glb)
     if cab:
-        F.pantograph(glb, x0=PANTO_X)
+        pantograph86(glb, PANTO_X)
     swaps = (('NM73', 'FM86'), ('FE07', 'FM86'), ('Frente naranja', 'Frente crema'), ('gris claro del techo', 'gris claro del techo'), ('Laca bermellon', 'Laca crema'), ('bermellon', 'crema'))
     for collection in (glb.nodes, glb.js.get('meshes', []), glb.js.get('materials', []), glb.js.get('textures', []), glb.js.get('images', [])):
         for item in collection:

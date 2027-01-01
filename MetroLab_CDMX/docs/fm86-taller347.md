@@ -36,4 +36,13 @@ Interior, puertas, ventanas, cabina por dentro, testero y equipo bajo caja queda
 - `dist/maintenance179.css`: doce columnas en la fila de etiquetas. Módulos con sufijo `?v=362` (`scripts/sync-runtime362.py`).
 - Prueba: `scripts/verificar_fm86_taller347.cjs`; se ajustaron las del FE-07, NC-82, NM-16, acabados, líneas y MP-68 para contar doce trenes.
 
+## Revisión 348: pintura más limpia y pantógrafo con más detalle
+
+El usuario notó que la pintura del FM-86 salía muy sucia y pidió más detalle en el pantógrafo. La suciedad no venía de la textura del modelo sino del desgaste automático del simulador (`dist/desgaste336.js`: mugre en la parte baja, vetas de agua y techo oscurecido), más un sombreado bajo el frente que se había puesto de más.
+
+- `bindWeather336` acepta ahora `{light: true}` y `dist/acabados329.js` lo pide para los materiales cuyo nombre lleva "FM86". El perfil ligero deja un poco de variación de tono y algo de mugre, con una cuarta parte de la mugre, un tercio de las vetas y el techo apenas oscurecido. Los demás trenes siguen con el desgaste de siempre. La prueba de acabados comprueba que solo el FM-86 usa el perfil ligero.
+- El sombreado bajo el faldón del frente es ahora una sombra muy suave (`_shade86_png`).
+- El pantógrafo (`pantograph86` en `scripts/build-fm86-taller347.py`) se dibujó de nuevo: bastidor de canales, cuatro aisladores acanalados de cinco campanas, subbastidor con eje de torsión, brazos inferiores y superiores con cojinetes, varillas de guía y resortes de descenso, cabezal de aluminio con dos pletinas de carbón y cuernos, trenzas de cobre, cable de alta tensión y una caja sobre el techo. Sigue sobresaliendo 0.43 m del techo. Es una aproximación: en las fotos se ve plegado y de lejos.
+- Versión de los GLB `?v=348` y módulos `?v=363` (`scripts/sync-runtime363.py`).
+
 Se comprobó con render por software (SwiftShader): no hay verificación con GPU ni de fluidez.

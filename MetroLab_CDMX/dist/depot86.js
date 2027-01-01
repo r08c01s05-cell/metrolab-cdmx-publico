@@ -1,11 +1,11 @@
 import {depotDetail205} from './depot-detail205.js?v=205';
-import {inheritSurfaceDetail205} from './surface-detail205.js?v=355';
+import {inheritSurfaceDetail205} from './surface-detail205.js?v=363';
 import {photographicRenderer130,inspectionShadows130,updateInspectionShadows130,shadowModel130} from './photographic130.js?v=355';
 import {preserveFinishUV124} from './surface-finish124.js?v=194';
-import{createMetroEnvironment}from'./metro-render.js?v=355';import{contactShadow105}from'./contact-shadow105.js?v=105';
+import{createMetroEnvironment}from'./metro-render.js?v=363';import{contactShadow105}from'./contact-shadow105.js?v=105';
 import {RenderBudget101} from './render-budget101.js?v=222';
-import {enhanceMetroMaterials} from './metro-render.js?v=355';
-import {refineSurfaceMaterials100} from './visual-quality100.js?v=355';
+import {enhanceMetroMaterials} from './metro-render.js?v=363';
+import {refineSurfaceMaterials100} from './visual-quality100.js?v=363';
 import {carReference} from './train-formation.js?v=64';
 import * as THREE from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
@@ -16,7 +16,7 @@ import {assetBase315,trainLines315} from './nm83a-taller315.js?v=362';
 const BAYS339=[{id:'NM22',name:'NM-22',line:1,x:-11},{id:'NM79',name:'NM-79',line:8,x:0},{id:'MP82',name:'MP-82',line:8,x:11},{id:'NM02',name:'NM-02',line:2,x:22},{id:'NM83A',name:'NM-83A',line:3,x:33},{id:'NE92',name:'NE-92',line:3,x:44},{id:'NM73',name:'NM-73',line:4,x:55},{id:'MP68',name:'MP-68',line:5,x:66},{id:'NM16',name:'NM-16',line:1,x:77},{id:'NC82',name:'NC-82',line:6,x:88},{id:'FE07',name:'FE-07',line:'A',x:99},{id:'FM86',name:'FM-86',line:'A',x:110}];
 export const TRAIN_BAYS=BAYS339.map(bay=>({...bay,lines:trainLines315(bay.id,bay.line)}));
 const assets=new Map();
-export function trainAsset(id,unit='cabina'){const key=id+'_'+unit;if(!assets.has(key))assets.set(key,(async()=>{const baseKey=assetBase315(id)+'_'+unit;const response=await fetch(`models/${key}.glb.gz?v=347`);if(!response.ok)throw Error('No se pudo cargar '+key);const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const scene=(await new GLTFLoader().parseAsync(buffer,'models/')).scene;enhanceMetroMaterials(scene,baseKey);refineSurfaceMaterials100(scene);return scene;})().catch(error=>{assets.delete(key);throw error;}));return assets.get(key);}
+export function trainAsset(id,unit='cabina'){const key=id+'_'+unit;if(!assets.has(key))assets.set(key,(async()=>{const baseKey=assetBase315(id)+'_'+unit;const response=await fetch(`models/${key}.glb.gz?v=348`);if(!response.ok)throw Error('No se pudo cargar '+key);const buffer=await new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const scene=(await new GLTFLoader().parseAsync(buffer,'models/')).scene;enhanceMetroMaterials(scene,baseKey);refineSurfaceMaterials100(scene);return scene;})().catch(error=>{assets.delete(key);throw error;}));return assets.get(key);}
 function material(color,metalness=0){return new THREE.MeshStandardMaterial({color,metalness,roughness:metalness?.4:.85});}
 export function depotEnvironment(scene,{length=195,width=42,tracks:lanes=null,originX=0}={}){
  const env=new THREE.Group();env.position.x=originX;scene.add(env);const concrete=material('#69757a'),steel=material('#89959b',.65),beam=material('#354b56',.55),yellow=material('#d2a849'),wall=material('#b9b8a9');concrete.name='Piso concreto de taller122';steel.name='Acero satinado nave122';beam.name='Pintura estructura122';yellow.name='Pintura seguridad122';wall.name='Panel pared nave122';

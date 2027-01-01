@@ -16,13 +16,14 @@ await page.goto(process.argv[2]||'http://127.0.0.1:8100/',{waitUntil:'domcontent
 for(const id of IDS){
  await page.evaluate(()=>metroGame.choose('explore'));await page.waitForSelector('#train-label-'+id);
  await page.locator('#train-label-'+id).click();await page.waitForFunction(()=>document.body.dataset.gameScreen==='detail'&&window.inspection314?.ready);await page.waitForTimeout(250);
- const mats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;const tri=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;for(const m of[].concat(o.material)){const e=out[m.name]||(out[m.name]={tri:0,finish:m.userData?.finish329||'',metal:m.metalness,rough:m.roughness,coat:m.clearcoat||0,coatR:m.clearcoatRoughness||0,op:m.opacity,tr:m.transparent,env:m.envMapIntensity,lum:.2126*m.color.r+.7152*m.color.g+.0722*m.color.b,hasFresnel:/glass329/.test(m.customProgramCacheKey?.()||''),weather:m.userData?.weather336||'',frame:0});e.tri+=tri;if(o.geometry.attributes.carPos336&&o.geometry.attributes.carNrm336)e.frame++;}});return out;});
+ const mats=await page.evaluate(()=>{const out={};inspection314.root.traverse(o=>{if(!o.isMesh)return;const tri=(o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)/3;for(const m of[].concat(o.material)){const e=out[m.name]||(out[m.name]={tri:0,finish:m.userData?.finish329||'',metal:m.metalness,rough:m.roughness,coat:m.clearcoat||0,coatR:m.clearcoatRoughness||0,op:m.opacity,tr:m.transparent,env:m.envMapIntensity,lum:.2126*m.color.r+.7152*m.color.g+.0722*m.color.b,hasFresnel:/glass329/.test(m.customProgramCacheKey?.()||''),weather:m.userData?.weather336||'',light:!!m.userData?.weatherLight336,frame:0});e.tri+=tri;if(o.geometry.attributes.carPos336&&o.geometry.attributes.carNrm336)e.frame++;}});return out;});
  const list=Object.entries(mats);
  const body=list.filter(([k,v])=>v.finish==='body-paint'&&!/asiento|butaca|banca/i.test(k)).sort((a,b)=>b[1].tri-a[1].tri)[0];
  assert(!list.some(([k,v])=>/asiento|butaca|banca/i.test(k)&&v.coat>.5),id+': seats keep their own soft finish, not lacquer');
  assert(body,id+': the body paint gets the glossy finish: '+list.filter(([,v])=>v.tri>8000).map(([k,v])=>k+':'+v.finish).join(' | '));
  assert(body[1].coat>.1&&body[1].coat<=.4&&body[1].coatR>=.15&&body[1].rough>=.35&&body[1].rough<=.7&&body[1].metal===0&&body[1].env<=1,id+': body paint is a semi-gloss enamel (a mirror-like clear coat reads as plastic): '+JSON.stringify(body));
  assert(body[1].weather==='body'&&body[1].frame>0,id+': body paint is weathered (tone, streaks, grime) from the car-frame position attribute: '+JSON.stringify(body));
+ assert(body[1].light===(id==='FM86'),id+': only the FM-86 uses the light weathering profile: '+JSON.stringify(body));
  const roof=list.filter(([k,v])=>/techo/i.test(k)&&['paint','body-paint'].includes(v.finish)&&v.tri>50);
  assert(roof.every(([,v])=>v.weather&&v.frame>0&&v.coat<=.4),id+': roof paint, where it exists, is weathered: '+JSON.stringify(roof));
  const metals=list.filter(([,v])=>['brushed','steel','chrome','trim','copper'].includes(v.finish)&&v.tri>500);
