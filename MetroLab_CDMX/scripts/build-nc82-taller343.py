@@ -12,11 +12,11 @@ fotos del costado de cerca, del interior ni de la cabina. No se buscaron planos 
 
 Lo que se ve en la foto y se modeló:
   - Carrocería roja lisa (sin franjas), puertas grises y ventanas altas entre pilares del color de la carrocería.
-  - Frente casi plano y recto: marco rojo alrededor de un parabrisas oscuro casi de lado a lado con la pantalla de destino arriba a la izquierda
+  - Frente casi plano y recto: marco rojo alrededor de un parabrisas oscuro con reflejos casi de lado a lado con la pantalla de destino arriba a la izquierda
     ("05" verde amarillento y "PANTITLAN" tenue), banda gris bajo el vidrio con cuatro luces redondas repartidas a todo lo ancho y el
     número "348" en blanco sobre el panel rojo de abajo, a la derecha vista de frente.
 Lo que NO está respaldado por fotos y queda igual que en el modelo del NM-73: interior (paredes crema, asientos azul grisáceo, piso verdoso),
-techo gris claro, ventanas con hule negro (en la foto los marcos parecen claros), bogies, equipo bajo caja, cabina por dentro y testero.
+techo gris claro, ventanas partidas por pilares (los marcos sí se pusieron claros, como en la foto), bogies, equipo bajo caja, cabina por dentro y testero.
 Las cotas del frente salen de la foto y del modelo del NM-79; son aproximadas, no un plano de fabricante.
 
 Uso (desde MetroLab_CDMX):
@@ -53,6 +53,14 @@ LAMP_Z, LAMP_R = 1.88, 0.062
 BAND_Z0, BAND_Z1, BAND_Y = 1.66, 2.10, 1.12
 
 
+class Nose82(T.CafNose):
+    """Mismo perfil del NM-73, pero con las esquinas de la cara más vivas: en la foto el frente se ve facetado, con una arista vertical."""
+
+    def radius(self, z):
+        w = self.width(z)
+        return max(0.02, min(0.065, 0.85 * w, self.x_join(z) - self.xf(z)))
+
+
 def sign_png():
     """Pantalla de destino de la foto: número de línea en verde amarillento a la izquierda y la terminal tenue."""
     image = Image.new('RGBA', (1280, 160), (6, 9, 8, 255))
@@ -61,12 +69,25 @@ def sign_png():
     font = B.font(112)
     draw.text((40, 20), DESTINO, fill=(212, 236, 92, 255), font=font)
     draw.text((250, 20), TERMINAL, fill=(92, 104, 84, 255), font=font)
+    draw.rectangle((44, 128, 112, 146), fill=(150, 196, 96, 255))
+    return N.png_bytes(image)
+
+
+def glare_png():
+    """Reflejos tenues en diagonal sobre el vidrio oscuro y un degradado más claro arriba (en la foto el vidrio refleja las luces del andén)."""
+    image = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    for row in range(256):
+        alpha = int(34 * max(0.0, 1.0 - row / 150.0))
+        draw.line([(0, row), (255, row)], fill=(150, 176, 196, alpha))
+    for x0, w, a in ((30, 40, 26), (110, 16, 20), (170, 26, 16)):
+        draw.polygon([(x0 + 110, 0), (x0 + 110 + w, 0), (x0 - 30 + w, 255), (x0 - 30, 255)], fill=(190, 215, 235, a))
     return N.png_bytes(image)
 
 
 def build_front(glb, z_bottom):
     """Frente del NC-82: mismo contorno y parabrisas del NM-73 (frente casi plano), todo rojo, con la banda gris de cuatro luces."""
-    nose = T.CafNose(z_bottom)
+    nose = Nose82(z_bottom)
     paint = glb.material('Pintura naranja exterior')
     WS_Y, WS_Z0, WS_Z1 = T.WS_Y, T.WS_Z0, T.WS_Z1
 
@@ -117,15 +138,23 @@ def build_front(glb, z_bottom):
     p, n, i = B.box(-8.26, -7.80, -1.05, 1.05, z_bottom - 0.20, z_bottom + 0.03)
     glb.add_mesh_node('exterior__Hueco bajo el frente NC82', 'exterior', [(dark, B.to_gl(p), B.to_gl(n), None, i)])
 
-    # Banda gris bajo el parabrisas con cuatro luces redondas (aro claro y lente oscuro).
+    # Banda gris bajo el parabrisas con biseles (filo claro arriba, sombra abajo) y cuatro faros: bisel oscuro, aro claro, lente y un brillo.
     band = solid('Banda gris de luces NC82', BAND_GRAY, 0.2, 0.5)
     glb.add_mesh_node('exterior__Banda gris de luces NC82', 'exterior', [patch_part(band, -BAND_Y, BAND_Y, BAND_Z0, BAND_Z1, 0.005, 24, 4)])
-    ring = B.satin(glb, 'Aro lustroso de faro NC82', RING_GRAY, 0.5, 0.3)
-    lens = solid('Lente oscuro de faro NC82', LENS_DARK, 0.1, 0.25)
+    edge = B.satin(glb, 'Filo claro de la banda NC82', [0.62, 0.63, 0.65, 1], 0.4, 0.3)
+    shade = solid('Sombra baja de la banda NC82', [0.07, 0.072, 0.078, 1], 0.1, 0.7)
+    glb.add_mesh_node('exterior__Biseles de la banda NC82', 'exterior', [
+        patch_part(edge, -BAND_Y, BAND_Y, BAND_Z1 - 0.022, BAND_Z1, 0.008, 24, 2), patch_part(shade, -BAND_Y, BAND_Y, BAND_Z0, BAND_Z0 + 0.026, 0.008, 24, 2),
+        patch_part(shade, BAND_Y - 0.02, BAND_Y, BAND_Z0, BAND_Z1, 0.008, 2, 4), patch_part(shade, -BAND_Y, -BAND_Y + 0.02, BAND_Z0, BAND_Z1, 0.008, 2, 4)])
+    ring = B.satin(glb, 'Aro lustroso de faro NC82', RING_GRAY, 0.6, 0.25)
+    bezel = solid('Bisel oscuro de faro NC82', [0.035, 0.037, 0.04, 1], 0.2, 0.5)
+    lens = solid('Lente oscuro de faro NC82', LENS_DARK, 0.1, 0.2)
+    glint = solid('Brillo del lente NC82', [0.55, 0.6, 0.66, 1], 0.0, 0.2, emissive=[0.22, 0.25, 0.3])
     lamps = []
     for sgn in (1, -1):
         for y in LAMP_Y:
-            lamps += [disc_part(ring, sgn * y, LAMP_Z, LAMP_R, 0.010), disc_part(lens, sgn * y, LAMP_Z, LAMP_R * 0.76, 0.015)]
+            lamps += [disc_part(bezel, sgn * y, LAMP_Z, LAMP_R * 1.22, 0.008), disc_part(ring, sgn * y, LAMP_Z, LAMP_R, 0.011),
+                      disc_part(lens, sgn * y, LAMP_Z, LAMP_R * 0.74, 0.015), disc_part(glint, sgn * y + 0.016, LAMP_Z + 0.018, LAMP_R * 0.2, 0.017, 16, 2)]
     glb.add_mesh_node('exterior__Faros NC82', 'exterior', lamps)
 
     # Número de la unidad en blanco sobre el panel rojo, a la derecha vista de frente.
@@ -137,6 +166,8 @@ def build_front(glb, z_bottom):
     glb.add_mesh_node('exterior__Parabrisas oscuro NC82', 'exterior', [patch_part(backing, -WS_Y, WS_Y, WS_Z0, WS_Z1, 0.004, 18, 8)])
     tinted = solid('Tinte oscuro de parabrisas NC82', [0.030, 0.042, 0.052, 0.55], 0.30, 0.04, alpha=True, double=False)
     glb.add_mesh_node('exterior__Vidrio del parabrisas NC82', 'exterior', [patch_part(tinted, -WS_Y, WS_Y, WS_Z0, WS_Z1, 0.012, 18, 8)])
+    glare = textured(glare_png(), 'Reflejo del parabrisas NC82')
+    glb.add_mesh_node('exterior__Reflejo del parabrisas NC82', 'exterior', [patch_part(glare, -WS_Y + 0.02, WS_Y - 0.02, WS_Z0 + 0.02, WS_Z1 - 0.02, 0.014, 14, 6)])
     seal = solid('Burlete de parabrisas NC82', [0.014, 0.015, 0.017, 1], 0.0, 0.85)
     glb.add_mesh_node('exterior__Burlete del parabrisas NC82', 'exterior', [
         patch_part(seal, -WS_Y - 0.03, WS_Y + 0.03, WS_Z1, WS_Z1 + 0.03, 0.014, 18, 2), patch_part(seal, -WS_Y - 0.03, WS_Y + 0.03, WS_Z0 - 0.03, WS_Z0, 0.014, 18, 2),
@@ -162,6 +193,8 @@ def finish(glb):
                 for old, new in swaps:
                     item['name'] = item['name'].replace(old, new)
     for material in glb.js.get('materials', []):
+        if material.get('name', '').startswith(('Moldura oscura de ventana', 'Hule negro de ventana')):      # en la foto los marcos de las ventanas son claros
+            material['pbrMetallicRoughness'].update({'baseColorFactor': [0.70, 0.72, 0.73, 1], 'metallicFactor': 0.3, 'roughnessFactor': 0.35})
         if material.get('name', '').startswith('Pintura bermellon exterior'):
             material['emissiveFactor'] = [0.10, 0.012, 0.006]      # la laca heredada trae un brillo naranja: aquí se vería salmón
 
