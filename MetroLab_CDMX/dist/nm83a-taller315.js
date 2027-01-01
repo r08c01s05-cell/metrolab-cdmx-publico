@@ -4,9 +4,9 @@
 // de asientos de metro-render.js sigue usando la clave del NM-79.
 export const NM83A_ID='NM83A';
 // Modelo cuyo interior comparte el NM-83A (clave del ajuste de asientos).
-export const ASSET_BASE315={NM83A:'NM79',NE92:'NM79',NM73:'NM79',MP68:'NM79',NM16:'NM79',NC82:'NM79'};
+export const ASSET_BASE315={NM83A:'NM79',NE92:'NM79',NM73:'NM79',MP68:'NM79',NM16:'NM79',NC82:'NM79',FE07:'NM79'};
 // Trenes sin las cerraduras de testero (equipo observado en la Línea 8).
-export const NO_LOCKS315=new Set(['NM22','NM83A','NE92','NM73','MP68','NM16','NC82']);
+export const NO_LOCKS315=new Set(['NM22','NM83A','NE92','NM73','MP68','NM16','NC82','FE07']);
 export const NM83A_DESCRIPTION='Línea 3 · Indios Verdes a Universidad. Exterior ajustado a cuatro fotografías (frente, pintura, puertas y franja); interior, bogies y equipo bajo caja son los del NM-79, sin las cerraduras de testero de la Línea 8. No es plano de fabricante.';
 export const NE92_DESCRIPTION='Línea 3 · Indios Verdes a Universidad. Exterior e interior hechos a partir de fotografías del NE-92: carrocería naranja con laca brillante y franja baja sucia, techo gris oscuro con juntas, frente redondeado con parabrisas inclinado, limpiaparabrisas, placa de destino, panel gris con faros y número 542, faldón con bandera y rejilla redonda, puertas grises con ventana angosta, asientos azules con arcos cromados, piso verde moteado con rayas amarillas gastadas, luces cálidas, rejillas de ventilación en el cielo y cabina azul con pupitre curvo, tablero de relojes y palancas, puerta de cabina forrada de azul con ventana redondeada, piso acanalado y asiento del operador perforado. Bogies, motores, equipo bajo caja y testero trasero siguen siendo los del NM-79 y están por revisar. Las medidas del frente son aproximadas. No es plano de fabricante.';
 
@@ -18,12 +18,13 @@ export function assetBase315(id){return ASSET_BASE315[id]||id;}
 
 // Líneas en que circula cada tren (338-339). Salen de la lista de composiciones de Wikipedia, con datos de 2013 que pueden haber
 // cambiado: MP-68 en 5 y B, NM-73 en 4 y 6, NM-02 en 2 y 7. Los demás quedan con la línea con que ya estaban en el simulador.
-export const TRAIN_LINES315=Object.freeze({NM22:[1],NM79:[8],MP82:[8],NM02:[2,7],NM83A:[3],NE92:[3],NM73:[4,6],MP68:[5,'B'],NM16:[1],NC82:[6,9]});
+export const TRAIN_LINES315=Object.freeze({NM22:[1],NM79:[8],MP82:[8],NM02:[2,7],NM83A:[3],NE92:[3],NM73:[4,6],MP68:[5,'B'],NM16:[1],NC82:[6,9],FE07:['A']});
 export function lineLabel315(lines){const list=[].concat(lines);return list.length>1?'Líneas '+list.slice(0,-1).join(', ')+' y '+list.at(-1):'Línea '+list[0];}
 export function trainLines315(id,fallback){return TRAIN_LINES315[id]||[fallback];}
 
 // Mensaje cuando el tren todavía no se puede conducir u observar en la red; cadena vacía si sí se puede.
 export const NC82_DESCRIPTION='Líneas 6 y 9 · tren Bombardier NC-82, en servicio desde hace décadas. Hecho a partir de una sola fotografía pequeña del compendio técnico (unidad 348): carrocería roja lisa, frente casi plano con marco rojo, parabrisas oscuro, banda gris con cuatro luces redondas, número en el panel y pantalla de destino. Sin fotos de cerca: el interior, el techo, las ventanas y las puertas son los del NM-73, y la cabina por dentro, los bogies y el equipo bajo caja son los del NM-79. Las cotas son aproximadas, no un plano de fabricante.';
+export const FE07_DESCRIPTION='Línea A · tren CAF FE-07, de ruedas de acero y pantógrafo. Hecho a partir de una sola fotografía del compendio técnico (unidad 73): carrocería naranja con franja verde limón, frente casi plano con parabrisas negro grande, dos faros bajos, rejillas y tapa del enganche, caja de ventilación en el techo y pantógrafo plegado sobre los coches intermedios. Sin fotos de cerca: el interior, las puertas, las ventanas y la cabina por dentro son los del NM-73 y el NM-79, y los bogies son un dibujo sencillo de ruedas de acero. Las cifras (9 coches, 6 pantógrafos, techo a 3.55 m, trocha de 1.435 m) salen de la tabla 50 del compendio; las cotas del dibujo son aproximadas, no un plano de fabricante.';
 export function entryBlock315(model,mode){
   if(model==='NM02'&&mode==='operator')return 'El NM-02 todavía no tiene cabina de conducción. Para conducir, elige NM-22, NM-79 o MP-82.';
   if(model===NM83A_ID||model==='NE92')return 'La Línea 3 todavía no está en la red del simulador, así que el '+(model==='NE92'?'NE-92':'NM-83A')+' solo se puede revisar en el taller. Para conducir u observar la red, elige NM-22, NM-79, MP-82 o NM-02.';
@@ -31,5 +32,6 @@ export function entryBlock315(model,mode){
   if(model==='MP68')return 'Las Líneas 5 y B todavía no están en la red del simulador, así que el MP-68 solo se puede revisar en el taller. Para conducir u observar la red, elige NM-22, NM-79, MP-82 o NM-02.';
   if(model==='NM16')return 'Por ahora el NM-16 solo se puede revisar en el taller. Para conducir u observar la red, elige NM-22, NM-79, MP-82 o NM-02.';
   if(model==='NC82')return 'Las Líneas 6 y 9 todavía no están en la red del simulador, así que el NC-82 solo se puede revisar en el taller. Para conducir u observar la red, elige NM-22, NM-79, MP-82 o NM-02.';
+  if(model==='FE07')return 'La Línea A todavía no está en la red del simulador, así que el FE-07 solo se puede revisar en el taller. Para conducir u observar la red, elige NM-22, NM-79, MP-82 o NM-02.';
   return '';
 }

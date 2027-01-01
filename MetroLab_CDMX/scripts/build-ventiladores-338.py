@@ -82,6 +82,8 @@ TRAINS = {
              'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
     'NC82': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
              'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
+    'FE07': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
+             'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
     'NM16': {'theme': 'negro', 'z_ceil': 3.257, 'scene_level': True, 'remove': FAMILY_REMOVE,
              'centers': {'cabina': (-3.8, 0.2, 4.2), 'intermedio': (-3.8, 0.2, 4.2)}},
 }
