@@ -21,6 +21,10 @@ El primer script carga la cadena del NC-82 (que a su vez carga la del NM-73, la 
 
 No se dibujó el emblema dorado del frente.
 
+## Detalle añadido en la revisión 346
+
+El primer frente se veía plano y de caricatura. Se rehízo con: parabrisas de esquinas redondeadas con burlete, degradado, reflejo del cielo, silueta del pupitre y del asiento dentro de la cabina y vetas; limpiaparabrisas en 3D (brazo, soporte y escobilla); faros con goma negra, aro cromado, lente roja estriada y lente blanca con reflector; cabeza del acoplador que sobresale de la tapa; sombreado y vetas de suciedad en la parte baja del frente; detalles verdes con degradado y esquinas redondeadas; y caja de ventilación del techo en dos escalones. Versión de los GLB `?v=346`. Lo del interior de la cabina visto por el vidrio es una silueta de adorno, no una copia de la cabina real.
+
 ## Qué no está respaldado por fotos
 
 Interior, puertas, ventanas partidas por pilares, cabina por dentro, testero y equipo bajo caja quedan como en el NM-73 y el NM-79. El tren de rodaje es un dibujo sencillo de ruedas de acero (rueda, brida, cubo, eje y caja de grasa) que sustituye a los neumáticos, las ruedas guía y las zapatas captadoras del NM-79: es una aproximación, no una copia del bogie real; los motores y el resto del equipo bajo caja son los del NM-79. El radio de rueda (0.46 m) y la posición del pantógrafo son supuestos. Las cotas del frente son aproximadas.
