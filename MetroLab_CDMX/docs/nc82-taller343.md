@@ -18,6 +18,10 @@ El primer script carga la cadena de constructores del NM-73 y sustituye el frent
 - Carrocería roja lisa, sin cintas grises, con puertas grises.
 - Frente casi plano con marco rojo, parabrisas oscuro casi de lado a lado, pantalla de destino arriba a la izquierda ("05" verde amarillento y "PANTITLAN" tenue), banda gris bajo el vidrio con cuatro luces redondas repartidas a todo lo ancho y el número "348" en blanco en el panel rojo de abajo, a la derecha vista de frente.
 
+## Detalle añadido en la revisión 344
+
+El primer modelo se veía muy básico. Se le añadió: esquinas de la cara más vivas (arista vertical, como se ve facetado en la foto), banda gris con filo claro arriba y sombra abajo, faros con bisel oscuro, aro claro, lente y un brillo, rectángulo verde bajo el número de la pantalla, reflejos tenues en diagonal sobre el parabrisas, marcos de ventana claros y un rojo más profundo sin el brillo naranja heredado de la laca.
+
 ## Qué no está respaldado por fotos
 
 Queda igual que en el NM-73: interior (paredes crema, asientos azul grisáceo, piso verdoso), techo gris claro, ventanas altas partidas por pilares y con hule negro (en la foto los marcos parecen claros), bogies, equipo bajo caja, cabina por dentro y testero (del NM-79). Las cotas del frente son aproximadas.

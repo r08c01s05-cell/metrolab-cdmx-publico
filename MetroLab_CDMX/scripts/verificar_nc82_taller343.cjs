@@ -32,7 +32,7 @@ let info=await parts();
 for(const key of['body','doors','interior','roof','mechanics','cab','motors'])assert(info.groups[key]>0,key+' has meshes: '+JSON.stringify(info.groups));
 assert.equal(info.groups.locks||0,0,'no L8 locks on the NC-82');
 const own=await names();
-for(const piece of['Frente rojo NC82','Hueco bajo el frente NC82','Banda gris de luces NC82','Faros NC82','Numero del frente NC82','Parabrisas oscuro NC82','Vidrio del parabrisas NC82','Burlete del parabrisas NC82','Pantalla de destino NC82','Ventilador del cielo NC82'])
+for(const piece of['Frente rojo NC82','Hueco bajo el frente NC82','Banda gris de luces NC82','Biseles de la banda NC82','Reflejo del parabrisas NC82','Faros NC82','Numero del frente NC82','Parabrisas oscuro NC82','Vidrio del parabrisas NC82','Burlete del parabrisas NC82','Pantalla de destino NC82','Ventilador del cielo NC82'])
  assert(own.some(n=>n.includes(piece)),'NC-82 piece present: '+piece);
 assert(own.filter(n=>n.includes('Pilares de ventana NC82')).length>=2,'window pillars on both sides');
 assert(!own.some(n=>/NM73|MP68|NM16|NE92|NM83A|Cintas grises|Cerradura testero L8|Cerradura_testero_L8/.test(n)),'no foreign piece, grey stripe or lock leaks into the NC-82');
