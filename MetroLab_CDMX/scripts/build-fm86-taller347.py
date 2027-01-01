@@ -203,8 +203,8 @@ def body_details(glb, centers, cab):
     gaps = N.door_gaps(x_lo, x_hi - 0.02)
     label = None
     if cab:
-        tex = glb.add_texture(B.text_png(UNIDAD, (18, 18, 20, 255), 512, 128, 92, letter_spacing=0.06), 'Rotulo FM031')
-        label = glb.new_material({'name': 'Rotulo FM031', 'doubleSided': False, 'alphaMode': 'BLEND',
+        tex = glb.add_texture(B.text_png(UNIDAD, (18, 18, 20, 255), 512, 128, 92, letter_spacing=0.06), 'Rotulo ' + UNIDAD.replace('.', ''))
+        label = glb.new_material({'name': 'Rotulo ' + UNIDAD.replace('.', ''), 'doubleSided': False, 'alphaMode': 'BLEND',
                                   'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.6}})
     for side, family in ((1, 'wallPos'), (-1, 'wallNeg')):
         parts = []

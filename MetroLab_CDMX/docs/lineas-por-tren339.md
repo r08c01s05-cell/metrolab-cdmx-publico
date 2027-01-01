@@ -27,7 +27,7 @@ Según Wikipedia, la Línea 6 corre con NM-73 y NM-79, que ya están en el simul
 
 ## Línea A
 
-La lista de composiciones da a la Línea A los FM-86, FM-95A y FE-07, trenes férreos de ruedas de acero con pantógrafo. El FE-07 se modeló en la revisión 345 con una sola foto del compendio técnico (`docs/fe07-taller345.md`); su título muestra "Línea A". El FM-86 se modeló en la revisión 347 con una foto del compendio y fotos públicas que mandó el usuario (`docs/fm86-taller347.md`); su título también muestra "Línea A". Sigue fuera del simulador el FM-95A.
+La lista de composiciones da a la Línea A los FM-86, FM-95A y FE-07, trenes férreos de ruedas de acero con pantógrafo. El FE-07 se modeló en la revisión 345 con una sola foto del compendio técnico (`docs/fe07-taller345.md`); su título muestra "Línea A". El FM-86 se modeló en la revisión 347 con una foto del compendio y fotos públicas que mandó el usuario (`docs/fm86-taller347.md`); su título también muestra "Línea A". El FM-95A se modeló en la revisión 349 con la foto del frente del compendio y fotos públicas que mandó el usuario (`docs/fm95a-taller349.md`) y también muestra "Línea A". Con eso los tres trenes de la Línea A están en el taller.
 
 ## Línea 7 y trenes que faltan (revisión 340, solo documentación)
 

@@ -19,9 +19,9 @@ const names=()=>page.evaluate(()=>{const out=[];inspection347.root.traverse(n=>{
 const materials=()=>page.evaluate(()=>{const out={};inspection347.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,opacity:m.opacity,transparent:m.transparent,map:!!m.map,emissive:m.emissive?m.emissive.r:0};});return out;});
 
 // 1. Depot: twelve trains, FM-86 last, with its line.
-await page.evaluate(()=>metroGame.choose('explore'));await page.waitForFunction(()=>document.querySelectorAll('#game-train-labels button:not([hidden])').length===12,null,{timeout:200000});
+await page.evaluate(()=>metroGame.choose('explore'));await page.waitForFunction(()=>document.querySelectorAll('#game-train-labels button:not([hidden])').length===13,null,{timeout:200000});
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86']);
+assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A']);
 assert(/FM-86/.test(labels[11].text)&&/Línea A/.test(labels[11].text),'FM-86 label shows model and lines: '+labels[11].text);
 console.log('347 PASS depot lists twelve trains, FM-86 last with Línea A');
 
