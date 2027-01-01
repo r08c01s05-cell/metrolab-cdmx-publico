@@ -25,6 +25,10 @@ Prueba: `scripts/verificar_lineas339.mjs`, más las comprobaciones de etiqueta e
 
 Según Wikipedia, la Línea 6 corre con NM-73 y NM-79, que ya están en el simulador; el NM-73 ya muestra "Líneas 4 y 6". La lista de composiciones también da el NC-82 en las Líneas 6 y 9. Se modeló en la revisión 343 con una sola foto del compendio técnico (`docs/nc82-taller343.md`) y el título muestra "Líneas 6 y 9".
 
+## Línea A
+
+La lista de composiciones da a la Línea A los FM-86, FM-95A y FE-07, trenes férreos de ruedas de acero con pantógrafo. El FE-07 se modeló en la revisión 345 con una sola foto del compendio técnico (`docs/fe07-taller345.md`); su título muestra "Línea A". Siguen fuera del simulador los FM-86 y FM-95A.
+
 ## Línea 7 y trenes que faltan (revisión 340, solo documentación)
 
 La Línea 7 (El Rosario a Barranca del Muerto) corre, según la página de la línea en Wikipedia en inglés, con NM-73BR, NM-79, NM-83A y NM-02. La lista de composiciones en español da lo mismo con otros nombres (NM-73, NM-79, NM-83 y NM-02). Los cuatro ya están en el simulador, así que la Línea 7 no necesita un tren nuevo. El NM-02 ya muestra "Líneas 2 y 7". El NM-73, el NM-79 y el NM-83A circulan en más de dos líneas en esas fuentes y conservan su título.
@@ -35,7 +39,7 @@ Modelos de la lista de composiciones que siguen fuera del simulador:
 
 | Modelo | Líneas según la lista | Nota |
 |---|---|---|
-| FM-86, FM-95A, FE-07 | A | Trenes férreos |
+| FM-86, FM-95A | A | Trenes férreos |
 | FE-10 | 12 | Tren férreo |
 
 Para modelar cualquiera de ellos hacen falta fotografías de referencia (frente, costado, interior y cabina); no se inventa un tren sin ellas.
