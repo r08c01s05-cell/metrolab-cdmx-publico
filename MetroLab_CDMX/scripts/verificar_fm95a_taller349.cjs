@@ -18,12 +18,12 @@ const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='det
 const names=()=>page.evaluate(()=>{const out=[];inspection349.root.traverse(n=>{if(n.name)out.push(n.name.replace(/_/g,' '));});return out;});
 const materials=()=>page.evaluate(()=>{const out={};inspection349.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,opacity:m.opacity,transparent:m.transparent,map:!!m.map,emissive:m.emissive?m.emissive.r:0};});return out;});
 
-// 1. Depot: thirteen trains, FM-95A last, with its line.
-await page.evaluate(()=>metroGame.choose('explore'));await page.waitForFunction(()=>document.querySelectorAll('#game-train-labels button:not([hidden])').length===13,null,{timeout:200000});
+// 1. Depot: fourteen trains, FM-95A before FE-10, with its line.
+await page.evaluate(()=>metroGame.choose('explore'));await page.waitForFunction(()=>document.querySelectorAll('#game-train-labels button:not([hidden])').length===14,null,{timeout:200000});
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A']);
+assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A','FE10']);
 assert(/FM-95A/.test(labels[12].text)&&/Línea A/.test(labels[12].text),'FM-95A label shows model and lines: '+labels[12].text);
-console.log('349 PASS depot lists thirteen trains, FM-95A last with Línea A');
+console.log('349 PASS depot lists fourteen trains, FM-95A with Línea A');
 
 // 2. Workshop, cab car.
 await page.locator('#train-label-FM95A').click();await ready();await page.waitForTimeout(300);

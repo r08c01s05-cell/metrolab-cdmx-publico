@@ -87,7 +87,7 @@ export function trainFinish329(m,kind,original){
   if(body){m.clearcoat=.24;m.clearcoatRoughness=.22;m.roughnessMap=null;m.roughness=.46;m.metalness=0;m.envMapIntensity=.8;}
   else{m.clearcoat=roof?.05:.10;m.clearcoatRoughness=.34;if(m.roughnessMap)m.roughness=.85;else m.roughness=roof?.62:.55;m.metalness=roof?.02:.05;m.envMapIntensity=roof?.7:.78;}
   m.clearcoatNormalScale?.setScalar(.012);if(m.normalMap&&!t.grain329){m.normalScale.multiplyScalar(.4);t.grain329=true;}   // la pintura de tren es lisa: se baja el grano de cáscara de naranja
-  bindWeather336(m,roof?'roof':body?'body':'door',{light:/fm86|fm95a/.test(n)});   // el techo se ensucia por arriba (coordenadas x, z), no por altura
+  bindWeather336(m,roof?'roof':body?'body':'door',{light:/fm86|fm95a|fe10/.test(n)});   // el techo se ensucia por arriba (coordenadas x, z), no por altura
   t.finish329=body?'body-paint':'paint';m.needsUpdate=true;return m;
  }
  return m;

@@ -21,7 +21,7 @@ const materials=()=>page.evaluate(()=>{const out={};inspection341.root.traverse(
 // 1. Depot: ten trains, NM-16 ninth, with its line.
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A']);
+assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A','FE10']);
 assert(/NM-16/.test(labels[8].text)&&/Línea 1/.test(labels[8].text),'NM-16 label shows model and line: '+labels[8].text);
 console.log('341 PASS depot lists ten trains, NM-16 (ninth) with Línea 1');
 

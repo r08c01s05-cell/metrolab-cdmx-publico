@@ -5,7 +5,7 @@
  */
 const assert=require('node:assert/strict');
 const{chromium}=require(process.env.METROLAB_PLAYWRIGHT_PATH||'playwright');
-const IDS=['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A'];
+const IDS=['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A','FE10'];
 (async()=>{const browser=await chromium.launch({executablePath:process.env.METROLAB_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.setDefaultTimeout(120000);
 page.on('pageerror',error=>errors.push(error.message));
@@ -23,7 +23,7 @@ for(const id of IDS){
  assert(body,id+': the body paint gets the glossy finish: '+list.filter(([,v])=>v.tri>8000).map(([k,v])=>k+':'+v.finish).join(' | '));
  assert(body[1].coat>.1&&body[1].coat<=.4&&body[1].coatR>=.15&&body[1].rough>=.35&&body[1].rough<=.7&&body[1].metal===0&&body[1].env<=1,id+': body paint is a semi-gloss enamel (a mirror-like clear coat reads as plastic): '+JSON.stringify(body));
  assert(body[1].weather==='body'&&body[1].frame>0,id+': body paint is weathered (tone, streaks, grime) from the car-frame position attribute: '+JSON.stringify(body));
- assert(body[1].light===((id==='FM86'||id==='FM95A')),id+': only the FM-86 and FM-95A use the light weathering profile: '+JSON.stringify(body));
+ assert(body[1].light===((id==='FM86'||id==='FM95A'||id==='FE10')),id+': only the FM-86, FM-95A and FE-10 use the light weathering profile: '+JSON.stringify(body));
  const roof=list.filter(([k,v])=>/techo/i.test(k)&&['paint','body-paint'].includes(v.finish)&&v.tri>50);
  assert(roof.every(([,v])=>v.weather&&v.frame>0&&v.coat<=.4),id+': roof paint, where it exists, is weathered: '+JSON.stringify(roof));
  const metals=list.filter(([,v])=>['brushed','steel','chrome','trim','copper'].includes(v.finish)&&v.tri>500);

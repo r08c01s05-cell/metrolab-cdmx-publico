@@ -19,7 +19,7 @@ const names=()=>page.evaluate(()=>{const out=[];inspection314.root.traverse(n=>{
 // 1. Depot: nine trains, MP-68 eighth and selectable by name, with its line.
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({id:b.id,text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A']);
+assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82','FE07','FM86','FM95A','FE10']);
 assert(/MP-68/.test(labels[7].text)&&/Líneas 5 y B/.test(labels[7].text),'MP-68 label shows model and both lines: '+labels[7].text);
 console.log('332 PASS depot lists nine trains, MP-68 (eighth) with Líneas 5 y B');
 
