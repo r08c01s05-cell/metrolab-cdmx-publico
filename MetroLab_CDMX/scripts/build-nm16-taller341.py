@@ -14,10 +14,10 @@ fichas técnicas: las medidas salen del modelo del NM-79 y de lo que se ve en la
 
 Lo que se ve en las fotos y se modeló:
   - Carrocería plateada con franja naranja bajo las ventanas; techo gris muy claro; ventanas con marco oscuro.
-  - Frente redondeado en planta, con el naranja envolviendo la parte baja ("mentón") y los lados del parabrisas; cara plateada entre el
-    parabrisas y el mentón con la placa blanca del número, dos faros redondos rojos y un arco de luces LED blancas en cada esquina; parabrisas
-    grande y oscuro con la pantalla de destino ámbar y el número de la unidad en blanco; rejillas negras de lamas en las esquinas del mentón
-    y cubierta del enganche con dos círculos negros.
+  - Frente redondeado en planta, con cara de "toro": banda naranja gruesa en U que sube por los lados como cuernos y envuelve el mentón;
+    dentro, máscara negra con el parabrisas (borde inferior en sonrisa), cara blanca en V con la placa del número y dos bolsas negras
+    en las esquinas de abajo con un faro rojo, un piloto pequeño y un arco de luces LED blancas; pantalla de destino ámbar y número de
+    la unidad en blanco sobre el vidrio; rejillas negras de lamas en las esquinas del mentón y cubierta del enganche con dos círculos negros.
   - Interior: paredes y cielo blancos, asientos naranja con el respaldo blanco por detrás, piso gris oscuro, postes y arcos de acero.
 Lo que NO cambia (no hay fotografías que lo contradigan): bogies, motores, equipo bajo caja, estructura del techo equipado, puerta de
 cabina y testero, que siguen siendo los del NM-79. El pupitre de la cabina es el del NM-79: las capturas de la cabina del NM-16 no se
@@ -149,6 +149,26 @@ class Front16(D.Front):
         idx = D.orient(P2, np.arange(len(I) * 3).reshape(-1, 3), ('dir', (-1.0, 0.0, 0.0)))
         return P2, D.vertex_normals(P2, idx), idx, UV2
 
+    def smile_patch(self, y0, y1, z_low, z_high, off, ny=40, nz=8, paint_uv=False):
+        """Parche entre dos curvas z_low(y) y z_high(y) (funciones de la distancia al eje): sigue la piel como `patch`, pero con el borde
+        inferior o superior curvo. Con paint_uv usa la proyección de la pintura del frente (mismos colores que la piel)."""
+        ys = np.linspace(y0, y1, ny)
+        rows = []
+        for y in ys:
+            lo, hi = float(z_low(y)), float(z_high(y))
+            rows.append([(y, lo + (hi - lo) * k / (nz - 1)) for k in range(nz)])
+        P = np.array([[self.point(y, z, off) for (y, z) in col] for col in rows]).reshape(-1, 3)
+        UVg = np.array([[((TEX_Y - y) / (2 * TEX_Y), (TEX_Z1 - z) / (TEX_Z1 - TEX_Z0)) for (y, z) in col] for col in rows]).reshape(-1, 2)
+        I = []
+        for j in range(ny - 1):
+            for k in range(nz - 1):
+                a, b, c, d = j * nz + k, (j + 1) * nz + k, (j + 1) * nz + k + 1, j * nz + k + 1
+                I += [(a, b, c), (a, c, d)]
+        I = np.array(I)
+        P2 = P[I.ravel()]
+        idx = D.orient(P2, np.arange(len(I) * 3).reshape(-1, 3), ('dir', (-1.0, 0.0, 0.0)))
+        return P2, D.vertex_normals(P2, idx), idx, (UVg[I.ravel()] if paint_uv else None)
+
 
 # ---------------------------------------------------------------------------------------------------------------
 # Texturas
@@ -157,28 +177,67 @@ def crown_half_width(z):
     return float(C._CROWN(min(max(z, C.CROWN[0][0]), C.CROWN[-1][0]))) if z > C.CROWN[0][0] else 1.2625
 
 
+# Cara "toro" (se ve en todas las fotos del NM-16): banda naranja gruesa en U que sube por los lados como cuernos y envuelve el mentón; dentro,
+# máscara negra con el parabrisas, cara blanca en V con la placa y dos bolsas negras con las luces abajo en las esquinas. Todo en (|y|, z).
+WHITE_SRGB, BLACK_SRGB = (232, 235, 236), (17, 18, 21)
+ZK, ZBC, BOWL_P = 2.40, 1.666, 2.6              # donde la banda deja de subir recta, fondo del blanco en el centro y forma de la U
+SMILE_Z0, SMILE_RISE, SMILE_P = WS_Z0, 0.34, 2.2  # borde inferior del parabrisas: más bajo al centro y sube hacia los lados
+POD_TIP, POD_TOP_Z, POD_TOP_Y = (0.24, ZBC), 2.30, 0.80   # bolsa de luces: punta abajo (cerca de la placa) y esquina superior interna
+POD_GAP = 0.155                                  # franja blanca entre el parabrisas y las bolsas
+TOP_BLACK = 3.58                                 # hasta aquí llega la máscara negra sobre el parabrisas
+
+
+def band_width(z):
+    return np.clip(0.20 - 0.10 * (np.asarray(z, dtype=float) - ZK) / 1.3, 0.10, 0.20)
+
+
+def smile_z(y):
+    """Borde inferior del parabrisas (y lo alto de los cuernos blancos) a la distancia |y| del eje."""
+    return SMILE_Z0 + SMILE_RISE * (np.minimum(np.abs(np.asarray(y, dtype=float)), 1.2) / 1.0) ** SMILE_P
+
+
+def face_half_width(z):
+    """Semiancho del interior de la U (lo que queda dentro de la banda naranja)."""
+    z = np.asarray(z, dtype=float)
+    half = np.array([crown_half_width(v) for v in np.atleast_1d(z)]).reshape(z.shape)
+    upper = half - band_width(z)
+    k = float(crown_half_width(ZK) - band_width(ZK))
+    t = np.clip((ZK - z) / (ZK - ZBC), 0.0, 1.0)
+    bowl = k * np.clip(1.0 - t ** BOWL_P, 0.0, 1.0) ** (1.0 / BOWL_P)
+    return np.where(z >= ZK, upper, bowl)
+
+
+def pod_inner_y(z):
+    """Borde interno de la bolsa de luces: recta desde la punta hasta la esquina superior interna."""
+    slope = (POD_TOP_Y - POD_TIP[0]) / (POD_TOP_Z - POD_TIP[1])
+    return POD_TIP[0] + slope * (np.asarray(z, dtype=float) - POD_TIP[1])
+
+
 def front_paint_png(size=2048):
-    """Pintura del frente en coordenadas (y, z) vistas de frente: plateado, mentón y bandas laterales naranja, parachoques gris oscuro.
-    Se calcula al doble y se reduce para que los bordes salgan suaves."""
+    """Pintura del frente en coordenadas (y, z) vistas de frente. Se calcula al doble y se reduce para que los bordes salgan suaves."""
     big = size * 2
     u = (np.arange(big) + 0.5) / big
     v = (np.arange(big) + 0.5) / big
     y = TEX_Y - u * 2 * TEX_Y                      # u crece hacia -y (como se lee de frente)
     z = TEX_Z1 - v * (TEX_Z1 - TEX_Z0)
     Y, Z = np.meshgrid(np.abs(y), z)
-    chin_top = 1.80 + 0.13 * (Y / 1.26) ** 2
-    half = np.vectorize(crown_half_width)(z)[:, None] * np.ones((1, big))
-    band = np.clip(0.21 - 0.16 * (Z - 1.9) / 1.7, 0.045, 0.21)
-    orange = (Z < chin_top) | (Y > half - band)
+    inside = (Y < face_half_width(z)[:, None]) & (Z >= ZBC)
+    orange = ~inside
     # las bandas laterales se cierran hacia arriba con el arco del techo
-    orange |= (Z > 3.62) & (Y > half - 0.10)
+    half = np.array([crown_half_width(v) for v in z])[:, None]
+    roof = Z >= TOP_BLACK
+    mask = inside & ~roof & (Z > smile_z(Y))
+    pods = inside & ~roof & (Z < smile_z(Y) - POD_GAP) & (Y > pod_inner_y(Z)) & (Z > POD_TIP[1])
     bumper = Z < Z_BUMPER
     image = np.empty((big, big, 3), dtype=np.float32)
-    image[:] = SILVER_SRGB
+    image[:] = WHITE_SRGB
+    image[roof & inside] = SILVER_SRGB
     image[orange] = ORANGE_SRGB
+    image[(Z > 3.62) & (Y > half - 0.10)] = ORANGE_SRGB
+    image[mask | pods] = BLACK_SRGB
     image[bumper] = BUMPER_SRGB
-    # leve degradado vertical: la cara plateada es un poco más clara arriba
-    shade = 1.0 + 0.025 * np.clip((Z - 2.2) / 1.2, -1, 1)
+    # leve degradado vertical: la cara blanca es un poco más clara arriba
+    shade = 1.0 + 0.02 * np.clip((Z - 2.0) / 1.2, -1, 1)
     image = np.clip(image * shade[..., None], 0, 255).astype(np.uint8)
     return N.png_bytes(Image.fromarray(image, 'RGB').resize((size, size), Image.LANCZOS))
 
@@ -289,7 +348,7 @@ def build_front(glb, z_bottom):
     skin_mat = glb.new_material({
         'name': 'Laca del frente NM16', 'doubleSided': False,
         'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.12, 'roughnessFactor': 0.3},
-        'emissiveTexture': {'index': tex}, 'emissiveFactor': [0.10, 0.10, 0.10],
+        'emissiveTexture': {'index': tex}, 'emissiveFactor': [0.17, 0.17, 0.17],
         'extensions': {'KHR_materials_clearcoat': {'clearcoatFactor': 0.7, 'clearcoatRoughnessFactor': 0.12}}})
     PP, NN, II = nose.skin()
     tri = PP[II.ravel()]
@@ -304,16 +363,24 @@ def build_front(glb, z_bottom):
     box = B.box(-7.95, -7.80, -1.05, 1.05, z_bottom - 0.20, z_bottom + 0.03)
     node('Hueco bajo el frente NM16', [D.make_part(hole, Pc, Ic, ('dir', (0.0, 0.0, -1.0))), (hole, box[0], box[1], None, box[2])])
 
-    # Parabrisas: vidrio tintado con un reflejo tenue y burlete negro. El hueco de la piel deja ver la cabina.
+    # Parabrisas: vidrio tintado, con el borde inferior en sonrisa (más bajo al centro), y burlete negro. Bajo la sonrisa, dos cuernos blancos
+    # cierran el hueco rectangular de la piel con la misma pintura. El hueco de la piel deja ver la cabina.
+    def smile_part(material, lo, hi, off, y0=-WS_Y, y1=WS_Y, ny=44, nz=8, paint_uv=False):
+        PP_, NN_, II_, UV_ = nose.smile_patch(y0, y1, lo, hi, off, ny, nz, paint_uv)
+        return (material, PP_, NN_, UV_, II_)
+
     tinted = solid('Tinte oscuro de parabrisas NM16', [0.030, 0.042, 0.052, 0.30], 0.30, 0.04, alpha=True, double=False)
-    node('Vidrio del parabrisas NM16', [patch_part(tinted, -WS_Y, WS_Y, WS_Z0, WS_Z1, 0.012, 18, 8)])
+    node('Vidrio del parabrisas NM16', [smile_part(tinted, smile_z, lambda y: WS_Z1, 0.012, nz=10)])
+    node('Cuernos blancos del frente NM16', [smile_part(skin_mat, lambda y: WS_Z0, smile_z, 0.010, nz=6, paint_uv=True)])
     glare = textured(glare_png(), 'Reflejo del parabrisas NM16', rough=0.1)
-    node('Reflejo del parabrisas NM16', [patch_part(glare, -WS_Y, WS_Y, WS_Z0 + 0.02, WS_Z1 - 0.02, 0.014, 6, 4)])
+    node('Reflejo del parabrisas NM16', [patch_part(glare, -WS_Y, WS_Y, 2.62, WS_Z1 - 0.02, 0.014, 6, 3)])
     seal = solid('Burlete de parabrisas NM16', [0.012, 0.013, 0.015, 1], 0.0, 0.8)
     y_out = WS_Y + SEAL
+    z_side = float(smile_z(WS_Y))
     node('Burlete del parabrisas NM16', [
-        patch_part(seal, -y_out, y_out, WS_Z1, WS_Z1 + SEAL, 0.011, 20, 2), patch_part(seal, -y_out, y_out, WS_Z0 - SEAL, WS_Z0, 0.011, 20, 2),
-        patch_part(seal, WS_Y, y_out, WS_Z0, WS_Z1, 0.011, 2, 6), patch_part(seal, -y_out, -WS_Y, WS_Z0, WS_Z1, 0.011, 2, 6)])
+        patch_part(seal, -y_out, y_out, WS_Z1, WS_Z1 + SEAL, 0.011, 20, 2),
+        smile_part(seal, lambda y: smile_z(y) - 0.02, smile_z, 0.0125, nz=2),
+        patch_part(seal, WS_Y, y_out, z_side, WS_Z1, 0.011, 2, 5), patch_part(seal, -y_out, -WS_Y, z_side, WS_Z1, 0.011, 2, 5)])
 
     # Pantalla de destino (arriba a la izquierda del vidrio) y número de la unidad en blanco (arriba a la derecha).
     sign = textured(sign_png(), 'Pantalla de destino NM16', emissive=True, strength=0.6)
@@ -323,7 +390,7 @@ def build_front(glb, z_bottom):
 
     # Limpiaparabrisas en reposo (brazo y escobilla) sobre el vidrio.
     wiper = solid('Limpiaparabrisas negro NM16', [0.02, 0.02, 0.022, 1], 0.2, 0.5)
-    p0, p1 = np.array([0.50, WS_Z0 + 0.04]), np.array([-0.05, WS_Z0 + 0.62])
+    p0, p1 = np.array([0.50, float(smile_z(0.50)) + 0.03]), np.array([-0.05, float(smile_z(0.05)) + 0.60])
     arm = [nose.point(*(p0 + (p1 - p0) * t), 0.034) for t in np.linspace(0, 1, 6)]
     Pa, Na, Ia = N.tube(arm, 0.006, 8)
     d = (p1 - p0) / np.linalg.norm(p1 - p0)
@@ -346,10 +413,11 @@ def build_front(glb, z_bottom):
     led = solid('Luz LED blanca NM16', [0.95, 0.97, 1.0, 1], 0.0, 0.15, emissive=[1.0, 1.0, 1.0], strength=2.0)
     lamps, dots = [], []
     for sgn in (1, -1):
-        lamps += nose.bezel(sgn * 0.84, 2.03, 0.088, 0.066, 0.026, 0.013, (ring, cavity, red_lamp), 0.050, 0.016)
-        for a in np.linspace(0.0, 1.0, 9):
-            yy, zz = sgn * (1.12 - 0.46 * a), 2.15 - 0.27 * math.sin(a * math.pi / 2)
-            dots += nose.slab(led, D.circle(yy, zz, 0.0125, 10), 0.014)
+        lamps += nose.bezel(sgn * 0.74, 2.00, 0.088, 0.066, 0.026, 0.013, (ring, cavity, red_lamp), 0.050, 0.016)
+        lamps += nose.bezel(sgn * 0.91, 2.18, 0.036, 0.026, 0.020, 0.010, (ring, cavity, cavity), 0.022, 0.012)
+        for zz in np.linspace(2.38, 1.80, 10):          # arco de luces LED pegado al borde externo de la bolsa
+            yy = float(face_half_width(zz)) - 0.05
+            dots += nose.slab(led, D.circle(sgn * yy, float(zz), 0.0125, 10), 0.014)
     node('Faros NM16', lamps)
     node('Luces LED NM16', dots)
 
