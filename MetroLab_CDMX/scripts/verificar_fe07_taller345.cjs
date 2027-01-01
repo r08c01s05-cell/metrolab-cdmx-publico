@@ -32,7 +32,7 @@ let info=await parts();
 for(const key of['body','doors','interior','roof','mechanics','cab','motors'])assert(info.groups[key]>0,key+' has meshes: '+JSON.stringify(info.groups));
 assert.equal(info.groups.locks||0,0,'no L8 locks on the FE-07');
 const own=await names();
-for(const piece of['Frente naranja FE07','Hueco bajo el frente FE07','Detalles verdes del frente FE07','Parabrisas oscuro FE07','Vidrio del parabrisas FE07','Reflejo del parabrisas FE07','Numero del frente FE07','Faros FE07','Rejillas del frente FE07','Tapa del enganche FE07','Caja de ventilacion del frente FE07','Ruedas de acero FE07','Ejes y cajas de grasa FE07','Franja verde limon FE07','Ventilador del cielo FE07'])
+for(const piece of['Frente naranja FE07','Hueco bajo el frente FE07','Detalles verdes del frente FE07','Parabrisas oscuro FE07','Vidrio del parabrisas FE07','Reflejo del parabrisas FE07','Limpiaparabrisas FE07','Sombreado del frente FE07','Numero del frente FE07','Faros FE07','Rejillas del frente FE07','Tapa del enganche FE07','Caja de ventilacion del frente FE07','Ruedas de acero FE07','Ejes y cajas de grasa FE07','Franja verde limon FE07','Ventilador del cielo FE07'])
  assert(own.some(n=>n.includes(piece)),'FE-07 piece present: '+piece);
 assert(own.filter(n=>n.includes('Pilares de ventana FE07')).length>=2,'window pillars on both sides');
 assert(!own.some(n=>/NM73|MP68|NM16|NE92|NM83A|NC82|Cintas grises|Cerradura testero L8|Cerradura_testero_L8/.test(n)),'no foreign piece, grey stripe or lock leaks into the FE-07');

@@ -75,9 +75,13 @@ def cyl(axis, c1, c2, r, a0, a1, segments=36, r1=None):
 
     def pt(rad, t, a):
         u, v = rad * math.cos(t), rad * math.sin(t)
+        if axis == 'x':
+            return (a, c1 + u, c2 + v)
         return (c1 + u, a, c2 + v) if axis == 'y' else (c1 + u, c2 + v, a)
 
     def nrm(t):
+        if axis == 'x':
+            return (0.0, math.cos(t), math.sin(t))
         return (math.cos(t), 0.0, math.sin(t)) if axis == 'y' else (math.cos(t), math.sin(t), 0.0)
 
     for s in range(segments):
@@ -88,8 +92,8 @@ def cyl(axis, c1, c2, r, a0, a1, segments=36, r1=None):
         I += [(base, base + 1, base + 2), (base, base + 2, base + 3)]
     for a, rad, sign in ((a0, r, -1), (a1, r1, 1)):
         centre = len(P)
-        P.append((c1, a, c2) if axis == 'y' else (c1, c2, a))
-        cap_n = (0, sign, 0) if axis == 'y' else (0, 0, sign)
+        P.append((a, c1, c2) if axis == 'x' else ((c1, a, c2) if axis == 'y' else (c1, c2, a)))
+        cap_n = (sign, 0, 0) if axis == 'x' else ((0, sign, 0) if axis == 'y' else (0, 0, sign))
         Nn.append(cap_n)
         ring = len(P)
         for t in ang:
@@ -136,15 +140,135 @@ def to_part(material, geometry, uv=True):
 # ---------------------------------------------------------------------------------------------------------------
 # Imágenes del frente
 # ---------------------------------------------------------------------------------------------------------------
+def _aa(image_size, draw_fn, scale=2):
+    """Dibuja con el doble de resolución y reduce, para que los bordes redondeados no salgan dentados."""
+    w, h = image_size
+    big = Image.new('RGBA', (w * scale, h * scale), (0, 0, 0, 0))
+    draw_fn(big, scale)
+    return big.resize((w, h), Image.LANCZOS)
+
+
+def windscreen_png():
+    """Parabrisas de esquinas redondeadas: burlete negro, vidrio con degradado, reflejo del cielo en la parte alta, la silueta oscura del
+    pupitre y del asiento dentro de la cabina, vetas en diagonal y un viñeteado en los bordes."""
+    W, H = 1280, 816
+
+    def paint(big, s):
+        d = ImageDraw.Draw(big)
+        bw, bh = W * s, H * s
+        d.rounded_rectangle((0, 0, bw - 1, bh - 1), radius=92 * s, fill=(11, 12, 13, 255))                # burlete
+        ins = 30 * s
+        glass = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+        g = ImageDraw.Draw(glass)
+        for row in range(bh):
+            t = row / bh
+            c = (int(30 - 22 * t), int(39 - 29 * t), int(46 - 34 * t))
+            g.line([(0, row), (bw, row)], fill=c + (255,))
+        sky = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(sky)
+        for row in range(int(bh * 0.62)):
+            a = int(120 * (1 - row / (bh * 0.62)) ** 1.6)
+            sd.line([(0, row), (bw, row)], fill=(170, 188, 198, a))
+        glass = Image.alpha_composite(glass, sky)
+        g = ImageDraw.Draw(glass)
+        g.polygon([(0, int(bh * 0.80)), (bw, int(bh * 0.76)), (bw, bh), (0, bh)], fill=(22, 24, 27, 255))      # pupitre
+        g.line([(0, int(bh * 0.80)), (bw, int(bh * 0.76))], fill=(58, 62, 68, 255), width=3 * s)
+        g.rounded_rectangle((int(bw * 0.72), int(bh * 0.46), int(bw * 0.90), int(bh * 0.82)), radius=30 * s, fill=(16, 18, 21, 255))   # respaldo del asiento
+        streaks = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+        st = ImageDraw.Draw(streaks)
+        for x0, wdt, a in ((0.10, 0.06, 34), (0.33, 0.025, 26), (0.52, 0.09, 22), (0.80, 0.03, 28)):
+            x = int(bw * x0)
+            st.polygon([(x + int(bw * 0.18), 0), (x + int(bw * 0.18) + int(bw * wdt), 0), (x - int(bw * 0.10) + int(bw * wdt), bh), (x - int(bw * 0.10), bh)], fill=(200, 218, 228, a))
+        glass = Image.alpha_composite(glass, streaks)
+        vign = Image.new('RGBA', (bw, bh), (0, 0, 0, 0))
+        vd = ImageDraw.Draw(vign)
+        for k in range(60 * s):
+            a = int(110 * (1 - k / (60 * s)) ** 2)
+            vd.rounded_rectangle((k, k, bw - 1 - k, bh - 1 - k), radius=max(4, 62 * s - k // 2), outline=(0, 0, 0, a), width=1)
+        glass = Image.alpha_composite(glass, vign)
+        mask = Image.new('L', (bw, bh), 0)
+        ImageDraw.Draw(mask).rounded_rectangle((ins, ins, bw - 1 - ins, bh - 1 - ins), radius=64 * s, fill=255)
+        big.paste(glass, (0, 0), mask)
+        d.rounded_rectangle((ins - 2 * s, ins - 2 * s, bw - 1 - ins + 2 * s, bh - 1 - ins + 2 * s), radius=66 * s, outline=(38, 40, 43, 255), width=2 * s)
+    return N.png_bytes(_aa((W, H), paint))
+
+
 def glare_png():
-    """Brillo del cielo en la mitad alta del vidrio y el limpiaparabrisas (en la foto el brazo se ve oscuro sobre el reflejo)."""
+    """Capa transparente de reflejos suaves por encima del vidrio."""
     image = Image.new('RGBA', (512, 256), (0, 0, 0, 0))
     draw = ImageDraw.Draw(image)
     for row in range(256):
-        a = int(118 * max(0.0, 1.0 - abs(row - 70) / 105.0))
-        draw.line([(0, row), (511, row)], fill=(150, 168, 178, a))
-    draw.line([(150, 250), (128, 140), (110, 40)], fill=(10, 11, 13, 235), width=7)          # brazo del limpiaparabrisas
-    draw.line([(152, 250), (132, 150)], fill=(10, 11, 13, 235), width=10)
+        a = int(46 * max(0.0, 1.0 - abs(row - 50) / 120.0))
+        draw.line([(0, row), (511, row)], fill=(170, 190, 204, a))
+    return N.png_bytes(image)
+
+
+def lamp_png():
+    """Faro de las esquinas bajas: goma negra, aro cromado, lente roja con estrías arriba y lente blanca con reflector abajo."""
+    S = 256
+
+    def paint(big, s):
+        d = ImageDraw.Draw(big)
+        c = S * s // 2
+
+        def disc(cx, cy, r, fill, outline=None, width=1):
+            d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill, outline=outline, width=width)
+        disc(c, c, 112 * s, (9, 10, 11, 255))
+        disc(c, c, 106 * s, (18, 19, 21, 255), (34, 36, 39, 255), 2 * s)
+        for cy_off, r, inner, rim in ((-40, 37, 'red', (136, 139, 144, 255)), (40, 42, 'white', (136, 139, 144, 255))):
+            cy = c + cy_off * s
+            disc(c, cy, (r + 7) * s, rim)
+            disc(c, cy, (r + 3) * s, (30, 31, 34, 255))
+            for k in range(r * s, 0, -1):
+                t = k / (r * s)
+                if inner == 'red':
+                    col = (int(120 + 100 * (1 - t)), int(8 + 22 * (1 - t)), int(8 + 14 * (1 - t)), 255)
+                else:
+                    col = (int(150 + 90 * (1 - t)), int(156 + 90 * (1 - t)), int(160 + 88 * (1 - t)), 255)
+                disc(c, cy, k, col)
+            for k in range(1, 5):
+                disc(c, cy, int(r * s * k / 5), None, (0, 0, 0, 46), max(1, s // 2))
+            d.ellipse((c - r * s * 0.55, cy - r * s * 0.62, c - r * s * 0.05, cy - r * s * 0.20), fill=(255, 255, 255, 120))
+    return N.png_bytes(_aa((S, S), paint))
+
+
+def lime_png():
+    """Detalle verde limón con degradado y esquinas redondeadas."""
+    W, H = 128, 256
+
+    def paint(big, s):
+        d = ImageDraw.Draw(big)
+        for row in range(H * s):
+            t = row / (H * s)
+            d.line([(0, row), (W * s, row)], fill=(int(176 - 30 * t * t), int(226 - 40 * t * t), int(26 - 8 * t), 255))
+        mask = Image.new('L', big.size, 0)
+        ImageDraw.Draw(mask).rounded_rectangle((0, 0, W * s - 1, H * s - 1), radius=14 * s, fill=255)
+        big.putalpha(mask)
+    return N.png_bytes(_aa((W, H), paint))
+
+
+def shade_png():
+    """Sombreado de la parte baja del frente: oscurece hacia el faldón, como la suciedad y la sombra del parachoques."""
+    image = Image.new('RGBA', (8, 256), (0, 0, 0, 0))
+    for row in range(256):
+        t = row / 255.0
+        a = int(150 * t ** 2.2)
+        for col in range(8):
+            image.putpixel((col, row), (18, 14, 10, a))
+    return N.png_bytes(image)
+
+
+def streak_png():
+    """Vetas de suciedad que bajan desde las esquinas del parabrisas."""
+    rng = np.random.default_rng(345)
+    image = Image.new('RGBA', (128, 256), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    for x in rng.integers(6, 122, 16):
+        length = int(rng.integers(90, 250))
+        a = int(rng.integers(26, 62))
+        for row in range(length):
+            draw.point((int(x) + int(rng.integers(-1, 2)), row), fill=(38, 28, 18, int(a * (1 - row / length))))
+            draw.point((int(x) + 1, row), fill=(38, 28, 18, int(a * 0.6 * (1 - row / length))))
     return N.png_bytes(image)
 
 
@@ -165,10 +289,12 @@ def build_front(glb, z_bottom):
             definition['alphaMode'] = 'BLEND'
         return glb.new_material(definition)
 
-    def textured(png, name, emissive=False, strength=1.0):
+    def textured(png, name, emissive=False, strength=1.0, rough=0.5, metal=0.0, blend=True):
         tex = glb.add_texture(png, name)
-        definition = {'name': name, 'doubleSided': False, 'alphaMode': 'BLEND',
-                      'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': 0.0, 'roughnessFactor': 0.5}}
+        definition = {'name': name, 'doubleSided': False,
+                      'pbrMetallicRoughness': {'baseColorTexture': {'index': tex}, 'metallicFactor': metal, 'roughnessFactor': rough}}
+        if blend:
+            definition['alphaMode'] = 'BLEND'
         if emissive:
             definition['emissiveTexture'] = {'index': tex}
             definition['emissiveFactor'] = [1, 1, 1]
@@ -179,65 +305,59 @@ def build_front(glb, z_bottom):
         PP, NN, II, UV = nose.patch(y0, y1, z0, z1, off, ny, nz, flip_u)
         return (material, B.to_gl(PP), B.to_gl(NN), UV, II)
 
-    def disc_part(material, yc, zc, r, off, segs=28, rings=3):
-        pts = [(yc, zc)] + [(yc + r * k / rings * math.cos(t), zc + r * k / rings * math.sin(t))
-                             for k in range(1, rings + 1) for t in np.linspace(0, 2 * math.pi, segs, endpoint=False)]
-        PP = np.array([nose.point(y, z, off) for y, z in pts])
-        II = [(0, 1 + j, 1 + (j + 1) % segs) for j in range(segs)]
-        for k in range(1, rings):
-            a0, b0 = 1 + (k - 1) * segs, 1 + k * segs
-            for j in range(segs):
-                j2 = (j + 1) % segs
-                II += [(a0 + j, b0 + j, b0 + j2), (a0 + j, b0 + j2, a0 + j2)]
-        II = np.array(II)
-        for k, (a_, b_, c_) in enumerate(II):
-            if np.cross(PP[b_] - PP[a_], PP[c_] - PP[a_])[0] > 0:
-                II[k] = (a_, c_, b_)
-        NN = np.tile(nose.point(yc, zc, 1.0) - nose.point(yc, zc, 0.0), (len(PP), 1))
-        return (material, B.to_gl(PP), B.to_gl(NN), B.const_uv(PP), II)
+    def lift(y, z, off):
+        return np.array(nose.point(y, z, off), float)
 
-    # Piel del frente toda naranja y hueco oscuro bajo el faldón.
+    # Piel del frente toda naranja, con sombreado y vetas de suciedad abajo, y hueco oscuro bajo el faldón.
     PP, NN, II = nose.skin()
     glb.add_mesh_node('exterior__Frente naranja FE07', 'exterior', [(paint, B.to_gl(PP), B.to_gl(NN), None, II)])
+    shade = textured(shade_png(), 'Sombreado bajo del frente FE07', rough=0.9)
+    streak = textured(streak_png(), 'Vetas de suciedad del frente FE07', rough=0.95)
+    glb.add_mesh_node('exterior__Sombreado del frente FE07', 'exterior', [
+        patch_part(shade, -1.12, 1.12, z_bottom + 0.02, 2.05, 0.006, 10, 5),
+        patch_part(streak, 0.55, 1.02, 1.60, WS_Z0 - 0.02, 0.007, 4, 4), patch_part(streak, -1.02, -0.55, 1.60, WS_Z0 - 0.02, 0.007, 4, 4)])
     dark = solid('Hueco oscuro bajo el frente FE07', [0.045, 0.047, 0.052, 1], 0.1, 0.6)
     p, n, i = B.box(-8.26, -7.80, -1.05, 1.05, z_bottom - 0.20, z_bottom + 0.03)
     glb.add_mesh_node('exterior__Hueco bajo el frente FE07', 'exterior', [(dark, B.to_gl(p), B.to_gl(n), None, i)])
 
     # Detalles verde limón de las esquinas altas, a los lados del parabrisas.
-    lime = B.satin(glb, 'Franja verde limon del frente FE07', LIME, 0.1, 0.45)
-    glb.js['materials'][lime]['emissiveFactor'] = [0.10, 0.13, 0.0]
+    limem = textured(lime_png(), 'Franja verde limon del frente FE07', emissive=True, strength=0.22, rough=0.45, metal=0.1)
     glb.add_mesh_node('exterior__Detalles verdes del frente FE07', 'exterior', [
-        patch_part(lime, WS_Y + 0.02, 1.20, 3.06, 3.38, 0.007, 4, 3), patch_part(lime, -1.20, -WS_Y - 0.02, 3.06, 3.38, 0.007, 4, 3)])
+        patch_part(limem, WS_Y + 0.045, 1.20, 3.04, 3.40, 0.007, 4, 3), patch_part(limem, -1.20, -WS_Y - 0.045, 3.04, 3.40, 0.007, 4, 3)])
 
-    # Parabrisas negro grande: fondo opaco, vidrio tintado, brillo del cielo con el limpiaparabrisas y burlete fino.
-    backing = solid('Fondo oscuro del parabrisas FE07', [0.008, 0.011, 0.015, 1], 0.2, 0.4, double=False)
-    glb.add_mesh_node('exterior__Parabrisas oscuro FE07', 'exterior', [patch_part(backing, -WS_Y, WS_Y, WS_Z0, WS_Z1, 0.004, 18, 8)])
-    tinted = solid('Tinte oscuro de parabrisas FE07', [0.030, 0.042, 0.052, 0.55], 0.30, 0.04, alpha=True, double=False)
-    glb.add_mesh_node('exterior__Vidrio del parabrisas FE07', 'exterior', [patch_part(tinted, -WS_Y, WS_Y, WS_Z0, WS_Z1, 0.012, 18, 8)])
-    glare = textured(glare_png(), 'Reflejo del parabrisas FE07')
-    glb.add_mesh_node('exterior__Reflejo del parabrisas FE07', 'exterior', [patch_part(glare, -WS_Y + 0.02, WS_Y - 0.02, WS_Z0 + 0.02, WS_Z1 - 0.02, 0.014, 16, 6)])
-    seal = solid('Burlete de parabrisas FE07', [0.014, 0.015, 0.017, 1], 0.0, 0.85)
-    glb.add_mesh_node('exterior__Burlete del parabrisas FE07', 'exterior', [
-        patch_part(seal, -WS_Y - 0.02, WS_Y + 0.02, WS_Z1, WS_Z1 + 0.02, 0.014, 18, 2), patch_part(seal, -WS_Y - 0.02, WS_Y + 0.02, WS_Z0 - 0.02, WS_Z0, 0.014, 18, 2),
-        patch_part(seal, WS_Y, WS_Y + 0.02, WS_Z0 - 0.02, WS_Z1 + 0.02, 0.014, 2, 8), patch_part(seal, -WS_Y - 0.02, -WS_Y, WS_Z0 - 0.02, WS_Z1 + 0.02, 0.014, 2, 8)])
+    # Parabrisas: una sola textura con burlete, vidrio, pupitre y reflejos, más una capa transparente de brillos.
+    glass = textured(windscreen_png(), 'Parabrisas oscuro FE07', rough=0.18, metal=0.1, blend=True)
+    m = 0.035
+    glb.add_mesh_node('exterior__Parabrisas oscuro FE07', 'exterior', [patch_part(glass, -WS_Y - m, WS_Y + m, WS_Z0 - m, WS_Z1 + m, 0.010, 20, 10)])
+    refl = textured(glare_png(), 'Reflejo del parabrisas FE07', rough=0.05, metal=0.2)
+    glb.add_mesh_node('exterior__Vidrio del parabrisas FE07', 'exterior', [patch_part(refl, -WS_Y + 0.02, WS_Y - 0.02, WS_Z0 + 0.02, WS_Z1 - 0.02, 0.016, 16, 8)])
+    glb.add_mesh_node('exterior__Reflejo del parabrisas FE07', 'exterior', [patch_part(refl, -WS_Y + 0.02, 0.0, WS_Z0 + 0.5, WS_Z1 - 0.02, 0.018, 8, 6)])
+
+    # Limpiaparabrisas en 3D: brazo, soporte de la escobilla y escobilla de goma, en reposo sobre el vidrio.
+    wiper_metal = B.satin(glb, 'Brazo del limpiaparabrisas FE07', [0.09, 0.095, 0.10, 1], 0.6, 0.4)
+    wiper_rubber = solid('Escobilla del limpiaparabrisas FE07', [0.018, 0.018, 0.02, 1], 0.0, 0.85)
+    arm0, arm1 = lift(0.14, WS_Z0 + 0.05, 0.034), lift(0.40, WS_Z0 + 0.52, 0.034)
+    blade0, blade1 = lift(0.40, WS_Z0 + 0.20, 0.030), lift(0.66, WS_Z1 - 0.52, 0.030)
+    glb.add_mesh_node('exterior__Limpiaparabrisas FE07', 'exterior', [
+        to_part(wiper_metal, beam(arm0, arm1, 0.022, 0.014)), to_part(wiper_metal, beam(arm1, blade1, 0.016, 0.012)),
+        to_part(wiper_rubber, beam(blade0, blade1, 0.012, 0.016)), to_part(wiper_metal, beam(blade0, blade1, 0.016, 0.008)),
+        to_part(wiper_metal, cyl('x', *(lambda q: (q[1], q[2]))(lift(0.14, WS_Z0 + 0.05, 0.0)), 0.026, lift(0.14, WS_Z0 + 0.05, 0.0)[0] - 0.04, lift(0.14, WS_Z0 + 0.05, 0.0)[0] + 0.002, 16))])
 
     # Número de la unidad, en blanco dentro del vidrio, abajo a la derecha vista de frente (-y).
-    number = textured(B.text_png(UNIDAD, (244, 246, 244, 255), 512, 256, 200, letter_spacing=0.04), 'Rotulo numero frente FE07', emissive=True, strength=0.35)
-    glb.add_mesh_node('exterior__Numero del frente FE07', 'exterior', [patch_part(number, -0.92, -0.42, 2.13, 2.40, 0.018, 8, 3)])
+    number = textured(B.text_png(UNIDAD, (226, 229, 228, 255), 512, 256, 200, letter_spacing=0.04), 'Rotulo numero frente FE07', emissive=True, strength=0.18)
+    glb.add_mesh_node('exterior__Numero del frente FE07', 'exterior', [patch_part(number, -0.92, -0.42, 2.14, 2.40, 0.020, 8, 3)])
 
-    # Faros de las esquinas bajas: caja negra con luz roja arriba y blanca abajo.
-    black = solid('Caja negra de faro FE07', BLACK, 0.2, 0.5)
-    ring = B.satin(glb, 'Aro lustroso de faro FE07', [0.50, 0.52, 0.54, 1], 0.6, 0.25)
-    red = solid('Luz roja del frente FE07', [0.62, 0.02, 0.02, 1], 0.0, 0.25, emissive=[0.55, 0.02, 0.02])
-    white = solid('Luz blanca del frente FE07', [0.82, 0.84, 0.86, 1], 0.0, 0.25, emissive=[0.22, 0.23, 0.24])
+    # Faros de las esquinas bajas: goma negra, aro cromado, lente roja estriada y lente blanca con reflector.
+    lamp = textured(lamp_png(), 'Faro del frente FE07', emissive=True, strength=0.16, rough=0.3, metal=0.1)
+    rim = B.satin(glb, 'Marco del faro FE07', [0.05, 0.052, 0.056, 1], 0.4, 0.5)
     lamps = []
     for sgn in (1, -1):
         y = sgn * LAMP_Y
-        lamps += [disc_part(black, y, LAMP_Z, 0.165, 0.008), disc_part(ring, y, LAMP_Z + 0.064, 0.062, 0.011), disc_part(red, y, LAMP_Z + 0.064, 0.050, 0.014),
-                  disc_part(ring, y, LAMP_Z - 0.066, 0.068, 0.011), disc_part(white, y, LAMP_Z - 0.066, 0.052, 0.014)]
+        lamps.append(patch_part(lamp, y - 0.215, y + 0.215, LAMP_Z - 0.215, LAMP_Z + 0.215, 0.013, 8, 8))
     glb.add_mesh_node('exterior__Faros FE07', 'exterior', lamps)
 
-    # Rejillas negras bajo los faros y tapa del enganche al centro.
+    # Rejillas negras bajo los faros y tapa del enganche con la cabeza del acoplador que sobresale.
+    black = solid('Caja negra de faro FE07', BLACK, 0.2, 0.5)
     slat = solid('Rejilla gris oscura FE07', [0.10, 0.105, 0.115, 1], 0.3, 0.5)
     grilles = []
     for sgn in (1, -1):
@@ -248,16 +368,20 @@ def build_front(glb, z_bottom):
             grilles.append(patch_part(slat, min(y0, y1) + 0.02, max(y0, y1) - 0.02, z, z + 0.014, 0.011, 6, 2))
     glb.add_mesh_node('exterior__Rejillas del frente FE07', 'exterior', grilles)
     gray = B.satin(glb, 'Acero del enganche FE07', [0.46, 0.47, 0.49, 1], 0.7, 0.35)
-    glb.add_mesh_node('exterior__Tapa del enganche FE07', 'exterior', [
-        patch_part(black, -0.36, 0.36, 1.00, 1.52, 0.008, 10, 4), patch_part(gray, -0.13, 0.13, 1.20, 1.36, 0.012, 6, 2),
-        disc_part(gray, -0.22, 1.28, 0.030, 0.012, 16, 2), disc_part(gray, 0.22, 1.28, 0.030, 0.012, 16, 2)])
+    x_face = lift(0.0, 1.28, 0.0)[0]
+    hitch = [patch_part(black, -0.36, 0.36, 1.00, 1.52, 0.008, 10, 4),
+             to_part(gray, cyl('x', 0.0, 1.28, 0.085, x_face - 0.27, x_face + 0.02, 24)),
+             to_part(gray, B.box(x_face - 0.30, x_face - 0.26, -0.13, 0.13, 1.17, 1.39)),
+             to_part(rim, B.box(x_face - 0.05, x_face + 0.01, -0.22, 0.22, 1.10, 1.46))]
+    glb.add_mesh_node('exterior__Tapa del enganche FE07', 'exterior', hitch)
 
-    # Caja de ventilación sobre el techo del frente: naranja, con rejillas oscuras en su cara delantera.
+    # Caja de ventilación sobre el techo del frente, en dos escalones, con rejillas oscuras en la cara delantera.
     x_front = nose.xf(3.55) + 0.06
     roof = B.satin(glb, 'Naranja del techo FE07', ROOF_ORANGE, 0.1, 0.5)
     slit = solid('Ranuras de ventilacion FE07', [0.05, 0.05, 0.055, 1], 0.2, 0.6)
-    boxes = [to_part(roof, B.box(x_front, x_front + 0.95, -0.80, 0.80, ROOF_TOP - 0.02, ROOF_TOP + 0.20))]
-    slits = [to_part(slit, B.box(x_front - 0.008, x_front + 0.004, -0.70, 0.70, ROOF_TOP + 0.035 + 0.028 * k, ROOF_TOP + 0.05 + 0.028 * k)) for k in range(5)]
+    boxes = [to_part(roof, B.box(x_front, x_front + 0.95, -0.80, 0.80, ROOF_TOP - 0.02, ROOF_TOP + 0.11)),
+             to_part(roof, B.box(x_front + 0.04, x_front + 0.91, -0.74, 0.74, ROOF_TOP + 0.11, ROOF_TOP + 0.20))]
+    slits = [to_part(slit, B.box(x_front - 0.008, x_front + 0.004, -0.70, 0.70, ROOF_TOP + 0.02 + 0.026 * k, ROOF_TOP + 0.034 + 0.026 * k)) for k in range(4)]
     glb.add_mesh_node('roof__Caja de ventilacion del frente FE07', 'roof', boxes + slits)
     return nose
 
