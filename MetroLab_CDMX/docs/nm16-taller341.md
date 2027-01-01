@@ -16,16 +16,17 @@ El primer script carga la cadena de constructores del MP-68 (`build-mp68-frente3
 ## Qué sale de las fotos
 
 - Carrocería plateada con una franja naranja bajo las ventanas, techo gris muy claro, ventanas con marco oscuro y puertas gris plateado.
-- Frente redondeado en planta (superelipse de exponente 2.7, unos 0.83 m por delante del costado plano), con el parabrisas inclinado unos 9° y la visera que se curva hasta el techo. La pintura va en una textura proyectada de frente: cara plateada, naranja en el mentón y en una banda que sube por las esquinas, parachoques gris oscuro abajo.
+- Frente redondeado en planta (superelipse de exponente 2.7, unos 0.83 m por delante del costado plano), con el parabrisas inclinado unos 9° y la visera que se curva hasta el techo.
+- Cara de "toro" (así le dicen al NM-16 por este frente; corregido en la revisión 342): una banda naranja gruesa en U que sube por los dos lados como cuernos y envuelve el mentón. Dentro de la U hay una máscara negra con el parabrisas, cuyo borde inferior hace una sonrisa (más bajo al centro, más alto a los lados), una cara blanca en V que termina en la placa y dos bolsas negras en las esquinas de abajo con las luces. La pintura va en una textura proyectada de frente; los dos cuernos blancos que cierran el hueco del parabrisas por debajo de la sonrisa son un parche aparte con la misma textura.
 - Parabrisas grande con hueco real en la piel (se ve la cabina), burlete negro, limpiaparabrisas, pantalla de destino ámbar ("01 PANTITLAN", como en la unidad 676) y el número de la unidad en blanco sobre el vidrio.
-- Placa blanca con el número 674 en el centro de la cara plateada, dos faros redondos con luz roja y un arco de nueve luces LED blancas en cada esquina, rejillas negras de lamas en las esquinas del mentón y cubierta blanca del enganche con dos círculos negros.
+- Placa blanca con el número 674 en el centro de la cara blanca, en cada bolsa un faro redondo con luz roja, un piloto pequeño oscuro y un arco de diez luces LED blancas pegado al borde exterior, rejillas negras de lamas en las esquinas del mentón y cubierta blanca del enganche con dos círculos negros.
 - Interior: paredes y cielo blancos con luminarias, asientos naranja con el respaldo blanco por detrás, piso gris oscuro, postes y arcos de acero.
 
 ## Qué se agregó
 
 - Un noveno carril en el patio con etiqueta rosa (Línea 1). El patio mide 110 m de ancho con centro en x = 33, la cámara se aleja un poco y la distancia máxima del control orbital sube de 195 a 210. La niebla va de 160 a 360.
 - `dist/nm83a-taller315.js`: el NM-16 usa el ajuste de asientos del NM-79, va sin cerraduras de testero y tiene su descripción y su aviso. `TRAIN_LINES315.NM16 = [1]`.
-- `dist/workshop-core.js`: entrada `NM16` en el catálogo. `dist/depot86.js`: carril nuevo y versión de activos `?v=341`. `dist/compressed-assets89.js` acepta los nombres nuevos.
+- `dist/workshop-core.js`: entrada `NM16` en el catálogo. `dist/depot86.js`: carril nuevo y versión de activos `?v=342`. `dist/compressed-assets89.js` acepta los nombres nuevos.
 - `dist/maintenance179.css`: la fila de etiquetas pasa a nueve columnas y el NM-16 tiene su color.
 - Módulos con sufijo `?v=359` (`scripts/sync-runtime359.py`).
 - `scripts/build-ventiladores-338.py` conoce el `NM16` con el mismo ventilador negro de los demás trenes.
