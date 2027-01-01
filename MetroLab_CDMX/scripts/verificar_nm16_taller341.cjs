@@ -18,12 +18,12 @@ const ready=()=>page.waitForFunction(()=>document.body.dataset.gameScreen==='det
 const names=()=>page.evaluate(()=>{const out=[];inspection341.root.traverse(n=>{if(n.name)out.push(n.name.replace(/_/g,' '));});return out;});
 const materials=()=>page.evaluate(()=>{const out={};inspection341.root.traverse(o=>{if(!o.isMesh)return;for(const m of[].concat(o.material))out[m.name]={r:m.color.r,g:m.color.g,b:m.color.b,opacity:m.opacity,transparent:m.transparent,map:!!m.map,emissive:m.emissive?m.emissive.r:0};});return out;});
 
-// 1. Depot: nine trains, NM-16 last, with its line.
+// 1. Depot: ten trains, NM-16 ninth, with its line.
 await page.evaluate(()=>metroGame.choose('explore'));
 const labels=await page.evaluate(()=>[...document.querySelectorAll('#game-train-labels button')].map(b=>({text:b.textContent.trim().replace(/\s+/g,' '),bay:b.dataset.bayLabel})));
-assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16']);
+assert.deepEqual(labels.map(l=>l.bay),['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82']);
 assert(/NM-16/.test(labels[8].text)&&/Línea 1/.test(labels[8].text),'NM-16 label shows model and line: '+labels[8].text);
-console.log('341 PASS depot lists nine trains, NM-16 last with Línea 1');
+console.log('341 PASS depot lists ten trains, NM-16 (ninth) with Línea 1');
 
 // 2. Workshop, cab car.
 await page.locator('#train-label-NM16').click();await ready();await page.waitForTimeout(300);

@@ -23,7 +23,7 @@ Prueba: `scripts/verificar_lineas339.mjs`, más las comprobaciones de etiqueta e
 
 ## Línea 6
 
-Según Wikipedia, la Línea 6 corre con NM-73 y NM-79, que ya están en el simulador; el NM-73 ya muestra "Líneas 4 y 6". La lista de composiciones también da el NC-82 en las Líneas 6 y 9. No se modeló: no hay fotografías ni referencias suyas en el proyecto, y no se inventa un tren sin ellas. Queda pendiente como noveno tren cuando haya imágenes de frente, costado, interior y cabina.
+Según Wikipedia, la Línea 6 corre con NM-73 y NM-79, que ya están en el simulador; el NM-73 ya muestra "Líneas 4 y 6". La lista de composiciones también da el NC-82 en las Líneas 6 y 9. Se modeló en la revisión 343 con una sola foto del compendio técnico (`docs/nc82-taller343.md`) y el título muestra "Líneas 6 y 9".
 
 ## Línea 7 y trenes que faltan (revisión 340, solo documentación)
 
@@ -35,7 +35,6 @@ Modelos de la lista de composiciones que siguen fuera del simulador:
 
 | Modelo | Líneas según la lista | Nota |
 |---|---|---|
-| NC-82 | 6 y 9 | Pendiente desde la revisión 339 |
 | FM-86, FM-95A, FE-07 | A | Trenes férreos |
 | FE-10 | 12 | Tren férreo |
 
