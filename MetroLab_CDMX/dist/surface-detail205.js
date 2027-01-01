@@ -1,4 +1,4 @@
-import {inheritWeather336} from './desgaste336.js?v=355';
+import {inheritWeather336} from './desgaste336.js?v=363';
 import * as T from 'three';
 import {finishUV124} from './surface-finish124.js?v=194';
 import {visualState105,watchVisual105} from './visual-settings105.js?v=105';

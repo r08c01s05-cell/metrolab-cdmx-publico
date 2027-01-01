@@ -43,6 +43,7 @@ const cream=Object.entries(mats).find(([k])=>/^Laca crema/.test(k));assert(cream
 assert(cream[1].r>=cream[1].g&&cream[1].g>=cream[1].b&&cream[1].r>.25&&cream[1].r<cream[1].b*1.8,'body paint is cream, not orange: '+JSON.stringify(cream[1]));
 for(const k of['Franjas naranjas laterales FM86','Faldon naranja del frente FM86']){const m=mats[k];assert(m,k+' exists');assert(m.r>m.g*2&&m.r>m.b*5,k+' is orange: '+JSON.stringify(m));}
 assert(!Object.keys(mats).some(k=>/verde limon|Franja verde/.test(k)),'no lime material');
+for(const k of['Aisladores del pantografo FM86','Trenza de cobre del pantografo FM86','Cabezal de aluminio del pantografo FM86','Pletina de carbon FM86','Cable de alta tension del pantografo FM86'])assert(mats[k],'348 pantograph detail material: '+k);
 console.log('347 PASS FM-86 cab car: pieces, cream paint, orange stripes, pantograph and steel wheels',JSON.stringify(info.groups));
 
 // 3. Exploded view works and preserves triangles.

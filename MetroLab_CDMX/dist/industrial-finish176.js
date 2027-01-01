@@ -1,4 +1,4 @@
-import {inheritSurfaceDetail205} from './surface-detail205.js?v=355';
+import {inheritSurfaceDetail205} from './surface-detail205.js?v=363';
 import * as T from 'three';
 // Generated roughness maps already contain the intended absolute roughness.
 // Scaling them again made paint glossy and machined steel look mirror polished.
