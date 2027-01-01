@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {inheritSurfaceDetail205} from './surface-detail205.js?v=363';
-import {trainAsset} from './depot86.js?v=369';
+import {trainAsset} from './depot86.js?v=370';
 import {GLTFLoader} from './vendor/GLTFLoader.js';
 import {loadCompressedGLB} from './compressed-assets89.js?v=365';
 import {partCategory} from './workshop-core.js?v=365';
