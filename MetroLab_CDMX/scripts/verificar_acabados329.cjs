@@ -5,7 +5,7 @@
  */
 const assert=require('node:assert/strict');
 const{chromium}=require(process.env.METROLAB_PLAYWRIGHT_PATH||'playwright');
-const IDS=['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16'];
+const IDS=['NM22','NM79','MP82','NM02','NM83A','NE92','NM73','MP68','NM16','NC82'];
 (async()=>{const browser=await chromium.launch({executablePath:process.env.METROLAB_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{const page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[];page.setDefaultTimeout(120000);
 page.on('pageerror',error=>errors.push(error.message));
