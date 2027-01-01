@@ -90,14 +90,14 @@
 .game105[data-game-screen=depot] #game-environment:after{display:none!important}
 #game-depot-status:empty{display:none}
 /* Fixed model choices remain reachable when the scene is rotated, without overlapping. */
-.game105 #game-train-labels{position:absolute;inset:auto auto 28px 50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;width:min(1320px,calc(100% - 40px));height:auto}
+.game105 #game-train-labels{position:absolute;inset:auto auto 28px 50%;transform:translateX(-50%);display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:7px;width:min(1320px,calc(100% - 40px));height:auto}
 .game105 #game-train-labels [data-bay-label],.game105 #game-train-labels [data-bay-label]:hover,.game105 #game-train-labels [data-bay-label].hovered{position:static;transform:none;min-width:0;padding:15px 20px;border-radius:8px;letter-spacing:.04em;font-size:22px;border-top:3px solid #2dbb8b;box-shadow:0 5px 20px #10212d3b}
 .game105 #game-train-labels [data-bay-label=NM22]{border-top-color:#ed4f98}
 .game105 #game-train-labels [data-bay-label=NM02]{border-top-color:#2f7de1}
 .game105 #game-train-labels [data-bay-label=NM83A],.game105 #game-train-labels [data-bay-label=NE92]{border-top-color:#a7a52b}
 .game105 #game-train-labels [data-bay-label=NM73]{border-top-color:#4fb8c4}
 .game105 #game-train-labels [data-bay-label=MP68]{border-top-color:#e2c22f}
-.game105 #game-train-labels [data-bay-label=NM16]{border-top-color:#ed4f98}.game105 #game-train-labels [data-bay-label=NC82]{border-top-color:#d2a300}.game105 #game-train-labels [data-bay-label=FE07]{border-top-color:#9bc21b}.game105 #game-train-labels [data-bay-label=FM86]{border-top-color:#e2541a}
+.game105 #game-train-labels [data-bay-label=NM16]{border-top-color:#ed4f98}.game105 #game-train-labels [data-bay-label=NC82]{border-top-color:#d2a300}.game105 #game-train-labels [data-bay-label=FE07]{border-top-color:#9bc21b}.game105 #game-train-labels [data-bay-label=FM86]{border-top-color:#e2541a}.game105 #game-train-labels [data-bay-label=FM95A]{border-top-color:#2c5fd0}
 #workshop-models .workshop-model[data-line="2"]{border-left-color:#2f7de1}
 #workshop-models [data-line="2"] .workshop-line142{color:#8fbcf5!important}
 #workshop-models .workshop-model[data-line="3"]{border-left-color:#a7a52b}
