@@ -25,7 +25,7 @@ No se dibujó el águila dorada del frente ni el logotipo del Metro del costado.
 
 ## Qué no está respaldado por fotos
 
-Las cotas salen de las fotos y del modelo del NM-79, no de un plano. La tira verde curva es una aproximación recta por tramos de la curva real, que en las fotos envuelve la esquina de la cabina. El interior, las puertas, las ventanas, la cabina por dentro, el testero y el equipo bajo caja son los del NM-73 y el NM-79; las fotos muestran asientos amarillos con estructura azul grisácea y aquí no se cambiaron. Los bogies son el dibujo sencillo de ruedas de acero del FE-07. Solo se comprobó con render por software.
+Las cotas salen de las fotos y del modelo del NM-79, no de un plano. La tira verde curva es una aproximación recta por tramos de la curva real, que en las fotos envuelve la esquina de la cabina. El interior, las puertas, las ventanas, la cabina por dentro, el testero y el equipo bajo caja son los del NM-73 y el NM-79; las fotos muestran asientos amarillos con estructura azul grisácea; en la revisión 358 los asientos pasaron a amarillo (`scripts/build-asientos-fe10-358.py`) y la estructura quedó como estaba. Los bogies son el dibujo sencillo de ruedas de acero del FE-07. Solo se comprobó con render por software.
 
 ## Prueba
 
