@@ -37,10 +37,4 @@ La Línea 7 (El Rosario a Barranca del Muerto) corre, según la página de la l�
 
 El NM-16 (que no estaba en el simulador hasta la revisión 341) está relacionado con la Línea 7: apodado "toro", construido por CAF y en servicio en la Línea 1 desde 2019. Según Excélsior (16 de diciembre de 2026), el STC planea pasar 10 de esos trenes a la Línea 7; sigue siendo un plan, sin fecha.
 
-Modelos de la lista de composiciones que siguen fuera del simulador:
-
-| Modelo | Líneas según la lista | Nota |
-|---|---|---|
-| FM-86, FM-95A | A | Trenes férreos |
-
-Para modelar cualquiera de ellos hacen falta fotografías de referencia (frente, costado, interior y cabina); no se inventa un tren sin ellas.
+Modelos de la lista de composiciones que siguen fuera del simulador: ninguno. El FM-86 (revisión 347) y el FM-95A (revisión 349) también se modelaron con fotos del usuario y se abren en el taller; con ellos los 14 trenes de la lista ya están en el simulador.
