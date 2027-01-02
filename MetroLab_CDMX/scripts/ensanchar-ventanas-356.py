@@ -37,7 +37,7 @@ def centers_and_half(glb, node):
     xs = np.sort(glass[:, 0])
     groups, cur = [], [xs[0]]
     for x in xs[1:]:
-        if x - cur[-1] > 1.5:
+        if x - cur[-1] > 1.9:
             groups.append(cur)
             cur = [x]
         else:

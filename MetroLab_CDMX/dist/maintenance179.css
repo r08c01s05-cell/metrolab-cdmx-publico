@@ -107,6 +107,7 @@
 #workshop-models [data-line="4"] .workshop-line142{color:#8fd8e0!important}
 #workshop-models [data-line="5"] .workshop-line142{color:#f0dc72!important}
 .game105 #game-train-labels [data-bay-label] small{font-size:10px;letter-spacing:.03em;color:#c4d6db;display:grid;justify-items:center;gap:2px;line-height:1.25}.game105 #game-train-labels [data-bay-label] small i{font-style:normal;opacity:.78}
+@media(min-width:1101px){.game105 #game-train-labels{grid-template-columns:repeat(7,minmax(0,1fr))}.game105 #game-train-labels [data-bay-label],.game105 #game-train-labels [data-bay-label]:hover,.game105 #game-train-labels [data-bay-label].hovered{padding:11px 6px;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 @media(max-width:1100px){.game105 #game-train-labels{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.game105 #game-train-labels{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.game105 #game-train-labels{bottom:22px;gap:8px;width:calc(100% - 28px)}.game105 #game-train-labels [data-bay-label],.game105 #game-train-labels [data-bay-label]:hover,.game105 #game-train-labels [data-bay-label].hovered{padding:13px 5px;font-size:18px}.game105 #game-train-labels [data-bay-label] small{font-size:9px;letter-spacing:0}}
